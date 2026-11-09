@@ -1,0 +1,315 @@
+/* FocusGrow API 연결. 타이머와 픽셀 공부방 상태는 기존 화면 코드가 관리한다. */
+const FocusGrowPlanning = (() => {
+    const apiBase = "http://localhost:8081/api";
+    const sessionKey = "focusGrowApiUser";
+    const byId = id => document.getElementById(id);
+    let user = null;
+    let selectedGoal = null;
+    let editingGoalId = null;
+    let listRequest = 0;
+    let detailRequest = 0;
+    let previewRequest = 0;
+
+    async function request(path, { method = "GET", body, publicApi = false } = {}) {
+        const headers = {};
+        if (!publicApi) {
+            if (!user) throw new Error("먼저 로그인해 주세요.");
+            headers["X-User-Id"] = String(user.userId);
+        }
+        if (body !== undefined) headers["Content-Type"] = "application/json";
+
+        let response;
+        try {
+            response = await fetch(apiBase + path, {
+                method, headers, body: body === undefined ? undefined : JSON.stringify(body)
+            });
+        } catch {
+            throw new Error("서버에 연결할 수 없습니다. 백엔드 포트 8081과 Live Server 주소를 확인해 주세요.");
+        }
+        const result = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(result?.message || `요청 실패 (${response.status})`);
+        return result;
+    }
+
+    function showError(error) {
+        alert(error.message);
+    }
+
+    function localDate() {
+        return getLocalDateKey(new Date());
+    }
+
+    function resetForm() {
+        editingGoalId = null;
+        byId("goalForm").reset();
+        byId("goalStart").value = localDate();
+        byId("goalEnd").value = localDate();
+        byId("goalUnit").value = "분";
+        byId("goalSaveBtn").textContent = "목표 저장";
+        byId("goalCancelBtn").hidden = true;
+    }
+
+    async function login(event) {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector("button[type=submit]");
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const result = await request("/auth/login", {
+                method: "POST", publicApi: true,
+                body: { email: byId("loginId").value.trim(), password: byId("loginPassword").value }
+            });
+            user = result.user;
+            sessionStorage.setItem(sessionKey, String(user.userId));
+            byId("loginPassword").value = "";
+            showMainPage();
+            await refresh();
+        } catch (error) {
+            showError(error);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function signup(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const password = byId("signupPassword").value;
+        if (password.length < 8 || password !== byId("signupPasswordConfirm").value) {
+            showError(new Error("8자 이상의 비밀번호를 입력하고 확인란과 일치시켜 주세요."));
+            return;
+        }
+        const button = form.querySelector("button[type=submit]");
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const email = byId("signupId").value.trim();
+            await request("/auth/signup", {
+                method: "POST", publicApi: true,
+                body: { email, password, nickname: byId("signupNickname").value.trim() }
+            });
+            form.reset();
+            byId("loginId").value = email;
+            showLoginPage();
+        } catch (error) {
+            showError(error);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    function action(label, handler) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                await handler();
+            } catch (error) {
+                showError(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        return button;
+    }
+
+    function renderGoals(goals) {
+        const list = byId("goalList");
+        list.replaceChildren();
+        if (goals.length === 0) list.textContent = "등록된 목표가 없습니다.";
+        for (const goal of goals) {
+            const row = document.createElement("div");
+            row.className = "task";
+            const title = document.createElement("span");
+            title.className = "task-info";
+            title.textContent = `${goal.title} · ${goal.startDate} ~ ${goal.endDate} · ${goal.progress}%`;
+            row.append(title,
+                action("일정 보기", () => openGoal(goal.goalId)),
+                action("수정", () => editGoal(goal.goalId)),
+                action("삭제", () => deleteGoal(goal)));
+            list.append(row);
+        }
+    }
+
+    async function refresh() {
+        if (!user) return;
+        const call = ++listRequest;
+        const [goals, today, summary] = await Promise.all([
+            request("/goals"), request("/schedules/today"), request("/records")
+        ]);
+        if (call !== listRequest) return;
+        tasks = today.schedules;
+        completedScheduleCount = summary.records.reduce((sum, day) => sum + day.completedCount, 0);
+        renderTasks();
+        renderGoals(goals);
+    }
+
+    function renderSchedule(container, schedules, unit) {
+        container.replaceChildren();
+        if (!schedules.length) {
+            container.textContent = "배정된 일정이 없습니다.";
+            return;
+        }
+        const list = document.createElement("ul");
+        for (const schedule of schedules) {
+            const item = document.createElement("li");
+            const completion = schedule.completed ? " · 완료" : "";
+            item.textContent = `${schedule.date} · ${schedule.amount} ${unit}${completion}`;
+            list.append(item);
+        }
+        container.append(list);
+    }
+
+    async function openGoal(id) {
+        const call = ++detailRequest;
+        const [goal, saved] = await Promise.all([
+            request(`/goals/${id}`), request(`/schedules/goal/${id}`)
+        ]);
+        if (call !== detailRequest) return;
+        selectedGoal = goal;
+        previewRequest++;
+        byId("goalScheduleTitle").textContent = goal.title + " · 저장된 일정";
+        byId("goalSchedulePanel").hidden = false;
+        byId("schedulePreviewList").replaceChildren();
+        byId("schedulePreviewBtn").disabled = goal.status !== "IN_PROGRESS";
+        // 이전 버전에서 생성된 목표에는 일정이 없을 수 있다.
+        byId("scheduleReplanBtn").hidden = saved.length > 0 || goal.status !== "IN_PROGRESS";
+        renderSchedule(byId("savedScheduleList"), saved, goal.unit);
+    }
+
+    async function editGoal(id) {
+        const call = ++detailRequest;
+        const goal = await request(`/goals/${id}`);
+        if (call !== detailRequest) return;
+        editingGoalId = id;
+        byId("goalName").value = goal.title;
+        byId("goalStart").value = goal.startDate;
+        byId("goalEnd").value = goal.endDate;
+        byId("goalAmount").value = goal.totalAmount;
+        byId("goalUnit").value = goal.unit;
+        byId("goalSaveBtn").textContent = "변경 저장";
+        byId("goalCancelBtn").hidden = false;
+        byId("goalName").focus();
+    }
+
+    async function saveGoal(event) {
+        event.preventDefault();
+        const button = byId("goalSaveBtn");
+        if (button.disabled) return;
+        const body = {
+            title: byId("goalName").value.trim(),
+            startDate: byId("goalStart").value,
+            endDate: byId("goalEnd").value,
+            totalAmount: Number(byId("goalAmount").value),
+            unit: byId("goalUnit").value.trim()
+        };
+        const id = editingGoalId;
+        button.disabled = true;
+        try {
+            const result = await request(id ? `/goals/${id}` : "/goals", {
+                method: id ? "PATCH" : "POST", body
+            });
+            resetForm();
+            try {
+                await Promise.all([refresh(), openGoal(result.goalId)]);
+            } catch (error) {
+                showError(new Error("목표는 저장됐습니다. 목록을 다시 불러와 주세요. " + error.message));
+            }
+        } catch (error) {
+            showError(error);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function deleteGoal(goal) {
+        if (!confirm(`"${goal.title}" 목표와 연결된 일정·기록을 삭제하시겠습니까?`)) return;
+        await request(`/goals/${goal.goalId}`, { method: "DELETE" });
+        detailRequest++;
+        previewRequest++;
+        if (editingGoalId === goal.goalId) resetForm();
+        if (selectedGoal?.goalId === goal.goalId) {
+            selectedGoal = null;
+            byId("goalSchedulePanel").hidden = true;
+        }
+        await refresh();
+    }
+
+    async function preview() {
+        const goal = selectedGoal;
+        if (!goal) return;
+        const call = ++previewRequest;
+        const result = await request(`/schedules/preview/${goal.goalId}`, { method: "POST" });
+        if (call !== previewRequest) return;
+        const list = byId("schedulePreviewList");
+        renderSchedule(list, result.plan.schedules, result.unit);
+        const heading = document.createElement("p");
+        heading.textContent = `미리보기 · 남은 분량 ${result.plan.remainingAmount} ${result.unit} · 저장되지 않음`;
+        list.prepend(heading);
+    }
+
+    async function replan() {
+        const goal = selectedGoal;
+        if (!goal || !confirm("오늘부터 마감일까지 남은 분량을 배정하시겠습니까?")) return;
+        await request(`/schedules/replan/${goal.goalId}`, { method: "POST" });
+        await Promise.all([refresh(), openGoal(goal.goalId)]);
+    }
+
+    async function complete(id) {
+        const currentUser = user;
+        const result = await request(`/schedules/${id}/complete`, { method: "PATCH" });
+        if (user !== currentUser) return;
+        const current = tasks.find(schedule => schedule.scheduleId === id);
+        if (current && !current.completed) {
+            current.completed = result.completed;
+            if (result.completed) completedScheduleCount++;
+            renderTasks();
+        }
+        try {
+            await refresh();
+            if (selectedGoal) await openGoal(selectedGoal.goalId);
+        } catch (error) {
+            showError(new Error("일정은 완료됐습니다. 목록을 다시 불러와 주세요. " + error.message));
+        }
+    }
+
+    function logout() {
+        user = null;
+        sessionStorage.removeItem(sessionKey);
+        listRequest++;
+        detailRequest++;
+        previewRequest++;
+        selectedGoal = null;
+        tasks = [];
+        completedScheduleCount = 0;
+        byId("goalList").replaceChildren();
+        byId("goalSchedulePanel").hidden = true;
+        resetForm();
+    }
+
+    async function initialize() {
+        resetForm();
+        byId("goalForm").addEventListener("submit", saveGoal);
+        byId("goalCancelBtn").addEventListener("click", resetForm);
+        byId("planningRefreshBtn").addEventListener("click", () => refresh().catch(showError));
+        byId("schedulePreviewBtn").addEventListener("click", () => preview().catch(showError));
+        byId("scheduleReplanBtn").addEventListener("click", () => replan().catch(showError));
+
+        const userId = Number(sessionStorage.getItem(sessionKey));
+        if (!Number.isSafeInteger(userId) || userId <= 0) return;
+        user = { userId };
+        try {
+            user = await request("/users/me");
+            showMainPage();
+            await refresh();
+        } catch (error) {
+            logout();
+            showLoginPage();
+            showError(error);
+        }
+    }
+
+    return { initialize, login, signup, logout, complete, showError, nickname: () => user?.nickname || "FocusGrow 사용자" };
+})();

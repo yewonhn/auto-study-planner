@@ -17,6 +17,9 @@ public class ScheduleService {
   this.schedules=schedules;this.records=records;this.goals=goals;this.clock=clock;
  }
  public void generate(Goal goal){
+  if (goal.getEndDate().isBefore(LocalDate.now(clock))) {
+   throw new IllegalArgumentException("마감일이 지난 목표의 일정은 생성할 수 없습니다.");
+  }
   savePlan(goal,calculator.calculate(goal.getTotalAmount(),goal.getStartDate(),goal.getEndDate()));
  }
  // 완료 일정과 기록은 보존하고 미완료 일정만 교체한다.
@@ -53,6 +56,14 @@ public class ScheduleService {
  }
  @Transactional(readOnly=true)
  public List<Schedule> today(Long userId){return schedules.findToday(userId,LocalDate.now(clock));}
+ @Transactional(readOnly=true)
+ public List<Schedule> forGoal(Long userId, Long goalId) {
+  if (goals.findByGoalIdAndUser_UserId(goalId, userId).isEmpty()) {
+   throw new NotFoundException("목표를 찾을 수 없습니다.");
+  }
+  return schedules.findByGoal_GoalIdOrderByDateAsc(goalId);
+ }
+
  public Schedule complete(Long userId,Long scheduleId){
   Long goalId=schedules.findGoalId(scheduleId).orElseThrow(()->new NotFoundException("일정을 찾을 수 없습니다."));
   // 수정·삭제·완료가 모두 목표부터 잠그므로 중복 완료와 재계산 경합을 막는다.

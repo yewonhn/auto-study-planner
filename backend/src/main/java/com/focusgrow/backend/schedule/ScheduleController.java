@@ -11,6 +11,17 @@ public class ScheduleController {
  public TodayResponse today(@RequestHeader(value="X-User-Id") Long userId){
   return new TodayResponse(LocalDate.now(clock),service.today(userId).stream().map(Item::new).toList());
  }
+ @GetMapping("/goal/{goalId}")
+ public List<GoalScheduleItem> forGoal(@RequestHeader("X-User-Id") Long userId, @PathVariable Long goalId) {
+  return service.forGoal(userId, goalId).stream().map(GoalScheduleItem::new).toList();
+ }
+
+ public record GoalScheduleItem(Long scheduleId, LocalDate date, String title, Integer amount, boolean completed) {
+  GoalScheduleItem(Schedule schedule) {
+   this(schedule.getScheduleId(), schedule.getDate(), schedule.getTitle(), schedule.getAmount(), schedule.isCompleted());
+  }
+ }
+
  @PatchMapping("/{scheduleId}/complete")
  public CompleteResponse complete(@RequestHeader(value="X-User-Id") Long userId,@PathVariable Long scheduleId){
   var s=service.complete(userId,scheduleId);return new CompleteResponse(s.getScheduleId(),s.isCompleted(),s.getCompletedAt());

@@ -17,41 +17,9 @@ todayDate.textContent = today.toLocaleDateString("ko-KR", {
 });
 
 
-// ========================================
-// 2. 목표 데이터 불러오기
-// ========================================
-
-// 브라우저에 저장된 목표 데이터
-const savedTasks = localStorage.getItem("focusGrowTasks");
-
-// 저장된 데이터가 있으면 불러오고,
-// 없으면 테스트용 목표 3개 사용
-let tasks = savedTasks !== null
-    ? JSON.parse(savedTasks)
-    : [
-        {
-            id: 1,
-            name: "자료구조 공부하기",
-            time: "30분",
-            category: "전공",
-            completed: false
-        },
-        {
-            id: 2,
-            name: "영어 단어 암기",
-            time: "20분",
-            category: "영어",
-            completed: false
-        },
-        {
-            id: 3,
-            name: "알고리즘 문제 풀기",
-            time: "40분",
-            category: "코딩",
-            completed: false
-        }
-    ];
-
+// 오늘의 일정은 서버 조회 결과로 채운다.
+let tasks = [];
+let completedScheduleCount = 0;
 
 // ========================================
 // 3. 경험치 설정
@@ -78,250 +46,44 @@ const maxExp = 100; //레벨업에 필요한 경험치 100
 
 
 
-// ========================================
-// 4. 목표 저장 함수
-// ========================================
-
-//목표 데이터를 브라우저 저장 공간에 보관하라는 명령어
-function saveTasks() {
-    localStorage.setItem(
-        "focusGrowTasks",
-        JSON.stringify(tasks)
-    );
-}
-
-
-// ========================================
-// 5. 목표 목록 출력
-// ========================================
-
 function renderTasks() {
-
     const taskList = document.getElementById("taskList");
+    taskList.replaceChildren();
 
-    // 기존 목록 지우기
-    taskList.innerHTML = "";
+    if (tasks.length === 0) {
+        taskList.textContent = "오늘 배정된 일정이 없습니다.";
+    }
 
-    tasks.forEach((task) => {
-
-        // 목표 한 줄 생성
-        const taskElement = document.createElement("div");
-        taskElement.className = "task";
-
-        // 체크박스
+    for (const schedule of tasks) {
+        const row = document.createElement("label");
+        row.className = "task";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.checked = task.completed;
-
-        checkbox.addEventListener("change", () => {
-
-            task.completed = checkbox.checked;
-
-            // 변경된 체크 상태 저장
-            saveTasks();
-
-            // 완료 개수와 경험치 갱신
-            updateCompletedCount();
-            updateExperience();
-
+        checkbox.checked = schedule.completed;
+        checkbox.disabled = schedule.completed;
+        checkbox.setAttribute("aria-label", schedule.title + " 완료");
+        checkbox.addEventListener("change", async () => {
+            checkbox.disabled = true;
+            try {
+                await FocusGrowPlanning.complete(schedule.scheduleId);
+            } catch (error) {
+                checkbox.checked = schedule.completed;
+                checkbox.disabled = schedule.completed;
+                FocusGrowPlanning.showError(error);
+            }
         });
-
-        // 목표 정보
-        const taskInfo = document.createElement("div");
-        taskInfo.className = "task-info";
-
-        const taskName = document.createElement("div");
-        taskName.className = "task-name";
-        taskName.textContent = task.name;
-
-        const taskTime = document.createElement("div");
-        taskTime.className = "task-time";
-        taskTime.textContent = task.time;
-
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = task.category;
-
-        taskInfo.appendChild(taskName);
-        taskInfo.appendChild(taskTime);
-
-        taskElement.appendChild(checkbox);
-        // 수정 버튼 생성
-const editButton = document.createElement("button");
-
-editButton.type = "button";
-editButton.className = "task-edit-btn";
-editButton.textContent = "✏️";
-editButton.title = "목표 수정";
-editButton.setAttribute("aria-label", "목표 수정");
-
-editButton.addEventListener("click", () => {
-    editTask(task.id);
-});
-
-
-// 삭제 버튼 생성
-const deleteButton = document.createElement("button");
-
-deleteButton.type = "button";
-deleteButton.className = "task-delete-btn";
-deleteButton.textContent = "🗑️";
-deleteButton.title = "목표 삭제";
-deleteButton.setAttribute("aria-label", "목표 삭제");
-
-deleteButton.addEventListener("click", () => {
-    deleteTask(task.id);
-});
-
-
-// 수정·삭제 버튼을 묶는 영역
-const taskActions = document.createElement("div");
-taskActions.className = "task-actions";
-
-taskActions.appendChild(editButton);
-taskActions.appendChild(deleteButton);
-
-
-// 목표 한 줄 완성
-taskElement.appendChild(checkbox);
-taskElement.appendChild(taskInfo);
-taskElement.appendChild(tag);
-taskElement.appendChild(taskActions);
-
-taskList.appendChild(taskElement);
-
-    });
-
-    updateCompletedCount();
-    updateExperience();
-    
-}
-
-
-// ========================================
-// 6. 완료 개수 업데이트
-// ========================================
-function updateCompletedCount() {
-
-    const completedCount = tasks.filter(
-        task => task.completed
-    ).length;
+        const title = document.createElement("span");
+        title.className = "task-name";
+        title.textContent = schedule.title + " · 배정량 " + schedule.amount;
+        row.append(checkbox, title);
+        taskList.append(row);
+    }
 
     document.getElementById("completedCount").textContent =
-        completedCount;
-
-    document.getElementById("totalCount").textContent =
-        tasks.length;
+        tasks.filter(schedule => schedule.completed).length;
+    document.getElementById("totalCount").textContent = tasks.length;
+    updateExperience();
 }
-
-
-// ========================================
-// 목표 수정 기능
-// ========================================
-
-function editTask(taskId) {
-
-    // 수정할 목표 찾기
-    const task = tasks.find(task => task.id === taskId);
-
-    if (!task) {
-        return;
-    }
-
-    // 새로운 목표 이름 입력
-    const newName = prompt("목표 이름을 수정하세요.", task.name);
-
-    // 취소 버튼을 누른 경우
-    if (newName === null) {
-        return;
-    }
-
-    // 빈 이름 방지
-    if (newName.trim() === "") {
-        alert("목표 이름은 비워 둘 수 없어!");
-        return;
-    }
-
-    // 새로운 공부 시간 입력
-    const newTime = prompt(
-        "공부 시간을 입력해 줘. (분)",
-        parseInt(task.time, 10)
-    );
-
-    if (newTime === null) {
-        return;
-    }
-
-    const minutes = Number(newTime);
-
-    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
-        alert("공부 시간은 1분부터 600분까지 입력하세요.");
-        return;
-    }
-
-    // 새로운 분류 입력
-    const newCategory = prompt(
-        "분류를 입력하세요. (전공/영어/코딩/기타)",
-        task.category
-    );
-
-    if (newCategory === null) {
-        return;
-    }
-
-    const allowedCategories = ["전공", "영어", "코딩", "기타"];
-
-    if (!allowedCategories.includes(newCategory.trim())) {
-        alert("전공, 영어, 코딩, 기타 중 하나를 입력하세요.");
-        return;
-    }
-
-    // 수정한 내용 반영
-    task.name = newName.trim();
-    task.time = minutes + "분";
-    task.category = newCategory.trim();
-
-    // 저장 및 화면 갱신
-    saveTasks();
-    renderTasks();
-
-    alert("목표가 수정되었습니다.");
-}
-
-
-// ========================================
-// 목표 삭제 기능
-// ========================================
-
-function deleteTask(taskId) {
-
-    const task = tasks.find(task => task.id === taskId);
-
-    if (!task) {
-        return;
-    }
-
-    const confirmed = confirm(
-        `"${task.name}" 목표를 삭제하시겠습니까?`
-    );
-
-    // 취소를 누르면 삭제하지 않음
-    if (!confirmed) {
-        return;
-    }
-
-    // 해당 목표를 제외한 목록으로 변경
-    tasks = tasks.filter(task => task.id !== taskId);
-
-    // 변경 내용 저장
-    saveTasks();
-
-    // 화면 갱신
-    renderTasks();
-
-    alert("목표가 삭제되었습니다.");
-}
-
 
 // ========================================
 // 경험치 및 레벨업 시스템
@@ -420,13 +182,8 @@ function showLevelUpModal(level, unlockedItems) {
 
 function updateExperience() {
 
-    // 완료한 목표 개수
-    const completedCount = tasks.filter(
-        task => task.completed
-    ).length;
-
-    // 목표 완료로 획득한 경험치
-    const taskExp = completedCount * EXP_PER_TASK;
+    // 완료한 일정으로 획득한 화면 경험치
+    const taskExp = completedScheduleCount * EXP_PER_TASK;
 
     // 목표 경험치 + 타이머 경험치 합산
     const totalExp = taskExp + studyExp;
@@ -667,71 +424,6 @@ menuItems.forEach((menu) => {
         showPage(pageName);
 
     });
-
-});
-
-
-// ========================================
-// 10. 목표 추가 기능
-// ========================================
-
-const goalForm = document.getElementById("goalForm");
-
-goalForm.addEventListener("submit", (event) => {
-
-    // 폼 제출 시 페이지 새로고침 방지
-    event.preventDefault();
-
-    // 사용자가 입력한 값 가져오기
-    const goalName = document
-        .getElementById("goalName")
-        .value.trim();
-
-    const goalTime = Number(
-        document.getElementById("goalTime").value
-    );
-
-    const goalCategory = document
-        .getElementById("goalCategory")
-        .value;
-
-    // 입력값 검사
-    if (goalName === "") {
-        alert("목표 이름을 입력해 줘!");
-        return;
-    }
-
-    if (!Number.isInteger(goalTime) || goalTime < 1 || goalTime > 600) {
-        alert("공부 시간은 1분부터 600분까지 입력해 줘!");
-        return;
-    }
-
-    // 새로운 목표 만들기
-    const newTask = {
-        id: Date.now(),
-        name: goalName,
-        time: goalTime + "분",
-        category: goalCategory,
-        completed: false
-    };
-
-    // 목표 배열에 추가
-    tasks.push(newTask);
-
-    // 브라우저에 저장
-    saveTasks();
-
-    // 홈 화면 목표 목록 갱신
-    renderTasks();
-
-    // 입력창 초기화
-    goalForm.reset();
-
-    // 홈 화면으로 이동 
-    // (목표 등록이 끝나면 홈화면으로 돌아가도록 하는 명령어)
-    showPage("home");
-
-    alert("새로운 목표가 추가되었습니다.");
 
 });
 
@@ -1310,29 +1002,8 @@ function showMainPage() {
     showPage("home");
 }
 
-/* ========================================
-   임시 로그인 기능
-======================================== */
-
-loginForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const loginId = document.getElementById("loginId").value.trim();
-    const loginPassword = document.getElementById("loginPassword").value;
-
-    if (!loginId || !loginPassword) {
-        alert("아이디와 비밀번호를 입력해 주세요.");
-        return;
-    }
-
-    // 실제 계정 인증은 추후 서버와 연결할 예정입니다.
-    showMainPage();
-});
-
-/* 회원가입 버튼 클릭 */
-signupMoveBtn.addEventListener("click", function() {
-    alert("회원가입 화면은 다음 단계에서 추가할 예정입니다.");
-});
+loginForm.addEventListener("submit", FocusGrowPlanning.login);
+signupMoveBtn.addEventListener("click", showSignupPage);
 
 /* ========================================
    FocusGrow 시작 화면 이동
@@ -1390,35 +1061,7 @@ showWelcomePage();
    FocusGrow 회원가입 입력값 검사
 ======================================== */
 
-signupForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const nickname = document.getElementById("signupNickname").value.trim();
-    const userId = document.getElementById("signupId").value.trim();
-    const password = document.getElementById("signupPassword").value;
-    const passwordConfirm = document.getElementById("signupPasswordConfirm").value;
-
-    /* 빈칸 검사 */
-    if (!nickname || !userId || !password || !passwordConfirm) {
-        alert("모든 항목을 입력해 주세요.");
-        return;
-    }
-
-    /* 비밀번호 길이 검사 */
-    if (password.length < 8) {
-        alert("비밀번호는 8자 이상 입력해 주세요.");
-        return;
-    }
-
-    /* 비밀번호 일치 검사 */
-    if (password !== passwordConfirm) {
-        alert("비밀번호가 일치하지 않습니다. 다시 확인해 주세요.");
-        return;
-    }
-
-    /* 입력값 검사 완료 */
-    alert("입력하신 정보를 확인했습니다. 실제 회원가입 기능은 추후 연결됩니다.");
-});
+signupForm.addEventListener("submit", FocusGrowPlanning.signup);
 
 /* ========================================
    FocusGrow 마이페이지
@@ -1451,7 +1094,7 @@ function updateMyPage() {
 
     // 닉네임은 추후 실제 계정 정보와 연결
     document.getElementById("mypageNickname").textContent =
-        "FocusGrow 사용자";
+        FocusGrowPlanning.nickname();
 
     // 공부 시간과 완료 목표는 기존 기록 데이터 연결 전까지 임시 표시
     document.getElementById("mypageTotalTime").textContent = "0분";
@@ -1483,7 +1126,7 @@ logoutBtn.addEventListener("click", function() {
 
     myPage.hidden = true;
 
-    // 시작 화면 표시
+    FocusGrowPlanning.logout();
     showWelcomePage();
 });
 
@@ -1491,3 +1134,5 @@ logoutBtn.addEventListener("click", function() {
 document.getElementById("mypageBackBtn").addEventListener("click", function() {
     showMainPage();
 });
+
+FocusGrowPlanning.initialize();

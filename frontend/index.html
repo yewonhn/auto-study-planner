@@ -89,11 +89,11 @@
         <form id="loginForm">
 
             <div class="login-input-group">
-                <label for="loginId">아이디</label>
+                <label for="loginId">이메일</label>
                 <input
-                    type="text"
+                    type="email"
                     id="loginId"
-                    placeholder="아이디를 입력해 주세요."
+                    placeholder="이메일을 입력해 주세요."
                     autocomplete="username"
                     required
                 >
@@ -157,11 +157,11 @@
             </div>
 
             <div class="signup-input-group">
-                <label for="signupId">아이디</label>
+                <label for="signupId">이메일</label>
                 <input
-                    type="text"
+                    type="email"
                     id="signupId"
-                    placeholder="사용하실 아이디를 입력해 주세요."
+                    placeholder="사용하실 이메일을 입력해 주세요."
                     autocomplete="username"
                     required
                 >
@@ -330,7 +330,7 @@
 
     <h2 class="card-title">🎯 목표 설정</h2>
     <p class="goal-description">
-        오늘 달성하고 싶은 공부 목표를 등록해 보세요.
+        목표 기간과 전체 분량을 입력하면 날짜별 일정이 생성됩니다.
     </p>
 
     <form id="goalForm">
@@ -348,39 +348,36 @@
             >
         </div>
 
-        <!-- 공부 시간 -->
         <div class="form-group">
-            <label for="goalTime">공부 시간 (분)</label>
-
-            <input
-                type="number"
-                id="goalTime"
-                placeholder="예: 30"
-                min="1"
-                max="600"
-                required
-            >
+            <label for="goalStart">시작일</label>
+            <input type="date" id="goalStart" required>
         </div>
-
-        <!-- 목표 분류 -->
         <div class="form-group">
-            <label for="goalCategory">목표 분류</label>
-
-            <select id="goalCategory">
-                <option value="전공">전공</option>
-                <option value="영어">영어</option>
-                <option value="코딩">코딩</option>
-                <option value="기타">기타</option>
-            </select>
+            <label for="goalEnd">마감일</label>
+            <input type="date" id="goalEnd" required>
         </div>
-
-        <!-- 목표 추가 버튼 -->
-        <button type="submit" class="start-btn">
-            + 목표 추가하기
-        </button>
-
+        <div class="form-group">
+            <label for="goalAmount">전체 분량</label>
+            <input type="number" id="goalAmount" min="1" max="2147483647" step="1" placeholder="예: 10" required>
+        </div>
+        <div class="form-group">
+            <label for="goalUnit">분량 단위</label>
+            <input type="text" id="goalUnit" maxlength="30" placeholder="예: 쪽, 문제, 분" required>
+        </div>
+        <button type="submit" class="start-btn" id="goalSaveBtn">목표 저장</button>
+        <button type="button" id="goalCancelBtn" hidden>수정 취소</button>
     </form>
 
+    <h3>내 목표</h3>
+    <button type="button" id="planningRefreshBtn">목록 새로고침</button>
+    <div id="goalList"></div>
+    <section id="goalSchedulePanel" hidden>
+        <h3 id="goalScheduleTitle"></h3>
+        <div id="savedScheduleList"></div>
+        <button type="button" id="schedulePreviewBtn">남은 일정 미리보기</button>
+        <button type="button" id="scheduleReplanBtn" hidden>일정 다시 배정</button>
+        <div id="schedulePreviewList" aria-live="polite"></div>
+    </section>
 </section>
 
 <!-- ==================================
@@ -470,7 +467,7 @@
             <span>⏰ 오늘 공부한 시간</span>
             <strong id="recordTodayTime">0분</strong>
         </div>
-       <!--처음에는 0분 표시 나중에 javascript를 연결하면 실제 저장된 공부 시간으로 바뀜--> 
+       <!--처음에는 0분 표시 나중에 javascript를 연결하면 실제 저장된 공부 시간으로 바뀜-->
 
         <div class="record-summary-item">
             <span>✅ 완료한 목표</span>
@@ -640,6 +637,7 @@
 
 </div>
 
+<script src="planning.js"></script>
 <script src="script.js"></script>
 
 

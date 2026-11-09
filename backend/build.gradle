@@ -35,6 +35,10 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
+tasks.named('processResources') {
+    exclude 'local-secret.properties'
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }

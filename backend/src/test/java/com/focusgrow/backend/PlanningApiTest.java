@@ -40,6 +40,10 @@ class PlanningApiTest {
  }
  @Test void createReadCompleteReplanDeleteFlow() throws Exception {
   long id=create();
+  http.perform(get("/api/schedules/goal/"+id).header("X-User-Id",user))
+   .andExpect(status().isOk())
+   .andExpect(jsonPath("$[0].date").value("2026-10-27")).andExpect(jsonPath("$[2].date").value("2026-10-29"))
+   .andExpect(jsonPath("$[0].amount").value(4)).andExpect(jsonPath("$[1].amount").value(3)).andExpect(jsonPath("$[2].amount").value(3));
   var today=http.perform(get("/api/schedules/today").header("X-User-Id",user))
    .andExpect(status().isOk()).andExpect(jsonPath("$.schedules[0].amount").value(4))
    .andExpect(jsonPath("$.schedules[0].completed").value(false)).andReturn();
@@ -70,6 +74,7 @@ class PlanningApiTest {
  @Test void anotherUserIsNotFound() throws Exception {
   long id=create();
   http.perform(get("/api/goals/"+id).header("X-User-Id","999999")).andExpect(status().isNotFound());
+  http.perform(get("/api/schedules/goal/"+id).header("X-User-Id","999999")).andExpect(status().isNotFound());
  }
  @Test void invalidMonthIsBadRequest() throws Exception {
   http.perform(get("/api/records/monthly?year=2026&month=13").header("X-User-Id",user)).andExpect(status().isBadRequest());
@@ -77,6 +82,28 @@ class PlanningApiTest {
  @Test void missingMonthIsBadRequest() throws Exception {
   http.perform(get("/api/records/monthly?year=2026").header("X-User-Id",user)).andExpect(status().isBadRequest());
  }
+ @Test void expiredGoalDoesNotPersist() throws Exception {
+  http.perform(post("/api/goals").header("X-User-Id",user).contentType(MediaType.APPLICATION_JSON)
+   .content("""
+    {"title":"expired","startDate":"2026-10-23","endDate":"2026-10-26","totalAmount":10,"unit":"page"}
+    """)).andExpect(status().isBadRequest());
+  Assertions.assertEquals(0, goals.count());
+  Assertions.assertEquals(0, schedules.count());
+ }
+
+ @Test void liveServerCanPreflightGoalChanges() throws Exception {
+  http.perform(options("/api/goals/1")
+    .header("Origin", "http://127.0.0.1:5500")
+    .header("Access-Control-Request-Method", "PATCH")
+    .header("Access-Control-Request-Headers", "content-type,x-user-id"))
+   .andExpect(status().isOk())
+   .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:5500"));
+  http.perform(options("/api/goals/1")
+    .header("Origin", "https://external.example")
+    .header("Access-Control-Request-Method", "PATCH"))
+   .andExpect(status().isForbidden());
+ }
+
  @Test void invalidGoalDoesNotPersist() throws Exception {
   http.perform(post("/api/goals").header("X-User-Id",user).contentType(MediaType.APPLICATION_JSON).content("{}"))
    .andExpect(status().isBadRequest());
