@@ -1,5 +1,12 @@
 /* 내부 시간은 밀리초, 완료 API와 DB study_time은 누적 시간을 내림한 정수 분이다. */
 const FocusGrowTimer = (() => {
+    // Explicit overrides apply to this URL only; deployment defaults to service mode.
+    const requestedMode = new URLSearchParams(location.search).get("timerMode");
+    const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname);
+    const mode = ["test", "service"].includes(requestedMode)
+        ? requestedMode : (localHost ? "test" : "service");
+    const activeStatus = mode === "test"
+        ? "🧪 테스트 모드 · 실제 10초 집중 중" : "🌱 집중하고 있어요!";
     let running = null;
     let interval = null;
     let releaseLock = null;
@@ -109,16 +116,18 @@ const FocusGrowTimer = (() => {
                 navigator.locks.request(storageKey(id), { ifAvailable: true }, async lock => {
                     if (!lock) throw new Error("다른 탭에서 이 일정을 공부 중입니다.");
                     const state = read(id);
-                    if (state.finished || state.sessionMs >= state.durationMs) {
-                        state.durationMs = minutes * 60000;
+                    if (state.finished || state.sessionMs >= state.durationMs
+                        || (state.mode || "service") !== mode) {
+                        state.durationMs = mode === "test" ? 10000 : minutes * 60000;
                         state.sessionMs = 0;
                         state.finished = false;
                     }
+                    state.mode = mode;
                     localStorage.setItem(`focusGrowStudyMinutes-${FocusGrowPlanning.userId()}`, String(minutes));
                     running = { id, state, startedAt: performance.now() };
                     persist();
                     byId("pauseTimerBtn").textContent = "⏸ 일시정지";
-                    byId("timerStatus").textContent = "🌱 집중하고 있어요!";
+                    byId("timerStatus").textContent = activeStatus;
                     showPage("timer");
                     byId("timerPage").hidden = false;
                     changeCharacter("study");
@@ -140,7 +149,7 @@ const FocusGrowTimer = (() => {
             running.startedAt = performance.now();
             interval = setInterval(tick, 250);
             byId("pauseTimerBtn").textContent = "⏸ 일시정지";
-            byId("timerStatus").textContent = "🌱 집중하고 있어요!";
+            byId("timerStatus").textContent = activeStatus;
             changeCharacter("study");
         } else {
             checkpoint();
