@@ -65,6 +65,12 @@ public class ScheduleService {
  }
 
  public Schedule complete(Long userId,Long scheduleId){
+  return complete(userId, scheduleId, null);
+ }
+ public Schedule complete(Long userId,Long scheduleId,Integer studyTime){
+  if (studyTime != null && (studyTime < 0 || studyTime > 525600)) {
+   throw new IllegalArgumentException("학습 시간은 0~525600 사이의 정수 분이어야 합니다.");
+  }
   Long goalId=schedules.findGoalId(scheduleId).orElseThrow(()->new NotFoundException("일정을 찾을 수 없습니다."));
   // 수정·삭제·완료가 모두 목표부터 잠그므로 중복 완료와 재계산 경합을 막는다.
   Goal goal=goals.findOwnedForUpdate(goalId,userId).orElseThrow(()->new NotFoundException("일정을 찾을 수 없습니다."));
@@ -73,7 +79,7 @@ public class ScheduleService {
   if(!"IN_PROGRESS".equals(goal.getStatus()))throw new ConflictException("진행 중인 목표만 완료할 수 있습니다.");
   if(schedule.getDate().isAfter(LocalDate.now(clock)))throw new ConflictException("미래 일정은 완료할 수 없습니다.");
   LocalDateTime now=LocalDateTime.now(clock);
-  schedule.complete(now);records.save(new StudyRecord(schedule,now));schedules.flush();
+  schedule.complete(now);records.save(new StudyRecord(schedule,now,studyTime));schedules.flush();
   if(schedules.findByGoal_GoalIdOrderByDateAsc(goalId).stream().allMatch(Schedule::isCompleted))
    goal.setProgressStatus("COMPLETED");
   return schedule;

@@ -16,9 +16,16 @@ public class RecordController {
   var all=schedules.findForUser(userId);var mine=goals.findByUser_UserIdOrderByCreatedAtDesc(userId);
   var done=records.findByUser_UserId(userId);
   int time=done.stream().mapToInt(r->r.getStudyTime()==null?0:r.getStudyTime()).sum();
-  List<DailyRecord> daily=all.stream().collect(Collectors.groupingBy(Schedule::getDate,TreeMap::new,Collectors.toList())).entrySet().stream().map(e->{
-   int study=done.stream().filter(r->r.getCompletedAt().toLocalDate().equals(e.getKey())).mapToInt(r->r.getStudyTime()==null?0:r.getStudyTime()).sum();
-   return new DailyRecord(e.getKey().toString(),(int)e.getValue().stream().filter(Schedule::isCompleted).count(),e.getValue().size(),study);
+  Map<LocalDate,List<Schedule>> scheduledDays=all.stream().collect(Collectors.groupingBy(Schedule::getDate));
+  Map<LocalDate,Integer> studiedDays=new TreeMap<>();
+  for (StudyRecord record : done) {
+   studiedDays.merge(record.getCompletedAt().toLocalDate(), record.getStudyTime()==null?0:record.getStudyTime(), Integer::sum);
+  }
+  Set<LocalDate> dates=new TreeSet<>(scheduledDays.keySet());
+  dates.addAll(studiedDays.keySet());
+  List<DailyRecord> daily=dates.stream().map(date->{
+   List<Schedule> day=scheduledDays.getOrDefault(date,List.of());
+   return new DailyRecord(date.toString(),(int)day.stream().filter(Schedule::isCompleted).count(),day.size(),studiedDays.getOrDefault(date,0));
   }).toList();
   return new RecordSummaryResponse(mine.size(),(int)mine.stream().filter(g->"COMPLETED".equals(g.getStatus())).count(),time,rate(all),daily);
  }

@@ -109,4 +109,51 @@ class PlanningApiTest {
    .andExpect(status().isBadRequest());
   Assertions.assertEquals(0,goals.count());Assertions.assertEquals(0,schedules.count());
  }
+ @Test void measuredMinutesPersistOnceAndNullHistoryStaysUnknown() throws Exception {
+  long legacy = create();
+  long oldSchedule = schedules.findByGoal_GoalIdOrderByDateAsc(legacy).getFirst().getScheduleId();
+  http.perform(patch("/api/schedules/"+oldSchedule+"/complete").header("X-User-Id",user))
+   .andExpect(status().isOk());
+  long goal = create();
+  long schedule = schedules.findByGoal_GoalIdOrderByDateAsc(goal).getFirst().getScheduleId();
+  http.perform(patch("/api/schedules/"+schedule+"/complete").header("X-User-Id",user)
+   .contentType(MediaType.APPLICATION_JSON).content("{\"studyTime\":7}"))
+   .andExpect(status().isOk());
+  http.perform(patch("/api/schedules/"+schedule+"/complete").header("X-User-Id",user)
+   .contentType(MediaType.APPLICATION_JSON).content("{\"studyTime\":99}"))
+   .andExpect(status().isConflict());
+  http.perform(get("/api/records").header("X-User-Id",user))
+   .andExpect(jsonPath("$.totalStudyTime").value(7))
+   .andExpect(jsonPath("$.records[0].studyTime").value(7));
+  Assertions.assertEquals(2, records.count());
+  Assertions.assertNull(records.findAll().stream().filter(r->r.getSchedule().getScheduleId().equals(oldSchedule)).findFirst().orElseThrow().getStudyTime());
+  Assertions.assertEquals(7, records.findAll().stream().filter(r->r.getSchedule().getScheduleId().equals(schedule)).findFirst().orElseThrow().getStudyTime());
+ }
+
+ @Test void rejectsInvalidMinutesWithoutCompleting() throws Exception {
+  long goal=create();
+  long schedule=schedules.findByGoal_GoalIdOrderByDateAsc(goal).getFirst().getScheduleId();
+  for (String value : java.util.List.of("-1", "1.5", "525601", "999999999999999999999")) {
+   http.perform(patch("/api/schedules/"+schedule+"/complete").header("X-User-Id",user)
+    .contentType(MediaType.APPLICATION_JSON).content("{\"studyTime\":"+value+"}"))
+    .andExpect(status().isBadRequest());
+  }
+  Assertions.assertEquals(0, records.count());
+  Assertions.assertFalse(schedules.findById(schedule).orElseThrow().isCompleted());
+ }
+
+ @Test void recordsIncludeActualCompletionDateWithoutScheduledRows() throws Exception {
+  var created=http.perform(post("/api/goals").header("X-User-Id",user).contentType(MediaType.APPLICATION_JSON)
+   .content("{\"title\":\"overdue\",\"startDate\":\"2026-10-26\",\"endDate\":\"2026-10-28\",\"totalAmount\":1,\"unit\":\"page\"}"))
+   .andExpect(status().isCreated()).andReturn();
+  long goal=new tools.jackson.databind.json.JsonMapper().readTree(created.getResponse().getContentAsString()).get("goalId").asLong();
+  long schedule=schedules.findByGoal_GoalIdOrderByDateAsc(goal).getFirst().getScheduleId();
+  http.perform(patch("/api/schedules/"+schedule+"/complete").header("X-User-Id",user)
+   .contentType(MediaType.APPLICATION_JSON).content("{\"studyTime\":3}"))
+   .andExpect(status().isOk());
+  http.perform(get("/api/records").header("X-User-Id",user))
+   .andExpect(jsonPath("$.records[1].date").value("2026-10-27"))
+   .andExpect(jsonPath("$.records[1].studyTime").value(3));
+ }
+
 }

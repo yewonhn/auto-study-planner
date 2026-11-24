@@ -27,7 +27,11 @@ const FocusGrowPlanning = (() => {
             throw new Error("서버에 연결할 수 없습니다. 백엔드 포트 8081과 Live Server 주소를 확인해 주세요.");
         }
         const result = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(result?.message || `요청 실패 (${response.status})`);
+        if (!response.ok) {
+            const error = new Error(result?.message || `요청 실패 (${response.status})`);
+            error.status = response.status;
+            throw error;
+        }
         return result;
     }
 
@@ -60,6 +64,7 @@ const FocusGrowPlanning = (() => {
                 body: { email: byId("loginId").value.trim(), password: byId("loginPassword").value }
             });
             user = result.user;
+            restoreUserState();
             sessionStorage.setItem(sessionKey, String(user.userId));
             byId("loginPassword").value = "";
             showMainPage();
@@ -141,6 +146,9 @@ const FocusGrowPlanning = (() => {
         ]);
         if (call !== listRequest) return;
         tasks = today.schedules;
+        studySummary = summary;
+        renderStudyRecords();
+        document.getElementById("todayStudyTime").textContent = formatStudyDuration(getStudySeconds(localDate()));
         completedScheduleCount = summary.records.reduce((sum, day) => sum + day.completedCount, 0);
         renderTasks();
         renderGoals(goals);
@@ -259,13 +267,24 @@ const FocusGrowPlanning = (() => {
 
     async function complete(id) {
         const currentUser = user;
-        const result = await request(`/schedules/${id}/complete`, { method: "PATCH" });
+        const result = await FocusGrowTimer.complete(id, async body => {
+            try {
+                return await request(`/schedules/${id}/complete`, { method: "PATCH", body });
+            } catch (error) {
+                if (error.status === 409) {
+                    const latest = await request("/schedules/today");
+                    const saved = latest.schedules.find(schedule => schedule.scheduleId === id);
+                    if (saved?.completed) return saved;
+                }
+                throw error;
+            }
+        });
         if (user !== currentUser) return;
         const current = tasks.find(schedule => schedule.scheduleId === id);
         if (current && !current.completed) {
             current.completed = result.completed;
             if (result.completed) completedScheduleCount++;
-            renderTasks();
+            renderTasks(true);
         }
         try {
             await refresh();
@@ -276,7 +295,9 @@ const FocusGrowPlanning = (() => {
     }
 
     function logout() {
+        FocusGrowTimer.resetUser();
         user = null;
+        studySummary = { totalStudyTime: 0, completedGoals: 0, records: [] };
         sessionStorage.removeItem(sessionKey);
         listRequest++;
         detailRequest++;
@@ -284,6 +305,7 @@ const FocusGrowPlanning = (() => {
         selectedGoal = null;
         tasks = [];
         completedScheduleCount = 0;
+        FocusGrowTimer.refreshOptions();
         byId("goalList").replaceChildren();
         byId("goalSchedulePanel").hidden = true;
         resetForm();
@@ -302,6 +324,7 @@ const FocusGrowPlanning = (() => {
         user = { userId };
         try {
             user = await request("/users/me");
+            restoreUserState();
             showMainPage();
             await refresh();
         } catch (error) {
@@ -311,5 +334,19 @@ const FocusGrowPlanning = (() => {
         }
     }
 
-    return { initialize, login, signup, logout, complete, showError, nickname: () => user?.nickname || "FocusGrow 사용자" };
+    function restoreUserState() {
+        const key = `focusGrowStudyExp-${user.userId}`;
+        const ownerKey = "focusGrowLegacyExpOwner";
+        if (localStorage.getItem(key) === null && localStorage.getItem(ownerKey) === null) {
+            const legacy = localStorage.getItem("focusGrowStudyExp");
+            if (legacy !== null) {
+                localStorage.setItem(key, legacy);
+                localStorage.setItem(ownerKey, String(user.userId));
+            }
+        }
+        studyExp = Number(localStorage.getItem(`focusGrowStudyExp-${user.userId}`) || 0);
+        FocusGrowTimer.resetUser();
+    }
+
+    return { userId: () => user?.userId, initialize, login, signup, logout, complete, showError, nickname: () => user?.nickname || "FocusGrow 사용자" };
 })();

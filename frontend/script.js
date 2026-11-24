@@ -37,7 +37,7 @@ let studyExp = Number(
 
 // 타이머 경험치 저장 함수
 function saveStudyExp() {
-    localStorage.setItem("focusGrowStudyExp", String(studyExp));
+    localStorage.setItem(`focusGrowStudyExp-${FocusGrowPlanning.userId()}`, String(studyExp));
 }
 
 const maxExp = 100; //레벨업에 필요한 경험치 100
@@ -46,7 +46,7 @@ const maxExp = 100; //레벨업에 필요한 경험치 100
 
 
 
-function renderTasks() {
+function renderTasks(notify = false) {
     const taskList = document.getElementById("taskList");
     taskList.replaceChildren();
 
@@ -82,7 +82,8 @@ function renderTasks() {
     document.getElementById("completedCount").textContent =
         tasks.filter(schedule => schedule.completed).length;
     document.getElementById("totalCount").textContent = tasks.length;
-    updateExperience();
+    updateExperience(notify);
+    FocusGrowTimer.refreshOptions();
 }
 
 // ========================================
@@ -180,7 +181,7 @@ function showLevelUpModal(level, unlockedItems) {
 
     });
 
-function updateExperience() {
+function updateExperience(notify = false) {
 
     // 완료한 일정으로 획득한 화면 경험치
     const taskExp = completedScheduleCount * EXP_PER_TASK;
@@ -197,7 +198,9 @@ function updateExperience() {
     // ========================================
 
     // 현재 레벨이 이전 레벨보다 높아졌는지 확인
-    if (currentLevel > previousLevel) {
+    const levelKey = `focusGrowPreviousLevel-${FocusGrowPlanning.userId()}`;
+    const acknowledged = Number(localStorage.getItem(levelKey) || currentLevel);
+    if (notify && currentLevel > acknowledged) {
 
         // 레벨별 해금 아이템
         const unlockNames = {
@@ -210,7 +213,7 @@ function updateExperience() {
         // 이번에 새로 해금한 아이템 확인
         const unlockedItems = [];
 
-        for (let level = previousLevel + 1; level <= currentLevel; level++) {
+        for (let level = acknowledged + 1; level <= currentLevel; level++) {
             if (unlockNames[level]) {
                 unlockedItems.push(unlockNames[level]);
             }
@@ -223,16 +226,16 @@ function updateExperience() {
             message += `\n\n아이템 획득\n${unlockedItems.join(", ")}`;
         }
 
+        localStorage.setItem(levelKey, String(currentLevel));
         alert(message);
     }
 
     // 현재 레벨 저장
     previousLevel = currentLevel;
 
-    localStorage.setItem(
-        "focusGrowPreviousLevel",
-        String(previousLevel)
-    );
+    if (FocusGrowPlanning.userId()) {
+        localStorage.setItem(levelKey, String(Math.max(acknowledged, currentLevel)));
+    }
 
     // ========================================
     // 화면에 현재 레벨 표시
@@ -344,6 +347,7 @@ const homeSections = document.querySelectorAll(
 
 // 목표 설정 화면
 const goalPage = document.getElementById("goalPage");
+const timerPage = document.getElementById("timerPage");
 
 // 하단 메뉴
 const menuItems = document.querySelectorAll(".menu-item");
@@ -436,27 +440,8 @@ menuItems.forEach((menu) => {
 // 집중 공부 타이머
 // ========================================
 
-// 기본 집중 시간: 25분
-//const FOCUS_TIME = 25 * 60;
-// 테스트용 타이머 (10초)
-const FOCUS_TIME = 10;
-
-// 타이머 상태
-let remainingSeconds = FOCUS_TIME;
-let timerInterval = null;
-let isPaused = false;
-
-// 실제 집중한 시간(초)
-let studiedSeconds = 0;
-
-// 오늘 공부한 시간 불러오기
-const studyDateKey = new Date().toLocaleDateString("en-CA");
-
-const studyStorageKey = `focusGrowStudyTime-${studyDateKey}`;
-
-let todayStudiedSeconds = Number(
-    localStorage.getItem(studyStorageKey) || 0
-);
+// 서버 기록은 분 단위이며 화면의 날짜별 합계는 GET /api/records로 갱신한다.
+let studySummary = { totalStudyTime: 0, completedGoals: 0, records: [] };
 
 // ========================================
 // 캐릭터 상태 변경 기능
@@ -499,264 +484,6 @@ function changeCharacter(state) {
 }
 
 
-// HTML 요소 가져오기
-const startStudyBtn = document.getElementById("startStudyBtn");
-const timerPage = document.getElementById("timerPage");
-const timerDisplay = document.getElementById("timerDisplay");
-const timerStatus = document.getElementById("timerStatus");
-const timerProgressBar = document.getElementById("timerProgressBar");
-const pauseTimerBtn = document.getElementById("pauseTimerBtn");
-const endTimerBtn = document.getElementById("endTimerBtn");
-const todayStudyTime = document.getElementById("todayStudyTime");
-
-
-// ========================================
-// 1. 시간을 00:00 형식으로 표시
-// ========================================
-
-function formatTime(seconds) {
-
-    const minutes = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-
-    return (
-        String(minutes).padStart(2, "0") +
-        ":" +
-        String(secs).padStart(2, "0")
-    );
-}
-
-
-// ========================================
-// 2. 타이머 화면 업데이트
-// ========================================
-
-function updateTimerDisplay() {
-
-    timerDisplay.textContent = formatTime(remainingSeconds);
-
-    // 남은 시간 비율
-    const percentage = (remainingSeconds / FOCUS_TIME) * 100;
-
-    timerProgressBar.style.width = percentage + "%";
-
-    // 오늘 누적 공부 시간 표시
-    const totalSeconds = todayStudiedSeconds + studiedSeconds;
-
-    const totalMinutes = Math.floor(totalSeconds / 60);
-
-    if (todayStudyTime) {
-    todayStudyTime.textContent = totalMinutes + "분";
-}
-}
-
-
-// ========================================
-// 3. 타이머 실행
-// ========================================
-
-function runTimer() {
-
-    // 중복 실행 방지
-    if (timerInterval !== null) {
-        return;
-    }
-
-    timerInterval = setInterval(() => {
-
-        if (remainingSeconds > 0) {
-
-            remainingSeconds--;
-            studiedSeconds++;
-
-            updateTimerDisplay();
-
-        }
-
-        // 25분이 끝났을 때
-        if (remainingSeconds <= 0) {
-
-            finishStudy(true);
-
-        }
-
-    }, 1000);
-}
-
-
-// ========================================
-// 4. 공부 시작
-// ========================================
-
-startStudyBtn.addEventListener("click", () => {
-
-    // 타이머 초기화
-    remainingSeconds = FOCUS_TIME;
-    studiedSeconds = 0;
-    isPaused = false;
-
-    // 버튼과 안내 문구 초기화
-    pauseTimerBtn.textContent = "⏸ 일시정지";
-    timerStatus.textContent = "🌱 집중하고 있어요!";
-
-    // 홈 화면 숨기기
-    showPage("timer");
-
-    // 타이머 화면 표시
-    timerPage.hidden = false;
-
-    // 타이머 숫자 업데이트
-    updateTimerDisplay();
-
-    // 타이머 시작
-    runTimer();
-
-    // 캐릭터 공부 상태로 변경
-    changeCharacter("study");
-
-});
-
-// ========================================
-// 5. 일시정지 / 다시 시작
-// ========================================
-
-pauseTimerBtn.addEventListener("click", () => {
-
-    if (isPaused) {
-
-        // 다시 시작
-        isPaused = false;
-
-        pauseTimerBtn.textContent = "⏸ 일시정지";
-        timerStatus.textContent = "🌱 집중하고 있어요!";
-
-        // 캐릭터 공부 상태
-        changeCharacter("study");
-
-        // 타이머 다시 실행
-        runTimer();
-
-    } else {
-
-        // 일시정지
-        isPaused = true;
-
-        clearInterval(timerInterval);
-        timerInterval = null;
-
-        pauseTimerBtn.textContent = "▶ 다시 시작";
-        timerStatus.textContent = "☕ 잠시 쉬고 있어요!";
-
-        // 캐릭터 피곤한 상태
-        changeCharacter("tired");
-
-    }
-
-});
-
-
-// ========================================
-// 6. 공부 종료
-// ========================================
-
-endTimerBtn.addEventListener("click", () => {
-
-    const confirmed = confirm(
-        "공부를 종료할까? 지금까지 공부한 시간은 저장돼."
-    );
-
-    if (!confirmed) {
-        return;
-    }
-
-    finishStudy(false);
-
-});
-
-
-// ========================================
-// 7. 공부 기록 저장 및 종료
-// ========================================
-
-function finishStudy(isCompleted) {
-
-    // 타이머 정지
-    clearInterval(timerInterval);
-    timerInterval = null;
-
-    // 이번에 공부한 시간을 오늘 기록에 추가
-    todayStudiedSeconds += studiedSeconds;
-
-    localStorage.setItem(
-        studyStorageKey,
-        String(todayStudiedSeconds)
-    );
-
-    // 이번 공부 시간 초기화
-    studiedSeconds = 0;
-
-    // 공부를 끝까지 완료한 경우
-    if (isCompleted) {
-        // 타이머 완료 보상 지급
-        studyExp += EXP_PER_STUDY;
-
-        // 획득한 경험치 저장
-        saveStudyExp();
-
-        // 경험치 및 레벨 갱신
-        updateExperience();
-
-        // 기쁜 표정으로 변경
-        changeCharacter("happy");
-
-    // 타이머 화면 캐릭터 가져오기
-    const timerCharacterImage =
-        document.getElementById("timerCharacterImage");
-
-    // 점프 애니메이션 시작
-    if (timerCharacterImage) {
-        timerCharacterImage.classList.remove("studying");
-        timerCharacterImage.classList.add("celebrating");
-    }
-
-    timerStatus.textContent = "🎉 공부 완료!";
-
-    // 3초 동안 점프한 뒤 홈 화면으로 이동
-    setTimeout(() => {
-
-        if (timerCharacterImage) {
-            timerCharacterImage.classList.remove("celebrating");
-        }
-
-        timerPage.hidden = true;
-        showPage("home");
-
-        alert("🎉 집중 공부 완료!");
-
-    }, 3000);
-
-    } else {
-
-        // 중간 종료 시에는 바로 홈으로 이동
-        changeCharacter("idle");
-
-        timerPage.hidden = true;
-        showPage("home");
-
-        alert("🌱 공부 시간 저장완료");
-    }
-
-}
-
-
-// ========================================
-// 8. 처음 공부 시간 표시
-// ========================================
-
-updateTimerDisplay();
-
-
-
 // ========================================
 // 학습 기록 조회 기능
 // ========================================
@@ -783,31 +510,14 @@ function getLocalDateKey(date) {
 
 // 초 단위를 공부 시간 문자열로 변환
 function formatStudyDuration(seconds) {
-
-    const totalMinutes = Math.floor(seconds / 60);
-
-    const hours = Math.floor(totalMinutes / 60);
-
-    const minutes = totalMinutes % 60;
-
-    if (hours > 0) {
-        return `${hours}시간 ${minutes}분`;
-    }
-
-    return `${minutes}분`;
+    return `${Math.floor(seconds / 60)}분`;
 }
-
 
 // 저장된 날짜별 공부 시간 불러오기
 function getStudySeconds(dateKey) {
-
-    const storageKey = `focusGrowStudyTime-${dateKey}`;
-
-    return Number(
-        localStorage.getItem(storageKey) || 0
-    );
+    const record = studySummary.records.find(record => record.date === dateKey);
+    return (record?.studyTime || 0) * 60;
 }
-
 
 // ========================================
 // 기록 조회 화면 출력
@@ -824,9 +534,7 @@ function renderStudyRecords() {
         formatStudyDuration(todaySeconds);
 
     // 완료한 목표 개수
-    const completedCount = tasks.filter(
-        task => task.completed
-    ).length;
+    const completedCount = studySummary.records.find(record => record.date === todayKey)?.completedCount || 0;
 
     document.getElementById("recordCompletedTasks").textContent =
         completedCount + "개";
@@ -1097,8 +805,8 @@ function updateMyPage() {
         FocusGrowPlanning.nickname();
 
     // 공부 시간과 완료 목표는 기존 기록 데이터 연결 전까지 임시 표시
-    document.getElementById("mypageTotalTime").textContent = "0분";
-    document.getElementById("mypageCompletedGoals").textContent = "0개";
+    document.getElementById("mypageTotalTime").textContent = `${studySummary.totalStudyTime}분`;
+    document.getElementById("mypageCompletedGoals").textContent = `${studySummary.completedGoals}개`;
 }
 
 /* MY 버튼 클릭 */
@@ -1135,4 +843,5 @@ document.getElementById("mypageBackBtn").addEventListener("click", function() {
     showMainPage();
 });
 
+FocusGrowTimer.initialize();
 FocusGrowPlanning.initialize();

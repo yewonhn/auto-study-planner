@@ -12,8 +12,11 @@ public class StudyRecord {
  @Column(nullable=false) private LocalDateTime completedAt;
  private Integer studyTime;
  public StudyRecord(Schedule schedule,LocalDateTime now){
+  this(schedule, now, null);
+ }
+ public StudyRecord(Schedule schedule,LocalDateTime now,Integer studyTime){
   this.schedule=schedule;this.user=schedule.getGoal().getUser();this.completedAt=now;
   // 원본 API에 시간 입력이 없으므로 추정하지 않고 null로 저장한다.
-  this.studyTime=null;
+  this.studyTime=studyTime;
  }
 }

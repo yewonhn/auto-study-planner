@@ -23,8 +23,19 @@ public class ScheduleController {
  }
 
  @PatchMapping("/{scheduleId}/complete")
- public CompleteResponse complete(@RequestHeader(value="X-User-Id") Long userId,@PathVariable Long scheduleId){
-  var s=service.complete(userId,scheduleId);return new CompleteResponse(s.getScheduleId(),s.isCompleted(),s.getCompletedAt());
+ public CompleteResponse complete(@RequestHeader(value="X-User-Id") Long userId,@PathVariable Long scheduleId,
+   @RequestBody(required=false) CompleteRequest request){
+  var s=service.complete(userId,scheduleId,request == null ? null : request.minutes());
+  return new CompleteResponse(s.getScheduleId(),s.isCompleted(),s.getCompletedAt());
+ }
+ public record CompleteRequest(java.math.BigDecimal studyTime) {
+  Integer minutes() {
+   if (studyTime == null) return null;
+   try { return studyTime.intValueExact(); }
+   catch (ArithmeticException error) {
+    throw new IllegalArgumentException("학습 시간은 정수 분이어야 합니다.");
+   }
+  }
  }
  public record Item(Long scheduleId,Long goalId,String title,Integer amount,LocalTime startTime,LocalTime endTime,boolean completed){
   Item(Schedule s){this(s.getScheduleId(),s.getGoal().getGoalId(),s.getTitle(),s.getAmount(),s.getStartTime(),s.getEndTime(),s.isCompleted());}

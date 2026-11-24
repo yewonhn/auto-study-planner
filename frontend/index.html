@@ -320,6 +320,14 @@
 
         <div id="taskList"></div>
 
+        <div class="form-group">
+            <label for="studySchedule">공부할 일정</label>
+            <select id="studySchedule"></select>
+            <label for="studyMinutes">집중 시간 (분)</label>
+            <input id="studyMinutes" type="number" min="1" max="600" step="1" value="25">
+            <p id="studyPendingHint" aria-live="polite"></p>
+            <p>오늘 서버에 저장된 시간 <strong id="todayStudyTime">0분</strong></p>
+        </div>
         <button class="start-btn" id="startStudyBtn" type="button">
             ▶ 공부 시작하기
         </button>
@@ -398,7 +406,7 @@
 
     <!-- 남은 시간 -->
     <div class="timer-display" id="timerDisplay">
-        25:00
+        25분
     </div>
 <!--25분 0초를 의미함 -> html에서 section class timer-page가 hidden이라 안보임
 공부시작 버튼 눌렀을 때 hidden 해제해서 타이머 화면 보여줌-->
@@ -638,6 +646,7 @@
 </div>
 
 <script src="planning.js"></script>
+<script src="study-timer.js"></script>
 <script src="script.js"></script>
 
 
