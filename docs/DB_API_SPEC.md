@@ -121,7 +121,35 @@ Content-Type: application/json
 }
 ```
 
-`GET /api/goals`, `GET /api/goals/{goalId}`, `GET /api/schedules/today` 응답에도 `subjectId`와 `categoryId`가 포함된다. 쪽지바 API는 아직 구현 전이며, 추가할 때 서버 쪽 계급별 열람·작성 규칙(아기 차단, 어린이 동급, 성인 전체)이 필요하다.
+`GET /api/goals`, `GET /api/goals/{goalId}`, `GET /api/schedules/today` 응답에도 `subjectId`와 `categoryId`가 포함된다.
+
+### 쪽지바 API (`/api/messages`, Bearer 필수)
+
+서버가 등급 규칙을 강제한다. 설문 미완료 403, 아기 열람·작성 403, 어린이는 어린이 쪽지만, 성인은 어린이+성인 쪽지를 본다(어린이·성인 모두 작성 가능, 작성 시 자신의 등급으로 저장).
+
+- `GET /api/messages?limit=30&beforeId=123` — 최신순. `limit` 1~100(기본 30), `beforeId`는 이전 응답의 `nextBeforeId`(더 불러오기).
+  응답: `{ "messages": [{ "messageId", "authorGrade", "authorNickname", "content", "createdAt", "mine" }], "hasMore": true, "nextBeforeId": 98 }`
+  `authorNickname`은 캐릭터 이름(없으면 "익명")이며 loginId·userId는 내려주지 않는다.
+- `POST /api/messages` — `{ "content": "..." }`, 앞뒤 공백 제거 후 1~200자. 성공 201과 쪽지 1건을 돌려준다.
+- 오류: 토큰 없음 401, 등급 불가 403, 입력 오류 400.
+- 프론트(유진): `content`는 사용자가 쓴 글이므로 `innerHTML`이 아니라 `textContent`로 그린다.
+- DB: 기존 DB는 `database/message_addition.sql`(데이터 유지), 새로 만들 땐 `schema.sql`.
+
+### 실시간 공부 현황 API (`/api/study-sessions`, Bearer 필수)
+
+타이머는 앱에서 그대로 돌리고, 서버는 "누가 몇 시에 시작했는지"와 "아직 하고 있는지"만 기억한다. 앱은 `현재 시각 - startedAt`을 1초마다 계산해 경과 시간을 그린다(기기 시계 차이는 응답의 `serverTime`으로 보정). 모든 등급(아기 포함)이 시작할 수 있고 모든 등급의 목록을 본다. 설문 미완료 계정만 403이다.
+
+- `POST /api/study-sessions/start` — 본문 `{ "pledge": "한줄 각오" }`는 선택(앞뒤 공백 제거, 30자 이하, 초과 400). 새로 시작하면 201, 이미 공부 중이면 기존 세션을 200으로 돌려준다.
+  응답: `{ sessionId, characterNickname, grade, pledge, startedAt, serverTime }`
+- `POST /api/study-sessions/heartbeat` — 공부 중 30초마다 호출, 204. 90초 동안 신호가 없으면 목록에서 사라지고, 진행 중인 공부가 없으면 404(앱은 `start`를 다시 호출).
+- `POST /api/study-sessions/stop` — 응답: `{ sessionId, startedAt, endedAt, studySeconds }`. 진행 중인 공부가 없으면 404.
+- `GET /api/study-sessions/live?limit=50&cursor=...` — 오래 공부한 사람부터 정렬. `limit` 1~100(기본 50), `cursor`는 이전 응답의 `nextCursor`.
+  응답: `{ serverTime, totalCount, items: [{ sessionId, characterNickname, pledge, startedAt, mine }], nextCursor }`
+  `totalCount`는 전체 공부 중 인원, `loginId`·`userId`는 내려주지 않는다.
+- 오류: 토큰 없음 401, 설문 미완료 403, 입력 오류 400, 진행 중인 공부 없음 404.
+- 프론트(유진): `pledge`는 사용자가 쓴 글이므로 `textContent`로 그린다. 목록 화면이 열려 있는 동안 `GET /live`를 몇 초마다 다시 부르면 지금 구현만으로도 목록이 갱신된다.
+- 현재 한계: 목록은 서버 메모리에 있어 서버가 한 대일 때만 모두 같은 목록을 본다. 서버를 늘릴 때는 `StudyPresenceStore`를 ElastiCache(Redis)로 구현해 바꿔 끼우고(서비스 코드는 그대로), WebSocket 알림(`STARTED`/`STOPPED`)과 티켓 발급은 그다음 단계에서 붙인다. 공부 기록(RECORD) 저장과 경험치 계산은 `stop`에서 이어 붙일 자리만 남겨 두었고 규칙이 정해지면 구현한다.
+- 설정: `focusgrow.study.session-ttl-seconds`(기본 90).
 
 ### DB 적용
 
