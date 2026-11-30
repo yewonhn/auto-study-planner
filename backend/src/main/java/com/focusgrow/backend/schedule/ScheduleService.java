@@ -2,6 +2,7 @@ package com.focusgrow.backend.schedule;
 import com.focusgrow.backend.goal.*;
 import com.focusgrow.backend.records.*;
 import com.focusgrow.backend.common.*;
+import com.focusgrow.backend.user.User.Grade;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.*;
@@ -20,7 +21,9 @@ public class ScheduleService {
   if (goal.getEndDate().isBefore(LocalDate.now(clock))) {
    throw new IllegalArgumentException("마감일이 지난 목표의 일정은 생성할 수 없습니다.");
   }
-  savePlan(goal,calculator.calculate(goal.getTotalAmount(),goal.getStartDate(),goal.getEndDate()));
+  var plan=calculator.calculate(goal.getTotalAmount(),goal.getStartDate(),goal.getEndDate());
+  validateGradeLimits(goal,plan);
+  savePlan(goal,plan);
  }
  // 완료 일정과 기록은 보존하고 미완료 일정만 교체한다.
  public void replan(Goal goal){
@@ -42,6 +45,7 @@ public class ScheduleService {
    try{plan=calculator.calculate(goal.getTotalAmount(),done,start,goal.getEndDate(),completedDates,null);}
    catch(IllegalStateException e){throw new IllegalArgumentException(e.getMessage());}
   }
+  validateGradeLimits(goal,plan);
   schedules.deleteAll(old.stream().filter(s->!s.isCompleted()).toList());
   schedules.flush(); // 동일 목표·날짜의 UNIQUE 충돌을 피한다.
   savePlan(goal,plan);
@@ -53,6 +57,30 @@ public class ScheduleService {
  }
  private void savePlan(Goal goal,ScheduleCalculator.Plan plan){
   schedules.saveAll(plan.schedules().stream().map(p->new Schedule(goal,p.date(),p.amount())).toList());
+ }
+
+ private void validateGradeLimits(Goal goal,ScheduleCalculator.Plan plan) {
+  Grade grade=goal.getUser().getGrade();
+  if(grade==null)throw new ForbiddenException("최초 설문을 완료해 주세요.");
+  if(grade==Grade.ADULT||plan.schedules().isEmpty())return;
+  if(grade==Grade.CHILD&&goal.getSubjectId()==null)
+   throw new IllegalArgumentException("어린이 등급의 일정에는 과목 ID가 필요합니다.");
+
+  var plannedDates=plan.schedules();
+  var existingByDate=new HashMap<LocalDate,List<Schedule>>();
+  for(Schedule schedule:schedules.findCountedSchedules(goal.getUser().getUserId(),
+          plannedDates.getFirst().date(),plannedDates.getLast().date())){
+   if(!schedule.isCompleted()&&goal.getGoalId().equals(schedule.getGoal().getGoalId()))continue;
+   existingByDate.computeIfAbsent(schedule.getDate(),key->new ArrayList<>()).add(schedule);
+  }
+  int dailyLimit=grade==Grade.BABY?1:3;
+  for(var planned:plannedDates){
+   var existing=existingByDate.getOrDefault(planned.date(),List.of());
+   if(existing.size()>=dailyLimit)
+    throw new ConflictException(planned.date()+"의 하루 일정 한도("+dailyLimit+"개)를 초과합니다.");
+   if(grade==Grade.CHILD&&existing.stream().anyMatch(schedule->goal.getSubjectId().equals(schedule.getGoal().getSubjectId())))
+    throw new ConflictException(planned.date()+"에 같은 과목의 일정이 이미 있습니다.");
+  }
  }
  @Transactional(readOnly=true)
  public List<Schedule> today(Long userId){return schedules.findToday(userId,LocalDate.now(clock));}

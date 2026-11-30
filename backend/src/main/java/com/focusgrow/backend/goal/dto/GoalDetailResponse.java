@@ -20,6 +20,8 @@ public class GoalDetailResponse {
     private final Integer progress;
     private final Integer dailyAmount;
     private final String status;
+    private final String subjectId;
+    private final String categoryId;
 
     public GoalDetailResponse(Goal goal) { this(goal, 0); }
 
@@ -35,6 +37,8 @@ public class GoalDetailResponse {
         this.progress = (int) ((long) completedAmount * 100 / goal.getTotalAmount());
         this.dailyAmount = calculateDailyAmount(goal);
         this.status = goal.getStatus();
+        this.subjectId = goal.getSubjectId();
+        this.categoryId = goal.getCategoryId();
     }
 
     private static int calculateDailyAmount(Goal goal) {

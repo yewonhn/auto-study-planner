@@ -23,9 +23,16 @@ public class GoalService {
  }
  @Transactional
  public Goal createGoal(Long userId,String title,String description,LocalDate startDate,LocalDate endDate,Integer totalAmount,String unit){
+  return createGoal(userId,title,description,startDate,endDate,totalAmount,unit,null,null);
+ }
+ @Transactional
+ public Goal createGoal(Long userId,String title,String description,LocalDate startDate,LocalDate endDate,
+                        Integer totalAmount,String unit,String subjectId,String categoryId){
   validate(title,startDate,endDate,totalAmount,unit);
-  var user=users.findById(userId).orElseThrow(()->new NotFoundException("사용자를 찾을 수 없습니다."));
-  Goal goal=goals.save(new Goal(user,title.trim(),description,startDate,endDate,totalAmount,unit.trim(),"IN_PROGRESS"));
+  User user=lockPlanningUser(userId);
+  Goal goal=new Goal(user,title.trim(),description,startDate,endDate,totalAmount,unit.trim(),"IN_PROGRESS");
+  assignGrouping(goal, subjectId, categoryId);
+  goals.save(goal);
   schedules.generate(goal);return goal;
  }
  @Transactional(readOnly=true)
@@ -35,6 +42,7 @@ public class GoalService {
  private Goal lock(Long userId,Long goalId){return goals.findOwnedForUpdate(goalId,userId).orElseThrow(()->new NotFoundException("목표를 찾을 수 없습니다."));}
  @Transactional
  public Goal updateGoal(Long userId,Long goalId,GoalUpdateRequest req){
+  lockPlanningUser(userId);
   Goal g=lock(userId,goalId);
   String title=req.getTitle()==null?g.getTitle():req.getTitle().trim();
   String unit=req.getUnit()==null?g.getUnit():req.getUnit().trim();
@@ -48,6 +56,14 @@ public class GoalService {
    throw new IllegalArgumentException("완료 기록이 있는 목표의 단위는 변경할 수 없습니다.");
   boolean replan=!start.equals(g.getStartDate())||!end.equals(g.getEndDate())||!total.equals(g.getTotalAmount())
     ||("IN_PROGRESS".equals(req.getStatus())&&!"IN_PROGRESS".equals(g.getStatus()));
+  if(req.getSubjectId()!=null){
+   String subjectId=normalizeGroupingId(req.getSubjectId());
+   if(!Objects.equals(subjectId,g.getSubjectId())){
+    if(schedules.completedAmount(goalId)>0)throw new ConflictException("완료 기록이 있는 목표의 과목은 변경할 수 없습니다.");
+    replan=true;
+   }
+  }
+  assignGrouping(g,req.getSubjectId(),req.getCategoryId());
   g.update(title,req.getDescription(),start,end,total,unit,req.getStatus());
   if(replan){
    if("CANCELLED".equals(g.getStatus()))throw new IllegalArgumentException("취소 목표는 재개한 뒤 기간을 변경해 주세요.");
@@ -56,10 +72,46 @@ public class GoalService {
   return g;
  }
  @Transactional public void replan(Long userId,Long goalId){
+  lockPlanningUser(userId);
   Goal g=lock(userId,goalId);
   if(!"IN_PROGRESS".equals(g.getStatus()))throw new ConflictException("진행 중인 목표만 재계산할 수 있습니다.");
   schedules.replan(g);
  }
  @Transactional public void deleteGoal(Long userId,Long goalId){Goal g=lock(userId,goalId);schedules.deleteForGoal(goalId);goals.delete(g);}
  public int completedAmount(Long goalId){return schedules.completedAmount(goalId);}
+
+ @Transactional(readOnly=true)
+ public CategoryProgress todayCategory(Long userId,String categoryId) {
+  User user=users.findById(userId).orElseThrow(()->new NotFoundException("사용자를 찾을 수 없습니다."));
+  if(user.getGrade()!=User.Grade.ADULT)throw new ForbiddenException("카테고리는 성인 등급에서만 조회할 수 있습니다.");
+  String id=normalizeGroupingId(categoryId);
+  var items=schedules.today(userId).stream()
+          .filter(schedule->id.equals(schedule.getGoal().getCategoryId())).toList();
+  if(items.isEmpty())throw new NotFoundException("오늘 이 카테고리에 배정된 할 일이 없습니다.");
+  int completed=(int)items.stream().filter(Schedule::isCompleted).count();
+  return new CategoryProgress(id,items.size(),completed,completed==items.size());
+ }
+
+ public record CategoryProgress(String categoryId,int totalCount,int completedCount,boolean completed) {}
+
+ private User lockPlanningUser(Long userId) {
+  User user=users.findByIdForUpdate(userId).orElseThrow(()->new NotFoundException("사용자를 찾을 수 없습니다."));
+  if(!user.isDiagnosisCompleted())throw new ForbiddenException("최초 설문을 완료해 주세요.");
+  return user;
+ }
+
+ private void assignGrouping(Goal goal,String subjectId,String categoryId) {
+  String subject=subjectId==null?goal.getSubjectId():normalizeGroupingId(subjectId);
+  String category=categoryId==null?goal.getCategoryId():normalizeGroupingId(categoryId);
+  if(categoryId!=null&&goal.getUser().getGrade()!=User.Grade.ADULT)
+   throw new ForbiddenException("카테고리는 성인 등급에서만 설정할 수 있습니다.");
+  goal.assignGrouping(subject,category);
+ }
+
+ private String normalizeGroupingId(String value) {
+  String id=value.strip().toLowerCase(Locale.ROOT);
+  if(!id.matches("[a-z0-9_-]{1,64}"))
+   throw new IllegalArgumentException("과목·카테고리 ID는 1~64자의 영문, 숫자, 하이픈 또는 밑줄이어야 합니다.");
+  return id;
+ }
 }

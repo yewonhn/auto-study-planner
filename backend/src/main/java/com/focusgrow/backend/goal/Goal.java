@@ -41,6 +41,12 @@ public class Goal {
     @Column(nullable = false, length = 30)
     private String unit;
 
+    @Column(name = "subject_id", length = 64)
+    private String subjectId;
+
+    @Column(name = "category_id", length = 64)
+    private String categoryId;
+
     @Column(nullable = false, length = 30)
     private String status;
 
@@ -85,6 +91,11 @@ public class Goal {
     }
 
     public void setProgressStatus(String status) { this.status = status; }
+
+    void assignGrouping(String subjectId, String categoryId) {
+        this.subjectId = subjectId;
+        this.categoryId = categoryId;
+    }
 
     @PrePersist
     protected void onCreate() {

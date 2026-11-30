@@ -15,4 +15,6 @@ public class GoalCreateRequest {
     private LocalDate endDate;
     private Integer totalAmount;
     private String unit;
+    private String subjectId;
+    private String categoryId;
 }

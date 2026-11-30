@@ -12,6 +12,6 @@ public class LocalFrontendCors implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOriginPatterns("http://localhost:[*]", "http://127.0.0.1:[*]")
                 .allowedMethods("GET", "POST", "PATCH", "DELETE", "OPTIONS")
-                .allowedHeaders("Content-Type", "X-User-Id");
+                .allowedHeaders("Content-Type", "X-User-Id", "Authorization");
     }
 }

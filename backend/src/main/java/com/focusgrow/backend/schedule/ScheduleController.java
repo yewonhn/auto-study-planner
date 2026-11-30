@@ -37,8 +37,8 @@ public class ScheduleController {
    }
   }
  }
- public record Item(Long scheduleId,Long goalId,String title,Integer amount,LocalTime startTime,LocalTime endTime,boolean completed){
-  Item(Schedule s){this(s.getScheduleId(),s.getGoal().getGoalId(),s.getTitle(),s.getAmount(),s.getStartTime(),s.getEndTime(),s.isCompleted());}
+ public record Item(Long scheduleId,Long goalId,String title,Integer amount,LocalTime startTime,LocalTime endTime,boolean completed,String subjectId,String categoryId){
+  Item(Schedule s){this(s.getScheduleId(),s.getGoal().getGoalId(),s.getTitle(),s.getAmount(),s.getStartTime(),s.getEndTime(),s.isCompleted(),s.getGoal().getSubjectId(),s.getGoal().getCategoryId());}
  }
  public record TodayResponse(LocalDate date,List<Item> schedules){}
  public record CompleteResponse(Long scheduleId,boolean completed,LocalDateTime completedAt){}

@@ -31,7 +31,9 @@ class PlanningIntegrationTest {
  LocalDate today=LocalDate.of(2026,10,27);
  @BeforeEach void setup(){
   records.deleteAll();schedules.deleteAll();goalRepo.deleteAll();users.deleteAll();
-  owner=users.save(new User(UUID.randomUUID()+"@test.local","hash","tester")).getUserId();
+  User account=new User(UUID.randomUUID()+"@test.local","hash","tester");
+  ReflectionTestUtils.setField(account,"grade",User.Grade.ADULT);
+  owner=users.save(account).getUserId();
  }
  Goal create(int amount,int days){return goals.createGoal(owner,"책 읽기","",today,today.plusDays(days-1),amount,"page");}
  List<Schedule> rows(Goal g){return schedules.findByGoal_GoalIdOrderByDateAsc(g.getGoalId());}
