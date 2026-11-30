@@ -2,14 +2,20 @@ package com.focusgrow.backend.study;
 
 import com.focusgrow.backend.common.ForbiddenException;
 import com.focusgrow.backend.common.NotFoundException;
+import com.focusgrow.backend.common.ConflictException;
 import com.focusgrow.backend.common.UnauthorizedException;
+import com.focusgrow.backend.goal.GoalRepository;
+import com.focusgrow.backend.schedule.Schedule;
+import com.focusgrow.backend.schedule.ScheduleRepository;
 import com.focusgrow.backend.user.User;
 import com.focusgrow.backend.user.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
@@ -30,11 +36,20 @@ public class StudyService {
 
     private final StudyPresenceStore store;
     private final UserRepository users;
+    private final ScheduleRepository schedules;
+    private final GoalRepository goals;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public StudyService(StudyPresenceStore store, UserRepository users, Clock clock) {
+    public StudyService(
+            StudyPresenceStore store, UserRepository users, ScheduleRepository schedules,
+            GoalRepository goals, ApplicationEventPublisher events, Clock clock
+    ) {
         this.store = store;
         this.users = users;
+        this.schedules = schedules;
+        this.goals = goals;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -42,17 +57,21 @@ public class StudyService {
 
     public record LivePage(OffsetDateTime serverTime, int totalCount, List<StudySession> items, String nextCursor) {}
 
-    public StudyPresenceStore.Started start(Long userId, String pledge) {
+    public StudyPresenceStore.Started start(Long userId, String pledge, Long scheduleId) {
         User user = requireGradedUser(userId);
         String text = pledge == null ? "" : pledge.strip();
         if (text.codePointCount(0, text.length()) > MAX_PLEDGE_LENGTH) {
             throw new IllegalArgumentException("한줄 각오는 " + MAX_PLEDGE_LENGTH + "자 이하여야 합니다.");
         }
+        Schedule schedule = scheduleId == null ? null : requireStartableSchedule(userId, scheduleId);
         // 커서 비교가 정확하도록 밀리초까지만 쓴다.
         OffsetDateTime now = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MILLIS);
         String nickname = user.getCharacterNickname() == null ? "익명" : user.getCharacterNickname();
         String sessionId = "s_" + UUID.randomUUID().toString().replace("-", "");
-        return store.startIfAbsent(new StudySession(sessionId, userId, nickname, user.getGrade(), text, now, now));
+        return store.startIfAbsent(new StudySession(
+                sessionId, userId, nickname, user.getGrade(), text, now, now,
+                schedule == null ? null : schedule.getScheduleId(),
+                schedule == null ? null : schedule.getTitle()));
     }
 
     public void heartbeat(Long userId) {
@@ -68,7 +87,15 @@ public class StudyService {
                 .orElseThrow(() -> new NotFoundException("진행 중인 공부가 없습니다."));
         OffsetDateTime endedAt = OffsetDateTime.now(clock);
         long seconds = Math.max(0, Duration.between(session.startedAt(), endedAt).getSeconds());
-        // TODO: 공부 기록(RECORD) 저장과 경험치 계산(SQS/Lambda)은 규칙이 정해지면 여기서 이어 붙인다.
+        try {
+            // 일정 기록·경험치 반영은 이 이벤트를 받는 쪽에서 한다.
+            events.publishEvent(new StudyFinishedEvent(
+                    userId, session.sessionId(), session.scheduleId(), session.startedAt(), endedAt, seconds));
+        } catch (RuntimeException e) {
+            // 기록에 실패하면 공부 상태를 되살려, 사용자가 다시 종료할 수 있게 한다.
+            store.startIfAbsent(session.seenAt(endedAt));
+            throw e;
+        }
         return new Stopped(session, endedAt, seconds);
     }
 
@@ -90,6 +117,23 @@ public class StudyService {
         List<StudySession> items = hasMore ? rest.subList(0, size) : rest;
         String next = hasMore ? Cursor.encode(items.getLast()) : null;
         return new LivePage(OffsetDateTime.now(clock), all.size(), items, next);
+    }
+
+    /** 내 일정이고, 아직 끝나지 않았고, 오늘이거나 지난 일정이어야 시작할 수 있다. */
+    private Schedule requireStartableSchedule(Long userId, Long scheduleId) {
+        Long goalId = schedules.findGoalId(scheduleId)
+                .orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
+        goals.findByGoalIdAndUser_UserId(goalId, userId)
+                .orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
+        Schedule schedule = schedules.findById(scheduleId)
+                .orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
+        if (schedule.isCompleted()) {
+            throw new ConflictException("이미 완료된 일정입니다.");
+        }
+        if (schedule.getDate().isAfter(LocalDate.now(clock))) {
+            throw new ConflictException("미래 일정은 시작할 수 없습니다.");
+        }
+        return schedule;
     }
 
     private User requireGradedUser(Long userId) {
