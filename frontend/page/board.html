@@ -1,83 +1,265 @@
-<!-- 게시판 -->
 
 <!-- ========================================
-     FocusGrow 게시판 화면
+     FocusGrow 계급별 커뮤니티 게시판
 ======================================== -->
 
 <section class="card board-page"
          id="boardPage" hidden>
 
-    <!-- 게시판 상단 영역 -->
+
+    <!-- ========================================
+         1. 게시판 상단 영역
+    ======================================== -->
+
     <div class="board-header">
 
-        <h2>💬 게시판</h2>
+        <h2>💬 커뮤니티 게시판</h2>
 
-        <p>함께 공부하고 서로 응원해 보세요.</p>
+        <p>
+            함께 공부하고 서로 응원해 보세요.
+        </p>
 
     </div>
 
 
-    <!-- 게시판 종류 -->
-    <div class="board-category">
+    <!-- ========================================
+         2. 아기 단계 접근 제한
+    ======================================== -->
 
-        <!-- 자유게시판 -->
+    <div class="board-locked"
+         id="boardLocked"
+         hidden>
+
+        <div class="board-lock-icon">
+            🔒
+        </div>
+
+        <h3>아직 게시판을 이용할 수 없어요!</h3>
+
+        <p>
+            어린이 단계부터 게시판 열람 및
+            글 작성이 가능해요.
+        </p>
+
+        <p class="board-lock-description">
+            🌱 작은 목표부터 차근차근 도전해 보세요.
+        </p>
+
         <button type="button"
-                id="freeBoardBtn"
-                class="board-category-btn">
+                class="board-back-home-btn"
+                id="boardBackHomeBtn">
 
-            <span class="board-icon">
-                🌱
-            </span>
-
-            <span class="board-info">
-
-                <strong>자유게시판</strong>
-
-                <small>자유롭게 이야기를 나누어요.</small>
-
-            </span>
+            홈으로 돌아가기
 
         </button>
 
-
-        <!-- 성공 후기 게시판 -->
-        <button type="button"
-                id="successBoardBtn"
-                class="board-category-btn">
-
-            <span class="board-icon">
-                🏆
-            </span>
-
-            <span class="board-info">
-
-                <strong>성공 후기</strong>
-
-                <small>오늘 달성한 목표를 공유해요.</small>
-
-            </span>
-
-        </button>
+    </div>
 
 
-        <!-- 실패 후기 게시판 -->
-        <button type="button"
-                id="failureBoardBtn"
-                class="board-category-btn">
+    <!-- ========================================
+         3. 게시판 이용 가능 영역
+    ======================================== -->
 
-            <span class="board-icon">
-                💌
-            </span>
+    <div id="boardContent" hidden>
 
-            <span class="board-info">
 
-                <strong>실패 후기</strong>
+        <!-- 현재 사용자 계급 -->
 
-                <small>서로의 어려움을 공유하고 응원해요.</small>
+        <div class="board-grade-info">
 
-            </span>
+            <span>현재 학습 단계</span>
 
-        </button>
+            <strong id="boardCurrentGrade">
+                -
+            </strong>
+
+        </div>
+
+
+        <!-- 계급별 이용 권한 안내 -->
+
+        <div class="board-access-notice"
+             id="boardAccessNotice">
+
+        </div>
+
+
+        <!-- ========================================
+             4. 계급별 게시판 선택
+        ======================================== -->
+
+        <div class="board-grade-tabs"
+             id="boardGradeTabs">
+
+            <!-- 어린이 게시판 -->
+
+            <button type="button"
+                    class="board-grade-tab active"
+                    id="childBoardTab"
+                    data-grade="CHILD">
+
+                🧒 어린이 게시판
+
+            </button>
+
+
+            <!-- 성인 게시판 -->
+
+            <button type="button"
+                    class="board-grade-tab"
+                    id="adultBoardTab"
+                    data-grade="ADULT"
+                    hidden>
+
+                🧑 성인 게시판
+
+            </button>
+
+        </div>
+
+
+        <!-- ========================================
+             5. 게시판 카테고리
+        ======================================== -->
+
+        <div class="board-category">
+
+
+            <!-- 자유게시판 -->
+
+            <button type="button"
+                    id="freeBoardBtn"
+                    class="board-category-btn active"
+                    data-category="FREE">
+
+                <span class="board-icon">
+                    💬
+                </span>
+
+                <span class="board-info">
+
+                    <strong>자유게시판</strong>
+
+                    <small>
+                        자유롭게 이야기를 나누어요.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <!-- 성공 후기 -->
+
+            <button type="button"
+                    id="successBoardBtn"
+                    class="board-category-btn"
+                    data-category="SUCCESS">
+
+                <span class="board-icon">
+                    🏆
+                </span>
+
+                <span class="board-info">
+
+                    <strong>성공 후기</strong>
+
+                    <small>
+                        오늘 달성한 목표를 공유해요.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <!-- 다시 도전 -->
+
+            <button type="button"
+                    id="failureBoardBtn"
+                    class="board-category-btn"
+                    data-category="FAILURE">
+
+                <span class="board-icon">
+                    🌱
+                </span>
+
+                <span class="board-info">
+
+                    <strong>다시 도전</strong>
+
+                    <small>
+                        어려움을 나누고 다시 도전해요.
+                    </small>
+
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <!-- ========================================
+             6. React 게시판 연결 영역
+        ======================================== -->
+
+        <div id="boardReactMount">
+
+
+            <!-- 게시글 목록 상단 -->
+
+            <div class="board-list-header">
+
+                <div>
+
+                    <h3 id="boardListTitle">
+                        자유게시판
+                    </h3>
+
+                    <span id="boardPostCount">
+                        총 0개의 게시글
+                    </span>
+
+                </div>
+
+                <button type="button"
+                        class="board-write-btn"
+                        id="boardWriteBtn">
+
+                    ✏️ 글 작성
+
+                </button>
+
+            </div>
+
+
+            <!-- 게시글 목록 -->
+
+            <div class="board-post-list"
+                 id="boardPostList">
+
+            </div>
+
+
+            <!-- 게시글이 없을 때 -->
+
+            <div class="board-empty"
+                 id="boardEmpty">
+
+                <span>📝</span>
+
+                <strong>
+                    아직 등록된 게시글이 없어요.
+                </strong>
+
+                <p>
+                    첫 번째 이야기를 작성해 보세요!
+                </p>
+
+            </div>
+
+        </div>
+
 
     </div>
 

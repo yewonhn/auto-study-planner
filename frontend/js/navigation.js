@@ -37,7 +37,9 @@
         "timerPage",
         "recordPage",
         "myPage",
-        "boardPage"
+        "boardPage",
+        "rankingPage"
+
 
     ];
 
@@ -98,13 +100,18 @@
 
 
     // ========================================
-    // 4. 모든 화면 숨기기
+    // 모든 화면 숨기기
     // ========================================
 
     FG.hideAllPages = function () {
 
-        if (!app) return;
+    if (!app) return;
 
+    // React 게시판 연결 종료
+    FG.closeBoard?.();
+
+    // 통합 리그 순위 연결 종료
+    FG.closeRanking?.();
 
         Array.from(app.children).forEach(element => {
 
@@ -249,7 +256,7 @@
 
 
     // ========================================
-    // 10. 메인 화면 공통 레이아웃
+    // 메인 화면 공통 레이아웃
     // ========================================
 
     FG.showMainLayout = function () {
@@ -266,6 +273,11 @@
             menu.hidden = false;
 
         }
+
+
+        // 현재 학습 단계에 따라 게시판 메뉴 잠금
+
+        FG.updateBoardMenuAccess?.();
 
     };
 
@@ -305,14 +317,11 @@
     // ========================================
 
     function showGoalPage() {
-
         const grade = FG.state.currentGrade;
-
         const pageId = goalPages[grade];
 
 
         if (!pageId) {
-
             FG.showAssessmentPage();
 
             return;
@@ -372,15 +381,35 @@
 
 
     // ========================================
-    // 15. 게시판 화면
+    // 게시판 화면
     // ========================================
 
     function showBoardPage() {
+        const page = $("boardPage");
+        if (!page) return;
 
-        $("boardPage").hidden = false;
+        // 게시판 화면 표시
+        page.hidden = false;
 
+        // 계급별 접근 권한 및 React 게시판 실행
+        FG.openBoard();
     }
 
+    // ========================================
+    // 통합 리그 순위 화면
+    // ========================================
+
+    function showRankingPage() {
+
+        const page = $("rankingPage");
+
+        if (!page) return;
+
+        page.hidden = false;
+
+        FG.openRanking();
+
+    }
 
     // ========================================
     // 16. 마이페이지 화면
@@ -411,93 +440,121 @@
 
         board: showBoardPage,
 
+        ranking: showRankingPage,
+
         my: showMyPage
 
     };
 
 
-    // ========================================
-    // 18. 메인 화면 전환
-    // ========================================
+    
+// ========================================
+// 메인 화면 전환
+// ========================================
 
-    FG.showPage = function (pageName) {
+FG.showPage = function (pageName) {
 
-        // 로그인 여부 확인
+    // 로그인 여부 확인
 
-        if (!FG.state.isLoggedIn) {
+    if (!FG.state.isLoggedIn) {
 
-            FG.showWelcomePage();
+        FG.showWelcomePage();
 
-            return;
+        return;
 
-        }
-
-
-        // 화면 존재 여부 확인
-
-        if (
-
-            !Object.prototype.hasOwnProperty.call(
-
-                pageHandlers,
-
-                pageName
-
-            )
-
-        ) {
-
-            console.error(
-
-                "[FocusGrow] 잘못된 메뉴:",
-
-                pageName
-
-            );
-
-            return;
-
-        }
+    }
 
 
-        const handler = pageHandlers[pageName];
+    // ====================================
+    // 계급별 게시판 접근 제한
+    // ====================================
+
+    if (
+        pageName === "board" &&
+        !FG.isBoardAvailable()
+    ) {
+
+        FG.updateBoardMenuAccess();
+
+        FG.showBoardAccessNotice();
 
 
-        // 이전 화면 숨기기
+        // 게시판으로 이동하지 않고
+        // 기존 화면 유지
 
-        FG.hideAllPages();
+        return;
 
-
-        // 상단 헤더 및 하단 메뉴 표시
-
-        FG.showMainLayout();
+    }
 
 
-        // 선택된 메뉴 활성화
+    // ====================================
+    // 화면 존재 여부 확인
+    // ====================================
 
-        FG.updateActiveMenu(pageName);
+    if (
+
+        !Object.prototype.hasOwnProperty.call(
+
+            pageHandlers,
+
+            pageName
+
+        )
+
+    ) {
+
+        console.error(
+
+            "[FocusGrow] 잘못된 메뉴:",
+
+            pageName
+
+        );
+
+        return;
+
+    }
 
 
-        // 현재 화면 기록
-
-        currentPage = pageName;
+    const handler = pageHandlers[pageName];
 
 
-        // 선택된 화면 실행
+    // 이전 화면 숨기기
 
-        handler();
-
-
-        // 실시간 집중 랭킹 연결 관리
-
-        updateLiveRanking(currentPage);
+    FG.hideAllPages();
 
 
-        // 화면 위치 초기화
+    // 상단 헤더 및 하단 메뉴 표시
 
-        FG.scrollToTop();
+    FG.showMainLayout();
 
-    };
+
+    // 선택된 메뉴 활성화
+
+    FG.updateActiveMenu(pageName);
+
+
+    // 현재 화면 기록
+
+    currentPage = pageName;
+
+
+    // 선택된 화면 실행
+
+    handler();
+
+
+    // 실시간 집중 랭킹 연결 관리
+
+    updateLiveRanking(currentPage);
+
+
+    // 화면 위치 초기화
+
+    FG.scrollToTop();
+
+};
+
 
 
     // ========================================

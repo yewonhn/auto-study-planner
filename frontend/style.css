@@ -33,6 +33,7 @@
 
 /* 게시판 */
 @import url("./css/board.css");
+@import url("./css/ranking.css");
 
 /* 팝업 및 알림 효과 */
 @import url("./css/effects.css");

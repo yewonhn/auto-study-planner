@@ -22,13 +22,187 @@
 
 
 /* ========================================
-   2. 게시판 카테고리
+   2. 아기 단계 게시판 접근 제한
+======================================== */
+
+.board-locked {
+    padding: 32px 18px;
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-soft);
+
+    text-align: center;
+}
+
+.board-lock-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+
+    border-radius: 50%;
+    background-color: var(--color-beige);
+
+    font-size: 40px;
+}
+
+.board-locked h3 {
+    margin-bottom: 14px;
+
+    color: var(--text-main);
+    font-size: 18px;
+    word-break: keep-all;
+}
+
+.board-locked p {
+    margin-bottom: 16px;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+    word-break: keep-all;
+}
+
+.board-locked .board-lock-description {
+    margin: 24px 0;
+    padding: 14px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary-dark);
+    font-size: 12px;
+}
+
+.board-back-home-btn {
+    width: 100%;
+    padding: 14px;
+
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.board-back-home-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* ========================================
+   3. 현재 사용자 학습 단계
+======================================== */
+
+.board-grade-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 14px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+}
+
+.board-grade-info span {
+    color: var(--color-primary-dark);
+    font-size: 12px;
+}
+
+.board-grade-info strong {
+    color: var(--color-primary-dark);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   4. 계급별 접근 권한 안내
+======================================== */
+
+.board-access-notice {
+    margin-bottom: 20px;
+    padding: 12px;
+
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-soft);
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+.board-access-notice:empty {
+    display: none;
+}
+
+
+/* ========================================
+   5. 어린이 / 성인 게시판 선택
+======================================== */
+
+.board-grade-tabs {
+    display: flex;
+    gap: 8px;
+
+    margin-bottom: 20px;
+}
+
+.board-grade-tab {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 8px;
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-soft);
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: bold;
+    word-break: keep-all;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.board-grade-tab:hover {
+    border-color: var(--color-accent);
+}
+
+.board-grade-tab.active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+}
+
+
+/* ========================================
+   6. 게시판 카테고리
 ======================================== */
 
 .board-category {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
+
+    margin-bottom: 24px;
 }
 
 .board-category-btn {
@@ -37,10 +211,10 @@
     gap: 14px;
 
     width: 100%;
-    padding: 20px 15px;
+    padding: 16px 14px;
 
     border: 1px solid var(--border-color);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     background-color: var(--bg-input);
 
     text-align: left;
@@ -51,57 +225,58 @@
         border-color var(--transition-fast);
 }
 
-/* 마우스 및 키보드 선택 */
-
 .board-category-btn:hover,
 .board-category-btn:focus-visible {
     background-color: var(--color-primary-light);
     border-color: var(--color-accent);
 }
 
-.board-category-btn:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+.board-category-btn.active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light);
 }
 
 
 /* ========================================
-   3. 게시판 아이콘 및 설명
+   7. 게시판 아이콘 및 설명
 ======================================== */
 
 .board-icon {
     flex-shrink: 0;
-    font-size: 32px;
+    font-size: 30px;
 }
 
 .board-info {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+
     min-width: 0;
 }
 
 .board-info strong {
-    font-size: 16px;
     color: var(--color-primary-dark);
+    font-size: 15px;
     overflow-wrap: anywhere;
 }
 
 .board-info small {
+    color: var(--text-muted);
     font-size: 12px;
     line-height: 1.6;
-    color: var(--text-muted);
+
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
 
 
 /* ========================================
-   4. 비활성화된 게시판
+   8. 비활성화된 게시판
 ======================================== */
 
-.board-category-btn:disabled {
+.board-category-btn:disabled,
+.board-grade-tab:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -113,35 +288,626 @@
 
 
 /* ========================================
-   5. 작은 화면 대응
+   9. 게시글 목록 상단
 ======================================== */
 
-@media (max-width: 360px) {
-    .board-page {
-        padding: 20px 14px;
-    }
+.board-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 
-    .board-category-btn {
-        gap: 10px;
-        padding: 16px 12px;
-    }
+    margin-bottom: 16px;
+    padding-top: 20px;
 
-    .board-icon {
-        font-size: 28px;
-    }
+    border-top: 1px solid var(--border-color);
+}
 
-    .board-info strong {
-        font-size: 15px;
-    }
+.board-list-header h3 {
+    margin-bottom: 5px;
+
+    color: var(--color-primary-dark);
+    font-size: 17px;
+}
+
+.board-list-header span {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+
+/* 글 작성 버튼 */
+
+.board-write-btn {
+    flex-shrink: 0;
+    padding: 10px 14px;
+
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.board-write-btn:hover {
+    background-color: var(--color-primary-hover);
 }
 
 
 /* ========================================
-   6. 접근성
+   10. 게시글 목록
+======================================== */
+
+.board-post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.board-post-item {
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+
+    text-align: left;
+}
+
+.board-post-item:hover {
+    border-color: var(--color-accent);
+}
+
+
+/* 게시글 제목 버튼 */
+
+.board-post-title {
+    display: block;
+    width: 100%;
+
+    margin: 0 0 10px;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.6;
+    text-align: left;
+
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+
+/* 게시글 내용 미리보기 */
+
+.board-post-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    margin-bottom: 12px;
+    overflow: hidden;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   11. 작성자 및 게시글 정보
+======================================== */
+
+.board-post-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.board-post-author {
+    color: var(--text-secondary);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.board-post-date {
+    color: var(--text-muted);
+}
+
+.board-post-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-left: auto;
+
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+
+/* ========================================
+   12. 작성자 실제 계급 표시
+======================================== */
+
+.board-author-grade {
+    display: inline-block;
+
+    padding: 4px 7px;
+
+    border-radius: var(--radius-pill);
+
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+
+/* 어린이 작성자 */
+
+.board-author-grade[data-grade="CHILD"] {
+    background-color: var(--rank-child-bg);
+    color: var(--rank-child-text);
+}
+
+
+/* 성인 작성자 */
+
+.board-author-grade[data-grade="ADULT"] {
+    background-color: var(--rank-adult-bg);
+    color: var(--rank-adult-text);
+}
+
+
+/* ========================================
+   13. 등록된 게시글이 없을 때
+======================================== */
+
+.board-empty {
+    padding: 34px 14px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--bg-soft);
+
+    text-align: center;
+}
+
+.board-empty span {
+    display: block;
+    margin-bottom: 14px;
+
+    font-size: 36px;
+}
+
+.board-empty strong {
+    display: block;
+    margin-bottom: 8px;
+
+    color: var(--color-primary-dark);
+    font-size: 14px;
+}
+
+.board-empty p {
+    margin: 0;
+
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ========================================
+   14. 게시글 작성 및 수정 화면
+======================================== */
+
+.board-write-form {
+    padding: 18px 14px;
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-card);
+}
+
+.board-write-form h3 {
+    margin-bottom: 16px;
+
+    color: var(--color-primary-dark);
+    font-size: 17px;
+}
+
+.board-write-target {
+    margin-bottom: 18px;
+    padding: 12px;
+
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary-dark);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.board-form-group {
+    margin-bottom: 16px;
+}
+
+.board-form-group label {
+    display: block;
+    margin-bottom: 8px;
+
+    color: var(--text-label);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+
+/* 제목 및 내용 입력 */
+
+.board-write-form input,
+.board-write-form textarea,
+.board-comment-form textarea {
+    display: block;
+    box-sizing: border-box;
+
+    width: 100%;
+    padding: 12px;
+
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-input);
+
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.board-write-form textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+.board-write-form input:focus,
+.board-write-form textarea:focus,
+.board-comment-form textarea:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+}
+
+.board-character-count {
+    display: block;
+
+    margin-top: 6px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: right;
+}
+
+
+/* ========================================
+   15. 글 작성 / 수정 / 삭제 버튼
+======================================== */
+
+.board-form-actions,
+.board-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 20px;
+}
+
+.board-submit-btn,
+.board-cancel-btn,
+.board-edit-btn,
+.board-delete-btn,
+.board-list-btn {
+    flex: 1;
+    padding: 12px 10px;
+
+    border: none;
+    border-radius: var(--radius-sm);
+
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.board-submit-btn {
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.board-submit-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.board-cancel-btn,
+.board-list-btn {
+    background-color: var(--color-beige);
+    color: var(--text-label);
+}
+
+.board-edit-btn {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+}
+
+.board-delete-btn {
+    background-color: var(--color-danger-light);
+    color: var(--color-danger);
+}
+
+.board-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   16. 게시글 상세 조회
+======================================== */
+
+.board-post-detail {
+    padding: 18px 14px;
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-card);
+}
+
+.board-detail-category {
+    margin-bottom: 12px;
+
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.board-detail-title {
+    margin-bottom: 14px;
+
+    color: var(--text-main);
+    font-size: 19px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.board-detail-content {
+    min-height: 100px;
+    margin-top: 18px;
+    padding: 18px 0;
+
+    border-top: 1px solid var(--border-color);
+
+    color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.9;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   17. 댓글 영역
+======================================== */
+
+.board-comments {
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border-color);
+}
+
+.board-comments h4 {
+    margin-bottom: 16px;
+
+    color: var(--color-primary-dark);
+    font-size: 15px;
+}
+
+.board-comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.board-comment-item {
+    padding: 13px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--bg-soft);
+}
+
+.board-comment-content {
+    margin-top: 8px;
+
+    color: var(--text-main);
+    font-size: 13px;
+    line-height: 1.7;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.board-comment-empty {
+    padding: 15px;
+
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ========================================
+   18. 댓글 작성
+======================================== */
+
+.board-comment-form {
+    margin-top: 18px;
+}
+
+.board-comment-form textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.board-comment-submit-btn {
+    display: block;
+
+    margin: 10px 0 0 auto;
+    padding: 10px 15px;
+
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.board-comment-submit-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.board-comment-delete-btn {
+    margin-left: auto;
+    padding: 3px 6px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--color-danger);
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+
+/* ========================================
+   19. 로컬 테스트 안내
+======================================== */
+
+.board-local-notice {
+    margin: 15px 0;
+    padding: 10px;
+
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-soft);
+
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+
+/* ========================================
+   20. 접근성 및 숨김 상태
+======================================== */
+
+.board-page button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.board-page[hidden],
+.board-page [hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   21. 작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    .board-page {
+        padding: 20px 14px;
+    }
+
+    .board-header h2 {
+        font-size: 20px;
+    }
+
+    .board-category-btn {
+        gap: 10px;
+        padding: 14px 10px;
+    }
+
+    .board-icon {
+        font-size: 26px;
+    }
+
+    .board-info strong {
+        font-size: 14px;
+    }
+
+    .board-info small {
+        font-size: 11px;
+    }
+
+    .board-grade-tab {
+        padding: 12px 6px;
+        font-size: 11px;
+    }
+
+    .board-post-item {
+        padding: 12px;
+    }
+
+    .board-post-title {
+        font-size: 13px;
+    }
+
+    .board-list-header h3 {
+        font-size: 15px;
+    }
+
+    .board-write-btn {
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .board-locked h3 {
+        font-size: 16px;
+    }
+
+}
+
+
+/* ========================================
+   22. 애니메이션 접근성
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    .board-category-btn {
+
+    .board-category-btn,
+    .board-grade-tab {
         transition: none;
     }
+
 }

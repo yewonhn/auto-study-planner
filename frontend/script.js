@@ -42,7 +42,8 @@
 
         "js/mypage.js",
 
-        "js/board.js"
+        "js/board.js",
+        "js/ranking.js"
 
     ];
 
@@ -119,7 +120,9 @@
             !window.FocusGrowCalendar ||
             !window.FocusGrowGoalManager ||
             !window.FocusGrowTodayGoals ||
-            !window.FocusGrowStudyLive
+            !window.FocusGrowStudyLive ||
+            !window.FocusGrowBoard ||
+            !window.FocusGrowLeagueRanking
         ) {
 
             throw new Error(
@@ -150,6 +153,7 @@
 
         // 실시간 집중 공부 랭킹
         window.FocusGrowStudyLive.mount();
+        window.FocusGrowBoard.mount();
 
 
         console.log(
@@ -220,6 +224,7 @@
 
         // 게시판 초기화
         FG.initBoard();
+        FG.initRanking();
 
 
         // React 컴포넌트 실행

@@ -109,6 +109,15 @@
         }
 
 
+        // 공부 기록 변경 이벤트 발생
+
+        window.dispatchEvent(
+
+            new Event("focusgrow:records-changed")
+
+        );
+
+
         return true;
     };
 

@@ -15,7 +15,32 @@
 
 
     // ========================================
-    // 1. 로그인
+    // 1. 사용자 정보 설정
+    // ========================================
+
+    function setCurrentUser(userId) {
+
+        // 이전 게시판 상태 초기화
+
+        FG.resetBoardState?.();
+
+
+        // 현재 로그인 사용자 식별
+
+        FG.state.currentUserId = userId;
+
+        FG.state.isLoggedIn = true;
+
+
+        // 게시판 이용 권한 갱신
+
+        FG.updateBoardMenuAccess?.();
+
+    }
+
+
+    // ========================================
+    // 2. 로그인
     // ========================================
 
     FG.handleLogin = function (event) {
@@ -48,13 +73,21 @@
 
         FG.loadGrade();
 
-        FG.state.isLoggedIn = true;
+
+        // 사용자 ID 및 로그인 상태 저장
+
+        setCurrentUser(userId);
+
+        FG.state.pendingAssessment = null;
+
 
         $("loginForm").reset();
 
 
         FG.showToast(
+
             "로컬 테스트 로그인입니다."
+
         );
 
 
@@ -66,7 +99,7 @@
 
 
     // ========================================
-    // 2. 회원가입 입력값 검사
+    // 3. 회원가입 입력값 검사
     // ========================================
 
     FG.validateSignup = function (
@@ -130,7 +163,7 @@
 
 
     // ========================================
-    // 3. 회원가입
+    // 4. 회원가입
     // ========================================
 
     FG.handleSignup = function (event) {
@@ -181,9 +214,14 @@
         // 실제 서버 회원가입은 추후 연결
         // ====================================
 
-        FG.state.isLoggedIn = true;
+        FG.state.currentGrade = null;
 
         FG.state.pendingAssessment = null;
+
+
+        // 신규 사용자 ID 저장
+
+        setCurrentUser(userId);
 
 
         $("signupForm").reset();
@@ -197,7 +235,7 @@
 
 
     // ========================================
-    // 4. 비동기 로그아웃
+    // 5. 비동기 로그아웃
     // ========================================
 
     FG.handleLogout = async function () {
@@ -250,9 +288,6 @@
             // 공부 종료 및 기록 저장
             // ====================================
 
-            // 진행 중인 타이머 요청까지 확인하기 위해
-            // 공부 중이 아니어도 종료 함수 호출
-
             const result = await FG.stopTimer(true);
 
 
@@ -279,12 +314,30 @@
 
 
             // ====================================
+            // 게시판 연결 종료
+            // ====================================
+
+            FG.closeBoard?.();
+
+            FG.resetBoardState?.();
+
+
+            // ====================================
             // 로그인 상태 초기화
             // ====================================
 
             FG.state.isLoggedIn = false;
 
+            FG.state.currentUserId = null;
+
             FG.state.pendingAssessment = null;
+
+            FG.state.currentGrade = null;
+
+
+            // 게시판 이용 권한 갱신
+
+            FG.updateBoardMenuAccess?.();
 
 
             // 실제 서버 인증 정보 삭제는
@@ -358,7 +411,7 @@
 
 
     // ========================================
-    // 5. 인증 관련 이벤트 초기화
+    // 6. 인증 관련 이벤트 초기화
     // ========================================
 
     FG.initAuth = function () {
@@ -366,6 +419,11 @@
         // 중복 이벤트 등록 방지
 
         if (initialized) return;
+
+
+        // 사용자 식별 정보 초기화
+
+        FG.state.currentUserId = null;
 
 
         // 시작 화면 → 로그인

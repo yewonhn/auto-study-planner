@@ -288,3 +288,95 @@ body {
     background-color: var(--rank-adult-bg);
     color: var(--rank-adult-text);
 }
+
+
+
+/* ========================================
+   계급별 하단 게시판 메뉴 접근 제한
+======================================== */
+
+/* 게시판 메뉴 기본 위치 */
+
+.top-menu .menu-item[data-menu="board"] {
+    position: relative;
+}
+
+
+/* 아기 단계 게시판 잠금 */
+
+.top-menu .menu-item[data-menu="board"].is-locked {
+    color: var(--text-muted);
+
+    background-color: transparent;
+
+    cursor: not-allowed;
+}
+
+
+/* 기존 게시판 아이콘 및 글자 흐림 처리 */
+
+.top-menu .menu-item[data-menu="board"].is-locked > * {
+    opacity: 0.4;
+
+    filter: grayscale(100%) blur(0.6px);
+}
+
+
+/* 게시판 자물쇠 아이콘 */
+
+.top-menu .menu-item[data-menu="board"].is-locked::after {
+    content: "🔒";
+
+    position: absolute;
+    top: 2px;
+    right: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 20px;
+    height: 20px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background-color: var(--bg-app);
+
+    font-size: 12px;
+
+    pointer-events: none;
+}
+
+
+/* 잠긴 게시판 선택 시 색상 유지 */
+
+.top-menu .menu-item[data-menu="board"].is-locked:hover,
+.top-menu .menu-item[data-menu="board"].is-locked.active {
+    background-color: transparent;
+    color: var(--text-muted);
+}
+
+
+/* 키보드 접근성 유지 */
+
+.top-menu .menu-item[data-menu="board"].is-locked:focus-visible {
+    outline: 2px solid var(--border-dark);
+    outline-offset: 2px;
+}
+
+
+/* 작은 화면 대응 */
+
+@media (max-width: 360px) {
+
+    .top-menu .menu-item[data-menu="board"].is-locked::after {
+        top: 0;
+        right: 5px;
+
+        width: 17px;
+        height: 17px;
+
+        font-size: 10px;
+    }
+
+}
