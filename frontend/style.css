@@ -2233,7 +2233,24 @@ body {
     color: #8b7b6b;
     line-height: 1.6;
 }
+/* ========================================
+   집중력 Test 20문항: 5점 척도는 한 줄로 배치
+======================================== */
+.assessment-options-scale {
+    flex-direction: row;
+    gap: 6px;
+}
 
+.assessment-options-scale .assessment-option {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 2px;
+    font-size: 11px;
+    text-align: center;
+    word-break: keep-all;
+}
 
 /* ========================================
    FocusGrow 앱 내부 알림 (Toast)
@@ -2752,4 +2769,29 @@ body {
     max-height: 250px;
     overflow-y: auto;
     margin-top: 12px;
+}
+
+.assessment-group-title {
+    margin: 22px 0 8px;
+    font-size: 15px;
+    color: #567b56;
+}
+
+.assessment-score {
+    margin: 4px 0 10px;
+    font-size: 13px;
+    color: #8a7560;
+}
+
+/* 긴 질문이 상자 테두리에 걸치지 않도록 질문 제목을 상자 안쪽에 둔다 */
+#assessmentQuestions .assessment-question-title {
+    float: left;
+    width: 100%;
+    padding: 0 0 12px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+#assessmentQuestions .assessment-options {
+    clear: both;
 }

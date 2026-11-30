@@ -1,3 +1,4 @@
+// 로컬 UI 확인 전용: 실제 로그인/API 검증용 아님. 배포 및 push 금지.
 let toastTimeout = null;
 
 // ========================================
@@ -19,41 +20,9 @@ todayDate.textContent = today.toLocaleDateString("ko-KR", {
 });
 
 
-// ========================================
-// 2. 목표 데이터 불러오기
-// ========================================
-
-// 브라우저에 저장된 목표 데이터
-const savedTasks = localStorage.getItem("focusGrowTasks");
-
-// 저장된 데이터가 있으면 불러오고,
-// 없으면 테스트용 목표 3개 사용
-let tasks = savedTasks !== null
-    ? JSON.parse(savedTasks)
-    : [
-        {
-            id: 1,
-            name: "자료구조 공부하기",
-            time: "30분",
-            category: "전공",
-            completed: false
-        },
-        {
-            id: 2,
-            name: "영어 단어 암기",
-            time: "20분",
-            category: "영어",
-            completed: false
-        },
-        {
-            id: 3,
-            name: "알고리즘 문제 풀기",
-            time: "40분",
-            category: "코딩",
-            completed: false
-        }
-    ];
-
+// 오늘의 일정은 서버 조회 결과로 채운다.
+let tasks = [];
+let completedScheduleCount = 0;
 
 // ========================================
 // 3. 경험치 설정
@@ -80,249 +49,10 @@ const maxExp = 100; //레벨업에 필요한 경험치 100
 
 
 
-// ========================================
-// 4. 목표 저장 함수
-// ========================================
-
-//목표 데이터를 브라우저 저장 공간에 보관하라는 명령어
-function saveTasks() {
-    localStorage.setItem(
-        "focusGrowTasks",
-        JSON.stringify(tasks)
-    );
+function renderTasks(notify = false) {
+    renderTodayPlans();
+    updateExperience(notify);
 }
-
-
-// ========================================
-// 5. 목표 목록 출력
-// ========================================
-
-function renderTasks() {
-
-    const taskList = document.getElementById("taskList");
-
-    // 기존 목록 지우기
-    taskList.innerHTML = "";
-
-    tasks.forEach((task) => {
-
-        // 목표 한 줄 생성
-        const taskElement = document.createElement("div");
-        taskElement.className = "task";
-
-        // 체크박스
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = task.completed;
-
-        checkbox.addEventListener("change", () => {
-
-            task.completed = checkbox.checked;
-
-            // 변경된 체크 상태 저장
-            saveTasks();
-
-            // 완료 개수와 경험치 갱신
-            updateCompletedCount();
-            updateExperience();
-
-        });
-
-        // 목표 정보
-        const taskInfo = document.createElement("div");
-        taskInfo.className = "task-info";
-
-        const taskName = document.createElement("div");
-        taskName.className = "task-name";
-        taskName.textContent = task.name;
-
-        const taskTime = document.createElement("div");
-        taskTime.className = "task-time";
-        taskTime.textContent = task.time;
-
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = task.category;
-
-        taskInfo.appendChild(taskName);
-        taskInfo.appendChild(taskTime);
-
-        taskElement.appendChild(checkbox);
-        // 수정 버튼 생성
-const editButton = document.createElement("button");
-
-editButton.type = "button";
-editButton.className = "task-edit-btn";
-editButton.textContent = "✏️";
-editButton.title = "목표 수정";
-editButton.setAttribute("aria-label", "목표 수정");
-
-editButton.addEventListener("click", () => {
-    editTask(task.id);
-});
-
-
-// 삭제 버튼 생성
-const deleteButton = document.createElement("button");
-
-deleteButton.type = "button";
-deleteButton.className = "task-delete-btn";
-deleteButton.textContent = "🗑️";
-deleteButton.title = "목표 삭제";
-deleteButton.setAttribute("aria-label", "목표 삭제");
-
-deleteButton.addEventListener("click", () => {
-    deleteTask(task.id);
-});
-
-
-// 수정·삭제 버튼을 묶는 영역
-const taskActions = document.createElement("div");
-taskActions.className = "task-actions";
-
-taskActions.appendChild(editButton);
-taskActions.appendChild(deleteButton);
-
-
-// 목표 한 줄 완성
-taskElement.appendChild(checkbox);
-taskElement.appendChild(taskInfo);
-taskElement.appendChild(tag);
-taskElement.appendChild(taskActions);
-
-taskList.appendChild(taskElement);
-
-    });
-
-    updateCompletedCount();
-    updateExperience();
-    
-}
-
-
-// ========================================
-// 6. 완료 개수 업데이트
-// ========================================
-function updateCompletedCount() {
-
-    const completedCount = tasks.filter(
-        task => task.completed
-    ).length;
-
-    document.getElementById("completedCount").textContent =
-        completedCount;
-
-    document.getElementById("totalCount").textContent =
-        tasks.length;
-}
-
-
-// ========================================
-// 목표 수정 기능
-// ========================================
-
-function editTask(taskId) {
-
-    // 수정할 목표 찾기
-    const task = tasks.find(task => task.id === taskId);
-
-    if (!task) {
-        return;
-    }
-
-    // 새로운 목표 이름 입력
-    const newName = prompt("목표 이름을 수정하세요.", task.name);
-
-    // 취소 버튼을 누른 경우
-    if (newName === null) {
-        return;
-    }
-
-    // 빈 이름 방지
-    if (newName.trim() === "") {
-        alert("목표 이름을 입력해주세요.");
-        return;
-    }
-
-    // 새로운 공부 시간 입력
-    const newTime = prompt(
-        "공부 시간을 입력해 줘. (분)",
-        parseInt(task.time, 10)
-    );
-
-    if (newTime === null) {
-        return;
-    }
-
-    const minutes = Number(newTime);
-
-    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
-        alert("공부 시간은 1분부터 600분까지 입력해주세요.");
-        return;
-    }
-
-    // 새로운 분류 입력
-    const newCategory = prompt(
-        "분류를 입력하세요. (전공/영어/코딩/기타)",
-        task.category
-    );
-
-    if (newCategory === null) {
-        return;
-    }
-
-    const allowedCategories = ["전공", "영어", "코딩", "기타"];
-
-    if (!allowedCategories.includes(newCategory.trim())) {
-        alert("전공, 영어, 코딩, 기타 중 하나를 입력하세요.");
-        return;
-    }
-
-    // 수정한 내용 반영
-    task.name = newName.trim();
-    task.time = minutes + "분";
-    task.category = newCategory.trim();
-
-    // 저장 및 화면 갱신
-    saveTasks();
-    renderTasks();
-    showToast("✅ 목표 수정 완료");
-}
-
-
-// ========================================
-// 목표 삭제 기능
-// ========================================
-
-function deleteTask(taskId) {
-
-    const task = tasks.find(task => task.id === taskId);
-
-    if (!task) {
-        return;
-    }
-
-    const confirmed = confirm(
-        `"${task.name}" 목표를 삭제하시겠습니까?`
-    );
-
-    // 취소를 누르면 삭제하지 않음
-    if (!confirmed) {
-        return;
-    }
-
-    // 해당 목표를 제외한 목록으로 변경
-    tasks = tasks.filter(task => task.id !== taskId);
-
-    // 변경 내용 저장
-    saveTasks();
-
-    // 화면 갱신
-    renderTasks();
-    showToast("🗑️ 목표 삭제완료");
-
-}
-
 
 // ========================================
 // 경험치 및 레벨업 시스템
@@ -419,12 +149,10 @@ function showLevelUpModal(level, unlockedItems) {
 
     });
 
-function updateExperience() {
+function updateExperience(notify = false) {
 
-    const completedCount = getCompletedPlanCount();
-
-    // 목표 완료로 획득한 경험치
-    const taskExp = completedCount * EXP_PER_TASK;
+    // 서버에서 조회한 완료 일정 기반 경험치
+    const taskExp = getCompletedPlanCount() * EXP_PER_TASK;
     // 목표 경험치 + 타이머 경험치 합산
     const totalExp = taskExp + studyExp;
 
@@ -437,7 +165,9 @@ function updateExperience() {
     // ========================================
 
     // 현재 레벨이 이전 레벨보다 높아졌는지 확인
-    if (currentLevel > previousLevel) {
+    const levelKey = "focusGrowPreviousLevel";
+    const acknowledged = Number(localStorage.getItem(levelKey) || previousLevel);
+    if (notify && currentLevel > acknowledged) {
 
         // 레벨별 해금 아이템
         const unlockNames = {
@@ -450,7 +180,7 @@ function updateExperience() {
         // 이번에 새로 해금한 아이템 확인
         const unlockedItems = [];
 
-        for (let level = previousLevel + 1; level <= currentLevel; level++) {
+        for (let level = acknowledged + 1; level <= currentLevel; level++) {
             if (unlockNames[level]) {
                 unlockedItems.push(unlockNames[level]);
             }
@@ -463,16 +193,17 @@ function updateExperience() {
             message += `\n\n아이템 획득\n${unlockedItems.join(", ")}`;
         }
 
+
+        localStorage.setItem(levelKey, String(currentLevel));
         showToast(message, "reward");
     }
 
     // 현재 레벨 저장
     previousLevel = currentLevel;
 
-    localStorage.setItem(
-        "focusGrowPreviousLevel",
-        String(previousLevel)
-    );
+    {
+        localStorage.setItem(levelKey, String(Math.max(acknowledged, currentLevel)));
+    }
 
     // ========================================
     // 화면에 현재 레벨 표시
@@ -586,6 +317,7 @@ const boardPage = document.getElementById("boardPage");
 
 // 목표 설정 화면
 const goalPage = document.getElementById("goalPage");
+const timerPage = document.getElementById("timerPage");
 
 // 하단 메뉴
 const menuItems = document.querySelectorAll(".menu-item");
@@ -627,8 +359,8 @@ function showPage(pageName) {
         });
 
         // 오늘 날짜의 학습 목표 표시
-        renderTodayPlans();
-    }
+        renderTasks();
+        }
 
     // 목표 설정 화면
     else if (pageName === "goal") {
@@ -645,6 +377,10 @@ function showPage(pageName) {
         // 저장된 공부 기록을 불러와서 출력
         renderStudyRecords();
 
+    }
+
+    else if (pageName === "timer") {
+        timerPage.hidden = false;
     }
 
     // 게시판 화면
@@ -1113,27 +849,8 @@ calculateDailyPlan();
 // 집중 공부 타이머
 // ========================================
 
-// 기본 집중 시간: 25분
-//const FOCUS_TIME = 25 * 60;
-// 테스트용 타이머 (10초)
-const FOCUS_TIME = 10;
-
-// 타이머 상태
-let remainingSeconds = FOCUS_TIME;
-let timerInterval = null;
-let isPaused = false;
-
-// 실제 집중한 시간(초)
-let studiedSeconds = 0;
-
-// 오늘 공부한 시간 불러오기
-const studyDateKey = new Date().toLocaleDateString("en-CA");
-
-const studyStorageKey = `focusGrowStudyTime-${studyDateKey}`;
-
-let todayStudiedSeconds = Number(
-    localStorage.getItem(studyStorageKey) || 0
-);
+// 서버 기록은 분 단위이며 화면의 날짜별 합계는 GET /api/records로 갱신한다.
+let studySummary = { totalStudyTime: 0, completedGoals: 0, records: [] };
 
 // ========================================
 // 캐릭터 상태 변경 기능
@@ -1176,262 +893,6 @@ function changeCharacter(state) {
 }
 
 
-// HTML 요소 가져오기
-const startStudyBtn = document.getElementById("startStudyBtn");
-const timerPage = document.getElementById("timerPage");
-const timerDisplay = document.getElementById("timerDisplay");
-const timerStatus = document.getElementById("timerStatus");
-const timerProgressBar = document.getElementById("timerProgressBar");
-const pauseTimerBtn = document.getElementById("pauseTimerBtn");
-const endTimerBtn = document.getElementById("endTimerBtn");
-const todayStudyTime = document.getElementById("todayStudyTime");
-
-
-// ========================================
-// 1. 시간을 00:00 형식으로 표시
-// ========================================
-
-function formatTime(seconds) {
-
-    const minutes = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-
-    return (
-        String(minutes).padStart(2, "0") +
-        ":" +
-        String(secs).padStart(2, "0")
-    );
-}
-
-
-// ========================================
-// 2. 타이머 화면 업데이트
-// ========================================
-
-function updateTimerDisplay() {
-
-    timerDisplay.textContent = formatTime(remainingSeconds);
-
-    // 남은 시간 비율
-    const percentage = (remainingSeconds / FOCUS_TIME) * 100;
-
-    timerProgressBar.style.width = percentage + "%";
-
-    // 오늘 누적 공부 시간 표시
-    const totalSeconds = todayStudiedSeconds + studiedSeconds;
-
-    const totalMinutes = Math.floor(totalSeconds / 60);
-
-    if (todayStudyTime) {
-    todayStudyTime.textContent = totalMinutes + "분";
-}
-}
-
-
-// ========================================
-// 3. 타이머 실행
-// ========================================
-
-function runTimer() {
-
-    // 중복 실행 방지
-    if (timerInterval !== null) {
-        return;
-    }
-
-    timerInterval = setInterval(() => {
-
-        if (remainingSeconds > 0) {
-
-            remainingSeconds--;
-            studiedSeconds++;
-
-            updateTimerDisplay();
-
-        }
-
-        // 25분이 끝났을 때
-        if (remainingSeconds <= 0) {
-
-            finishStudy(true);
-
-        }
-
-    }, 1000);
-}
-
-
-// ========================================
-// 4. 공부 시작
-// ========================================
-
-startStudyBtn.addEventListener("click", () => {
-
-    // 타이머 초기화
-    remainingSeconds = FOCUS_TIME;
-    studiedSeconds = 0;
-    isPaused = false;
-
-    // 버튼과 안내 문구 초기화
-    pauseTimerBtn.textContent = "⏸ 일시정지";
-    timerStatus.textContent = "🌱 집중하고 있어요!";
-
-    // 홈 화면 숨기기
-    showPage("timer");
-
-    // 타이머 화면 표시
-    timerPage.hidden = false;
-
-    // 타이머 숫자 업데이트
-    updateTimerDisplay();
-
-    // 타이머 시작
-    runTimer();
-
-    // 캐릭터 공부 상태로 변경
-    changeCharacter("study");
-
-});
-
-// ========================================
-// 5. 일시정지 / 다시 시작
-// ========================================
-
-pauseTimerBtn.addEventListener("click", () => {
-
-    if (isPaused) {
-
-        // 다시 시작
-        isPaused = false;
-
-        pauseTimerBtn.textContent = "⏸ 일시정지";
-        timerStatus.textContent = "🌱 집중하고 있어요!";
-
-        // 캐릭터 공부 상태
-        changeCharacter("study");
-
-        // 타이머 다시 실행
-        runTimer();
-
-    } else {
-
-        // 일시정지
-        isPaused = true;
-
-        clearInterval(timerInterval);
-        timerInterval = null;
-
-        pauseTimerBtn.textContent = "▶ 다시 시작";
-        timerStatus.textContent = "☕ 잠시 쉬고 있어요!";
-
-        // 캐릭터 피곤한 상태
-        changeCharacter("tired");
-
-    }
-
-});
-
-
-// ========================================
-// 6. 공부 종료
-// ========================================
-
-endTimerBtn.addEventListener("click", () => {
-
-    const confirmed = confirm(
-        "공부를 종료할까? 지금까지 공부한 시간은 저장돼."
-    );
-
-    if (!confirmed) {
-        return;
-    }
-
-    finishStudy(false);
-
-});
-
-
-// ========================================
-// 7. 공부 기록 저장 및 종료
-// ========================================
-
-function finishStudy(isCompleted) {
-
-    // 타이머 정지
-    clearInterval(timerInterval);
-    timerInterval = null;
-
-    // 이번에 공부한 시간을 오늘 기록에 추가
-    todayStudiedSeconds += studiedSeconds;
-
-    localStorage.setItem(
-        studyStorageKey,
-        String(todayStudiedSeconds)
-    );
-
-    // 이번 공부 시간 초기화
-    studiedSeconds = 0;
-
-    // 공부를 끝까지 완료한 경우
-    if (isCompleted) {
-        // 타이머 완료 보상 지급
-        studyExp += EXP_PER_STUDY;
-
-        // 획득한 경험치 저장
-        saveStudyExp();
-
-        // 경험치 및 레벨 갱신
-        updateExperience();
-
-        // 기쁜 표정으로 변경
-        changeCharacter("happy");
-
-    // 타이머 화면 캐릭터 가져오기
-    const timerCharacterImage =
-        document.getElementById("timerCharacterImage");
-
-    // 점프 애니메이션 시작
-    if (timerCharacterImage) {
-        timerCharacterImage.classList.remove("studying");
-        timerCharacterImage.classList.add("celebrating");
-    }
-
-    timerStatus.textContent = "🎉 공부 완료!";
-
-    // 3초 동안 점프한 뒤 홈 화면으로 이동
-    setTimeout(() => {
-
-        if (timerCharacterImage) {
-            timerCharacterImage.classList.remove("celebrating");
-        }
-
-        timerPage.hidden = true;
-        showPage("home");
-        showToast("🎉 집중 공부 완료! +20 EXP", "reward");
-
-    }, 3000);
-
-    } else {
-
-        // 중간 종료 시에는 바로 홈으로 이동
-        changeCharacter("idle");
-
-        timerPage.hidden = true;
-        showPage("home");
-        showToast("🌱 공부 시간 저장완료");
-    }
-
-}
-
-
-// ========================================
-// 8. 처음 공부 시간 표시
-// ========================================
-
-updateTimerDisplay();
-
-
-
 // ========================================
 // 학습 기록 조회 기능
 // ========================================
@@ -1458,31 +919,14 @@ function getLocalDateKey(date) {
 
 // 초 단위를 공부 시간 문자열로 변환
 function formatStudyDuration(seconds) {
-
-    const totalMinutes = Math.floor(seconds / 60);
-
-    const hours = Math.floor(totalMinutes / 60);
-
-    const minutes = totalMinutes % 60;
-
-    if (hours > 0) {
-        return `${hours}시간 ${minutes}분`;
-    }
-
-    return `${minutes}분`;
+    return `${Math.floor(seconds / 60)}분`;
 }
-
 
 // 저장된 날짜별 공부 시간 불러오기
 function getStudySeconds(dateKey) {
-
-    const storageKey = `focusGrowStudyTime-${dateKey}`;
-
-    return Number(
-        localStorage.getItem(storageKey) || 0
-    );
+    const record = studySummary.records.find(record => record.date === dateKey);
+    return (record?.studyTime || 0) * 60;
 }
-
 
 // ========================================
 // 기록 조회 화면 출력
@@ -1499,9 +943,7 @@ function renderStudyRecords() {
         formatStudyDuration(todaySeconds);
 
     // 완료한 목표 개수
-    const completedCount = getTodayPlans().filter(
-    plan => plan.completed
-    ).length;
+    const completedCount = studySummary.records.find(record => record.date === todayKey)?.completedCount || 0;
 
     document.getElementById("recordCompletedTasks").textContent =
         completedCount + "개";
@@ -1636,8 +1078,7 @@ function renderStudyRecords() {
 // 최초 화면 실행
 // ========================================
 
-renderTasks();
-showPage("home");
+// 최초 화면 실행은 파일 마지막에서 처리
 /* ========================================
    FocusGrow 로그인 화면 표시
 ======================================== */
@@ -1681,32 +1122,12 @@ function showMainPage() {
     window.scrollTo(0, 0);
 }
 
-
-
-
-/* ========================================
-   임시 로그인 기능
-======================================== */
-
-loginForm.addEventListener("submit", function(event) {
+loginForm.addEventListener("submit", event => {
     event.preventDefault();
-
-    const loginId = document.getElementById("loginId").value.trim();
-    const loginPassword = document.getElementById("loginPassword").value;
-
-    if (!loginId || !loginPassword) {
-        showToast("아이디와 비밀번호를 입력해 주세요.", "error");
-        return;
-    }
-
-    // 실제 계정 인증은 추후 서버와 연결할 예정입니다.
+    showToast("로컬 화면 확인 모드입니다. 실제 로그인은 아닙니다.");
     showMainPage();
 });
-
-/* 회원가입 버튼 클릭 */
-signupMoveBtn.addEventListener("click", function() {
-    showSignupPage();
-});
+signupMoveBtn.addEventListener("click", showSignupPage);
 
 /* ========================================
    FocusGrow 시작 화면 이동
@@ -1761,7 +1182,7 @@ signupBackLoginBtn.addEventListener("click", function() {
 });
 
 /* 처음 접속하면 시작 화면 표시 */
-showWelcomePage();
+// 최초 화면은 파일 마지막에서 표시
 
 
 /* ========================================
@@ -1829,11 +1250,11 @@ function updateMyPage() {
 
     // 닉네임은 추후 실제 계정 정보와 연결
     document.getElementById("mypageNickname").textContent =
-        localStorage.getItem("focusGrowNickname") || "FocusGrow 사용자";
+        localStorage.getItem("focusGrowNickname") || "테스트 사용자";
 
     // 공부 시간과 완료 목표는 기존 기록 데이터 연결 전까지 임시 표시
-    document.getElementById("mypageTotalTime").textContent = "0분";
-    document.getElementById("mypageCompletedGoals").textContent = "0개";
+    document.getElementById("mypageTotalTime").textContent = `${studySummary.totalStudyTime}분`;
+    document.getElementById("mypageCompletedGoals").textContent = `${studySummary.completedGoals}개`;
 }
 
 /* MY 버튼 클릭 */
@@ -1861,7 +1282,7 @@ logoutBtn.addEventListener("click", function() {
 
     myPage.hidden = true;
 
-    // 시작 화면 표시
+    stopPreviewTimer(false);
     showWelcomePage();
 });
 
@@ -1872,303 +1293,225 @@ document.getElementById("mypageBackBtn").addEventListener("click", function() {
 
 
 
-// ========================================
-// FocusGrow 학습 성향 체크리스트
-// ========================================
-
-// 1. 화면 요소 가져오기
-const assessmentPage =
-    document.getElementById("assessmentPage");
-
-const assessmentForm =
-    document.getElementById("assessmentForm");
-
-const assessmentResultPage =
-    document.getElementById("assessmentResultPage");
-
-const assessmentCompleteBtn =
-    document.getElementById("assessmentCompleteBtn");
-
 
 // ========================================
-// 2. 체크리스트 문항
-// 서울아산병원 성인 ADHD 자가보고척도 참고
-// 학습 상황에 맞게 재구성
+// FocusGrow 집중력 Test (20문항, 제안서 v1.4 7-1-1)
+// 가입 직후 1회. 등급은 서버가 계산하고, 화면은 답변과 캐릭터 닉네임만 보낸다.
 // ========================================
 
-const assessmentQuestions = [
-    "공부를 시작했지만 끝까지 마무리하지 못하는 경우가 있나요?",
-    "공부할 내용의 순서를 정하거나 계획을 세우기 어려운가요?",
-    "공부해야 할 내용이나 학습 일정을 잊어버리나요?",
-    "어렵거나 부담스러운 공부를 미루는 경우가 있나요?",
-    "공부하는 동안 가만히 앉아 있기 어려운가요?",
-    "공부 중 다른 행동을 하고 싶은 충동을 조절하기 어려운가요?"
-];
+const assessmentPage = document.getElementById("assessmentPage");
+const assessmentForm = document.getElementById("assessmentForm");
+const assessmentResultPage = document.getElementById("assessmentResultPage");
+const assessmentCompleteBtn = document.getElementById("assessmentCompleteBtn");
+const assessmentSubmitBtn = document.getElementById("assessmentSubmitBtn");
 
-
-// ========================================
-// 3. 답변 및 배점 설정
-// ========================================
-
-const assessmentOptions = [
-    { text: "거의 그렇지 않아요", score: 3 },
-    { text: "가끔 그래요", score: 2 },
-    { text: "자주 그래요", score: 1 }
-];
-
-
-// ========================================
-// 4. 계급별 학습 지원 설정
-// ========================================
-
-const rankSettings = [
+// DSM-5 부주의 증상 영역을 참고해 팀이 학습 상황에 맞게 구성한 자가점검 문항 (의학적 진단 도구가 아님)
+const assessmentGroups = [
     {
-        minScore: 6,
-        maxScore: 9,
-        rank: "baby",
-        name: "아기",
-        character: "👶",
-        focusMinutes: 5,
-        description:
-            "작은 목표부터 하나씩 달성해 보세요.",
-        method:
-            "하나의 학습 목표와 짧은 집중 시간을 추천해요."
+        name: "① 지속 집중",
+        questions: [
+            "강의나 책을 볼 때 10~15분만 지나도 집중이 흐트러진다",
+            "한 과목을 끝까지 하지 못하고 중간에 다른 일로 넘어간다",
+            "글이나 문제를 읽다가 내용을 놓쳐 다시 읽는 일이 잦다",
+            "암기·복습처럼 반복적인 공부는 오래 버티기 어렵다",
+            "수업을 듣다가 다른 생각에 빠져 설명을 놓친다"
+        ]
     },
     {
-        minScore: 10,
-        maxScore: 13,
-        rank: "teen",
-        name: "청소년",
-        character: "🧑",
-        focusMinutes: 15,
-        description:
-            "조금씩 학습 범위를 넓혀 보세요.",
-        method:
-            "여러 학습 목표를 나누어 관리해 보세요."
+        name: "② 주의 산만",
+        questions: [
+            "공부 중 휴대폰 알림이 오면 바로 확인한다",
+            "주변 대화나 소음 때문에 공부 흐름이 쉽게 끊긴다",
+            "공부와 상관없는 생각(할 일·걱정)이 자주 떠오른다",
+            "공부하려고 앉았다가 SNS·영상으로 새는 일이 있다",
+            "흐름이 한 번 끊기면 다시 집중하기까지 오래 걸린다"
+        ]
     },
     {
-        minScore: 14,
-        maxScore: 18,
-        rank: "adult",
-        name: "어른",
-        character: "👨",
-        focusMinutes: 25,
-        description:
-            "자신에게 맞는 학습 계획을 만들어 보세요.",
-        method:
-            "과목별 세부 목표와 자기주도 학습을 추천해요."
+        name: "③ 계획·실행",
+        questions: [
+            "해야 할 공부가 있어도 시작을 계속 미룬다",
+            "과제가 여러 개면 무엇부터 할지 정하기 어렵다",
+            "공부 계획을 세워도 계획대로 지키지 못한다",
+            "걸리는 시간을 짧게 예상해 마감에 쫓기곤 한다",
+            "어렵거나 귀찮은 과제는 마감 직전까지 손대지 않는다"
+        ]
+    },
+    {
+        name: "④ 기억·마무리",
+        questions: [
+            "과제 마감일이나 시험 일정을 잊어버린 적이 있다",
+            "필기·자료·준비물을 자주 빠뜨리거나 잃어버린다",
+            "시작한 과제를 마무리하지 못하고 중간에 손을 놓는다",
+            "문제를 잘못 읽거나 계산 실수 같은 사소한 실수가 잦다",
+            "방금 공부한 내용이나 해야 할 일을 금방 잊어버린다"
+        ]
     }
 ];
 
+const assessmentQuestionCount = assessmentGroups.reduce((sum, group) => sum + group.questions.length, 0);
+
+// ① 매우 그렇다(1점) ~ ⑤ 전혀 아니다(5점). 총점이 높을수록 집중력이 높다.
+const assessmentOptions = [
+    { text: "매우 그렇다", score: 1 },
+    { text: "그렇다", score: 2 },
+    { text: "보통", score: 3 },
+    { text: "아니다", score: 4 },
+    { text: "전혀 아니다", score: 5 }
+];
+
+// 서버가 돌려준 등급(BABY/CHILD/ADULT)에 맞는 안내 문구
+const gradeSettings = {
+    BABY: {
+        name: "아기",
+        character: "👶",
+        focusMinutes: 5,
+        description: "작은 목표 하나부터 차근차근 시작해 보세요.",
+        method: "하루에 하나의 학습 목표와 짧은 집중 시간을 추천해요."
+    },
+    CHILD: {
+        name: "어린이",
+        character: "🧒",
+        focusMinutes: 15,
+        description: "과목별로 목표를 하나씩 늘려 보세요.",
+        method: "과목마다 목표를 하나씩 정해 여러 과목을 관리해 보세요."
+    },
+    ADULT: {
+        name: "성인",
+        character: "🧑",
+        focusMinutes: 25,
+        description: "카테고리별로 여러 할 일을 묶어 계획해 보세요.",
+        method: "카테고리 안의 할 일을 모두 끝내는 자기주도 학습을 추천해요."
+    }
+};
+
 // 브라우저에 저장된 계급 불러오기
-let currentStudyRank = rankSettings.find(rank =>
-    rank.rank === localStorage.getItem("focusGrowStudyRank")
-) || null;
+let currentStudyRank = null;
+let pendingAssessment = null;
+const savedGrade = localStorage.getItem("focusGrowPreviewGrade");
+if (gradeSettings[savedGrade]) currentStudyRank = {...gradeSettings[savedGrade], rank: {BABY:"baby",CHILD:"teen",ADULT:"adult"}[savedGrade]};
 
 
 // ========================================
 // 5. 체크리스트 문항 생성
 // ========================================
 
+// 문항 생성 (영역 제목 + 문항 + 5개 선택지)
 function renderAssessmentQuestions() {
 
-    const container =
-        document.getElementById("assessmentQuestions");
+    const container = document.getElementById("assessmentQuestions");
+    container.replaceChildren();
 
-    container.innerHTML = "";
+    let number = 0;
 
-    assessmentQuestions.forEach((question, index) => {
+    assessmentGroups.forEach(group => {
 
-        // 질문 카드 생성
-        const questionBox =
-            document.createElement("fieldset");
+        const heading = document.createElement("h3");
+        heading.className = "assessment-group-title";
+        heading.textContent = group.name;
+        container.appendChild(heading);
 
-        questionBox.className = "assessment-question";
+        group.questions.forEach(question => {
 
-        // 질문 제목 생성
-        const title = document.createElement("legend");
+            const index = number++;
 
-        title.className = "assessment-question-title";
+            const questionBox = document.createElement("fieldset");
+            questionBox.className = "assessment-question";
 
-        title.textContent = `${index + 1}. ${question}`;
+            const title = document.createElement("legend");
+            title.className = "assessment-question-title";
+            title.textContent = `Q${index + 1}. ${question}`;
+            questionBox.appendChild(title);
 
-        questionBox.appendChild(title);
+            const optionsBox = document.createElement("div");
+            optionsBox.className = "assessment-options assessment-options-scale";
 
-        // 답변 영역 생성
-        const optionsBox = document.createElement("div");
+            assessmentOptions.forEach(option => {
 
-        optionsBox.className = "assessment-options";
+                const label = document.createElement("label");
+                label.className = "assessment-option";
 
-        assessmentOptions.forEach(option => {
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = `question${index}`;
+                radio.value = option.score;
+                radio.required = true;
 
-            const label = document.createElement("label");
+                const text = document.createElement("span");
+                text.textContent = option.text;
 
-            label.className = "assessment-option";
+                label.appendChild(radio);
+                label.appendChild(text);
+                optionsBox.appendChild(label);
+            });
 
-            const radio = document.createElement("input");
-
-            radio.type = "radio";
-            radio.name = `question${index}`;
-            radio.value = option.score;
-            radio.required = true;
-
-            const text = document.createElement("span");
-
-            text.textContent = option.text;
-
-            label.appendChild(radio);
-            label.appendChild(text);
-
-            optionsBox.appendChild(label);
-
+            questionBox.appendChild(optionsBox);
+            container.appendChild(questionBox);
         });
-
-        questionBox.appendChild(optionsBox);
-        container.appendChild(questionBox);
-
     });
-
 }
 
-
-// ========================================
-// 6. 체크리스트 화면으로 이동
-// ========================================
-
+// 집중력 Test 화면 표시
 function showAssessmentPage() {
 
-    // 기존 화면 숨기기
-    document.querySelectorAll(".app > *")
-        .forEach(element => {
-            element.hidden = true;
-        });
+    document.querySelectorAll(".app > *").forEach(element => {
+        element.hidden = true;
+    });
 
-    // 체크리스트 문항 생성
     renderAssessmentQuestions();
+    assessmentForm.reset();
 
-    // 체크리스트 화면 표시
     assessmentPage.hidden = false;
-
     window.scrollTo(0, 0);
 }
 
-
-// ========================================
-// 7. 체크리스트 점수 계산
-// ========================================
-
-assessmentForm.addEventListener("submit", function(event) {
-
+// 로컬 미리보기: 임시 등급 기준 (서버 기준 아님)
+assessmentForm.addEventListener("submit", event => {
     event.preventDefault();
-
     const formData = new FormData(assessmentForm);
-
-    let totalScore = 0;
-
-    for (let i = 0; i < assessmentQuestions.length; i++) {
-
-        const answer = formData.get(`question${i}`);
-
-        if (answer === null) {
-            showToast("모든 질문에 답변해 주세요.", "error");
-            return;
-        }
-
-        totalScore += Number(answer);
-    }
-
-    // 점수에 맞는 계급 찾기
-    currentStudyRank = rankSettings.find(rank =>
-        totalScore >= rank.minScore &&
-        totalScore <= rank.maxScore
-    );
-
-    if (!currentStudyRank) {
-        showToast("점수를 다시 확인해 주세요.", "error");
-        return;
-    }
-
-    // 결과 화면 표시
-    showAssessmentResult(currentStudyRank);
-
+    const answers = Array.from({length: assessmentQuestionCount}, (_, i) => Number(formData.get(`question${i}`)));
+    if (answers.some(n => !Number.isInteger(n) || n < 1 || n > 5)) return showToast("모든 문항에 답해 주세요.", "error");
+    const score = answers.reduce((a,b) => a+b, 0);
+    const grade = score < 47 ? "BABY" : score < 74 ? "CHILD" : "ADULT";
+    pendingAssessment = {score, grade, characterNickname: "테스트 사용자"};
+    showAssessmentResult(pendingAssessment);
 });
 
-
-// ========================================
-// 8. 계급 결과 화면 표시
-// ========================================
-
+// 결과 화면 표시 (점수·등급은 서버 응답)
 function showAssessmentResult(result) {
 
+    const setting = gradeSettings[result.grade];
+
+    if (!setting) {
+        alert("등급을 확인할 수 없습니다. 다시 시도해 주세요.");
+        return;
+    }
+
     assessmentPage.hidden = true;
 
-    document.getElementById("assessmentCharacter")
-        .textContent = result.character;
-
-    document.getElementById("assessmentLevel")
-        .textContent = result.name;
-
-    document.getElementById("assessmentResultDescription")
-        .textContent = result.description;
-
-    document.getElementById("recommendedFocusTime")
-        .textContent = result.focusMinutes + "분";
-
-    document.getElementById("recommendedStudyMethod")
-        .textContent = result.method;
+    document.getElementById("assessmentCharacter").textContent = setting.character;
+    document.getElementById("assessmentLevel").textContent = `${result.characterNickname}님은 ${setting.name} 단계예요`;
+    const scoreElement = document.getElementById("assessmentScore");
+    if (scoreElement) scoreElement.textContent = `임시 점수 ${result.score}점 (20~100점)`;
+    document.getElementById("assessmentResultDescription").textContent = setting.description;
+    document.getElementById("recommendedFocusTime").textContent = setting.focusMinutes + "분";
+    document.getElementById("recommendedStudyMethod").textContent = setting.method;
 
     assessmentResultPage.hidden = false;
-
     window.scrollTo(0, 0);
 }
 
-
-// ========================================
-// 9. 체크리스트 완료 및 홈 화면 이동
-// ========================================
-
-assessmentCompleteBtn.addEventListener("click", function() {
-
-    // 계급 분류 여부 확인
-    if (!currentStudyRank) {
-        return;
-    }
-
-    // 닉네임 입력값 가져오기
-    const nickname = document
-        .getElementById("assessmentNickname")
-        .value.trim();
-
-    // 닉네임 빈칸 검사
-    if (nickname === "") {
-        showToast("닉네임을 입력해 주세요.", "error");
-        document.getElementById("assessmentNickname").focus();
-        return;
-    }
-
-    // 닉네임 임시 저장
+// 결과 확인 후 닉네임 저장 (로컬 미리보기)
+assessmentCompleteBtn.addEventListener("click", () => {
+    const nickname = document.getElementById("assessmentNickname").value.trim();
+    if (!nickname) return showToast("닉네임을 입력해 주세요.", "error");
+    if (!pendingAssessment) return;
+    const grade = pendingAssessment.grade;
+    currentStudyRank = {...gradeSettings[grade], rank: {BABY:"baby",CHILD:"teen",ADULT:"adult"}[grade]};
     localStorage.setItem("focusGrowNickname", nickname);
-
-    // 사용자 학습 계급 저장
-    localStorage.setItem(
-        "focusGrowStudyRank",
-        currentStudyRank.rank
-    );
-
-    // 체크리스트 화면 및 결과 화면 숨기기
-    assessmentPage.hidden = true;
-    assessmentResultPage.hidden = true;
-
-    // 입력창 초기화
-    signupForm.reset();
-
-    document.getElementById("assessmentNickname").value = "";
-
-    // 메인 화면 표시
+    localStorage.setItem("focusGrowPreviewGrade", grade);
     showMainPage();
-
 });
-
 
 // ========================================
 // FocusGrow 앱 내부 알림 기능
@@ -2251,6 +1594,7 @@ function getTodayPlans() {
     const savedPlans = JSON.parse(
         localStorage.getItem("focusGrowPlans") || "[]"
     );
+
 
     const todayPlans = [];
 
@@ -2436,7 +1780,7 @@ function updateDailyPlanCompletion(
     }
 
     // 경험치 및 레벨 갱신
-    updateExperience();
+    updateExperience(true);
 }
 
 // ========================================
@@ -2469,3 +1813,74 @@ function getCompletedPlanCount() {
     return completedCount;
 }
 
+
+// ===== 로컬 UI 확인용 스톱워치 =====
+let previewStarted = null;
+let previewElapsed = 0;
+let previewInterval = null;
+const previewDisplay = document.getElementById("timerDisplay");
+const previewPause = document.getElementById("pauseTimerBtn");
+const previewStart = document.getElementById("startStudyBtn");
+function previewSeconds() {
+    return Math.floor((previewElapsed + (previewStarted === null ? 0 : Date.now()-previewStarted))/1000);
+}
+function drawPreviewTimer() {
+    const n = previewSeconds();
+    previewDisplay.textContent = [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":");
+    document.getElementById("timerProgressBar").style.width = Math.min(100,n/1500*100)+"%";
+}
+function stopPreviewTimer(save) {
+    const seconds = previewSeconds();
+    clearInterval(previewInterval);
+    previewInterval = null;
+    previewStarted = null;
+    previewElapsed = 0;
+    if (save && seconds > 0) {
+        const key = getLocalDateKey(new Date());
+        let record = studySummary.records.find(r=>r.date===key);
+        if (!record) { record = {date:key,studyTime:0,completedCount:0}; studySummary.records.push(record); }
+        record.studyTime += seconds/60;
+        studySummary.totalStudyTime += seconds/60;
+        localStorage.setItem("focusGrowPreviewSummary",JSON.stringify(studySummary));
+        showToast("테스트 공부 시간 저장 완료");
+    }
+    previewPause.textContent = "⏸ 일시정지";
+    previewStart.textContent = "▶ 공부 시작하기";
+    drawPreviewTimer();
+    changeCharacter("idle");
+}
+previewStart.addEventListener("click",()=>{
+    showPage("timer");
+    if (previewInterval === null) {
+        previewStarted = Date.now();
+        previewInterval = setInterval(drawPreviewTimer,250);
+        previewStart.textContent = "공부 화면으로 돌아가기";
+        changeCharacter("study");
+    }
+    drawPreviewTimer();
+});
+previewPause.addEventListener("click",()=>{
+    if (previewInterval === null) return;
+    if (previewStarted !== null) {
+        previewElapsed += Date.now()-previewStarted; previewStarted = null;
+        previewPause.textContent = "▶ 계속 공부하기";
+    } else { previewStarted = Date.now(); previewPause.textContent = "⏸ 일시정지"; }
+    drawPreviewTimer();
+});
+document.getElementById("endTimerBtn").addEventListener("click",()=>{stopPreviewTimer(true);showPage("home");});
+try { studySummary = JSON.parse(localStorage.getItem("focusGrowPreviewSummary")) || studySummary; } catch {} 
+// 계획 관리 UI가 있는 경우 목록 표시
+const previewPlansSection = document.getElementById("myPlansSection");
+if (previewPlansSection) {
+    const newTab = document.getElementById("newPlanTab");
+    const myTab = document.getElementById("myPlansTab");
+    newTab.addEventListener("click",()=>{goalForm.hidden=false;previewPlansSection.hidden=true;newTab.classList.add("active");myTab.classList.remove("active");});
+    myTab.addEventListener("click",()=>{
+        goalForm.hidden=true;previewPlansSection.hidden=false;myTab.classList.add("active");newTab.classList.remove("active");
+        const plans=JSON.parse(localStorage.getItem("focusGrowPlans")||"[]");
+        document.getElementById("savedPlanCount").textContent=`총 ${plans.length}개`;
+        const list=document.getElementById("savedPlanList"); list.replaceChildren();
+        for(const p of plans){const row=document.createElement("div");row.className="daily-plan-item";row.textContent=`${p.subject} · ${p.totalAmount}${p.unit} · ${p.startDate} ~ ${p.endDate}`;list.appendChild(row);}
+    });
+}
+showWelcomePage();
