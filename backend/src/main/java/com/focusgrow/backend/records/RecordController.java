@@ -1,6 +1,8 @@
 package com.focusgrow.backend.records;
 import com.focusgrow.backend.goal.GoalRepository;
 import com.focusgrow.backend.schedule.*;
+import com.focusgrow.backend.study.FinishedStudySession;
+import com.focusgrow.backend.study.FinishedStudySessionRepository;
 import com.focusgrow.backend.common.AuthUserId;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.*;
@@ -13,21 +15,33 @@ public class RecordController {
  private final ScheduleRepository schedules;
  private final StudyRecordRepository records;
  private final GoalRepository goals;
- public RecordController(ScheduleRepository schedules,StudyRecordRepository records,GoalRepository goals){this.schedules=schedules;this.records=records;this.goals=goals;}
+ private final FinishedStudySessionRepository sessions;
+ public RecordController(ScheduleRepository schedules,StudyRecordRepository records,GoalRepository goals,
+                         FinishedStudySessionRepository sessions){
+  this.schedules=schedules;this.records=records;this.goals=goals;this.sessions=sessions;
+ }
  @GetMapping public RecordSummaryResponse getRecords(@Parameter(hidden = true) @AuthUserId Long userId){
   var all=schedules.findForUser(userId);var mine=goals.findByUser_UserIdOrderByCreatedAtDesc(userId);
   var done=records.findByUser_UserId(userId);
-  int time=done.stream().mapToInt(r->r.getStudyTime()==null?0:r.getStudyTime()).sum();
+  var finished=sessions.findByUserId(userId).stream().filter(s->s.getScheduleId()!=null).toList();
+  var measuredSchedules=finished.stream().map(FinishedStudySession::getScheduleId).collect(Collectors.toSet());
   Map<LocalDate,List<Schedule>> scheduledDays=all.stream().collect(Collectors.groupingBy(Schedule::getDate));
-  Map<LocalDate,Integer> studiedDays=new TreeMap<>();
+  Map<LocalDate,Long> studiedDays=new TreeMap<>();
   for (StudyRecord record : done) {
-   studiedDays.merge(record.getCompletedAt().toLocalDate(), record.getStudyTime()==null?0:record.getStudyTime(), Integer::sum);
+   if (!measuredSchedules.contains(record.getSchedule().getScheduleId())) {
+    studiedDays.merge(record.getCompletedAt().toLocalDate(), record.getStudyTime()==null?0L:60L*record.getStudyTime(), Long::sum);
+   }
   }
+  for (FinishedStudySession session : finished) {
+   studiedDays.merge(session.getStudyDate(), session.getStudySeconds(), Long::sum);
+  }
+  int time=Math.toIntExact(studiedDays.values().stream().mapToLong(Long::longValue).sum()/60);
   Set<LocalDate> dates=new TreeSet<>(scheduledDays.keySet());
   dates.addAll(studiedDays.keySet());
   List<DailyRecord> daily=dates.stream().map(date->{
    List<Schedule> day=scheduledDays.getOrDefault(date,List.of());
-   return new DailyRecord(date.toString(),(int)day.stream().filter(Schedule::isCompleted).count(),day.size(),studiedDays.getOrDefault(date,0));
+   return new DailyRecord(date.toString(),(int)day.stream().filter(Schedule::isCompleted).count(),day.size(),
+           Math.toIntExact(studiedDays.getOrDefault(date,0L)/60));
   }).toList();
   return new RecordSummaryResponse(mine.size(),(int)mine.stream().filter(g->"COMPLETED".equals(g.getStatus())).count(),time,rate(all),daily);
  }

@@ -202,8 +202,7 @@
             {
                 method: "POST",
 
-                body: JSON.stringify({})
-            }
+                body: JSON.stringify({ scheduleId })            }
 
         );
 
@@ -816,9 +815,40 @@
 
             if (serverConfig.enabled) {
 
-                await startServerSession();
+            const schedules = await FG.goalApi.getToday();
 
-            } else {
+            const tasks = (
+                Array.isArray(schedules)
+                    ? schedules
+                    : schedules.schedules || []
+            ).filter(task => !task.completed);
+
+            if (!tasks.length) {
+                throw new Error(
+                    "오늘 공부할 미완료 일정이 없습니다."
+                );
+            }
+
+            const choices = tasks.map((task, index) =>
+                `${index + 1}. ${task.subject || task.title || task.goalName || "학습 일정"}`
+            ).join("\n");
+
+            const selected = window.prompt(
+                "공부할 일정의 번호를 선택해 주세요.\n\n" + choices
+            );
+
+            if (selected === null) {
+                return false;
+            }
+
+            const index = Number(selected) - 1;
+
+            if (!Number.isInteger(index) || !tasks[index]?.scheduleId) {
+                throw new Error("올바른 일정을 선택해 주세요.");
+            }
+
+            await startServerSession(tasks[index].scheduleId);
+                        } else {
 
                 // 로컬 테스트
 

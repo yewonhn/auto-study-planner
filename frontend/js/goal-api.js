@@ -1,0 +1,73 @@
+(function () {
+    "use strict";
+
+    const FG = window.FocusGrow;
+
+    FG.goalApi = {
+
+        // 전체 목표 조회
+        getAll() {
+            return FG.apiRequest("/goals");
+        },
+
+        // 목표 상세 조회
+        get(goalId) {
+            return FG.apiRequest(`/goals/${goalId}`);
+        },
+
+        // 단일 목표 등록
+        create(body) {
+            return FG.apiRequest("/goals", {
+                method: "POST",
+                body
+            });
+        },
+
+        // 성인 카테고리별 목표 등록
+        createCategoryPlans(plans) {
+            return FG.apiRequest("/goals/category-plans", {
+                method: "POST",
+                body: plans
+            });
+        },
+
+        // 목표 수정
+        update(goalId, body) {
+            return FG.apiRequest(`/goals/${goalId}`, {
+                method: "PATCH",
+                body
+            });
+        },
+
+        // 목표 삭제
+        remove(goalId) {
+            return FG.apiRequest(`/goals/${goalId}`, {
+                method: "DELETE"
+            });
+        },
+
+        // 오늘의 학습 일정
+        getToday() {
+            return FG.apiRequest("/schedules/today");
+        },
+
+        // 목표별 학습 일정
+        getSchedules(goalId) {
+            return FG.apiRequest(
+                `/schedules/goal/${goalId}`
+            );
+        },
+
+        // 일정 재분배
+        replan(goalId) {
+            return FG.apiRequest(
+                `/schedules/replan/${goalId}`,
+                { method: "POST" }
+            );
+        }
+
+    };
+
+    console.log("[FocusGrow] goal-api.js 로딩 완료");
+
+})();

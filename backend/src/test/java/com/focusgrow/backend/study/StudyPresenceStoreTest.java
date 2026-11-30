@@ -112,7 +112,7 @@ class StudyPresenceStoreTest {
 
     private StudySession session(String id, Long userId) {
         OffsetDateTime now = OffsetDateTime.now(clock);
-        return new StudySession(id, userId, "닉네임" + userId, User.Grade.CHILD, "각오", now, now);
+        return new StudySession(id, userId, "닉네임" + userId, User.Grade.CHILD, "각오", now, now, null, null);
     }
 
     private static final class MutableClock extends Clock {

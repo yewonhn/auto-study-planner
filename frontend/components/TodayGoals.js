@@ -35,9 +35,7 @@
     // 현재 사용자 계급
     function getGrade() {
 
-        return localStorage.getItem(
-            "focusGrowPreviewGrade"
-        );
+        return window.FocusGrow?.state?.currentGrade;
 
     }
 
@@ -95,38 +93,7 @@
 
 
     // 학습 목표 완료 상태 변경
-    function toggleGoal(goal, completed) {
-
-        const plans = manager.getPlans();
-
-        const plan = plans.find(
-            item => item.id === goal.planId
-        );
-
-        const dailyPlan = plan
-            ?.goals[goal.goalIndex]
-            ?.dailyPlans.find(
-                item => item.date === goal.date
-            );
-
-        if (!dailyPlan) return;
-
-        dailyPlan.completed = completed;
-
-        manager.savePlans(plans);
-
-        if (completed) {
-
-            showToast("🎉 학습 목표 달성!", "reward");
-
-        } else {
-
-            showToast("학습 목표 완료 취소");
-
-        }
-
-    }
-
+    function toggleGoal() { /* server completion pending */ }
 
     // 개별 학습 목표 컴포넌트
     function GoalItem({ goal }) {
@@ -143,6 +110,8 @@
                 type: "checkbox",
 
                 checked: goal.completed,
+                disabled: true,
+                title: "일정 완료는 타이머 서버 연동 후 지원됩니다.",
 
                 "aria-label": goal.name + " 완료",
 

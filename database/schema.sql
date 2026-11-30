@@ -130,6 +130,9 @@ CREATE TABLE IF NOT EXISTS `character` (
     name VARCHAR(50) NOT NULL DEFAULT 'FocusGrow',
     level INT NOT NULL DEFAULT 1,
     experience INT NOT NULL DEFAULT 0,
+    exp_carry INT NOT NULL DEFAULT 0,
+    total_study_seconds BIGINT NOT NULL DEFAULT 0,
+    last_session_id VARCHAR(40) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (character_id),
@@ -177,4 +180,12 @@ CREATE TABLE IF NOT EXISTS `message` (
 
     CONSTRAINT chk_message_grade
         CHECK (author_grade IN ('CHILD', 'ADULT'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 목표별 제외 날짜
+CREATE TABLE IF NOT EXISTS `goal_excluded_date` (
+    goal_id BIGINT NOT NULL,
+    excluded_date DATE NOT NULL,
+    PRIMARY KEY (goal_id, excluded_date),
+    CONSTRAINT fk_goal_excluded_date_goal FOREIGN KEY (goal_id) REFERENCES `goal` (goal_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

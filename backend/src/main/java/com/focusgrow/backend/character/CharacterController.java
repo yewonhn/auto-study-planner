@@ -11,12 +11,22 @@ import java.util.List;
 @RequestMapping("/api/character")
 public class CharacterController {
 
-    // TODO: CHARACTER 테이블 구현 후 실제 조회로 교체 (현재 임시 응답)
+    private final CharacterService service;
+
+    public CharacterController(CharacterService service) {
+        this.service = service;
+    }
+
+    /** experience는 지금까지 쌓은 전체 경험치, nextLevelExperience는 다음 레벨이 되는 전체 경험치다. */
     @GetMapping
     public ResponseEntity<CharacterResponse> getCharacter(
             @Parameter(hidden = true) @AuthUserId Long userId
     ) {
-        return ResponseEntity.ok(new CharacterResponse(1L, 3, 240, 300));
+        UserCharacter character = service.get(userId);
+        return ResponseEntity.ok(new CharacterResponse(
+                character.getCharacterId(), character.getName(), character.getLevel(),
+                character.getExperience(), ExpRule.nextLevelExperience(character.getLevel()),
+                character.getTotalStudySeconds()));
     }
 
     // TODO: 성장 기록 저장 구현 후 실제 조회로 교체 (현재 임시 응답)
@@ -29,7 +39,9 @@ public class CharacterController {
         )));
     }
 
-    public record CharacterResponse(Long characterId, Integer level, Integer experience, Integer nextLevelExperience) {}
+    public record CharacterResponse(
+            Long characterId, String name, Integer level, Integer experience,
+            Integer nextLevelExperience, Long totalStudySeconds) {}
 
     public record HistoryItem(String date, Integer experience, String reason) {}
 

@@ -25,25 +25,19 @@
     const scriptFiles = [
 
         "js/common.js",
-
+        "js/api.js",
+        "js/goal-api.js",
         "js/effects.js",
-
         "js/navigation.js",
-
         "js/auth.js",
-
         "js/assessment.js",
-
         "js/growth.js",
-
         "js/timer.js",
-
         "js/records.js",
-
         "js/mypage.js",
-
         "js/board.js",
-        "js/ranking.js"
+        "js/ranking.js",
+        "js/server-stats.js"
 
     ];
 
@@ -216,6 +210,22 @@
 
         // 스톱워치 초기화
         FG.initTimer();
+        const serverOrigin = new URL(
+                FG.apiBaseUrl, window.location.origin
+            ).origin;
+        FG.configureTimerServer({
+            enabled: true,
+            apiBaseUrl: serverOrigin,
+            getAccessToken: FG.getAccessToken,
+            heartbeatInterval: 30000
+        });
+
+        window.FocusGrowStudyLive.configure({
+            apiBaseUrl: serverOrigin,
+            getAccessToken: FG.getAccessToken,
+            wsBaseUrl: "",
+            refreshInterval: 5000
+        });
 
 
         // 마이페이지 초기화
@@ -229,8 +239,7 @@
 
         // React 컴포넌트 실행
         initializeReactComponents();
-
-
+        FG.initServerStats();
         // 최초 시작 화면 표시
         FG.showWelcomePage();
 

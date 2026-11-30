@@ -10,6 +10,7 @@
     const $ = FG.$;
 
     let initialized = false;
+    let submitting = false;
 
 
     // ========================================
@@ -17,24 +18,47 @@
     // ========================================
 
     const assessmentGroups = [
-        {
-            name: "학습 습관 체크리스트",
-
-            questions: [
-                "어려운 부분을 해결하고도 마지막 마무리를 하지 못하는 경우가 있나요?",
-
-                "체계적인 계획이 필요한 일을 순서에 맞게 진행하기 어렵나요?",
-
-                "약속이나 해야 하는 일을 잊어버리는 경우가 있나요?",
-
-                "복잡하거나 부담스러운 일을 피하거나 미루는 경우가 있나요?",
-
-                "오랫동안 앉아 있을 때 손이나 발을 계속 움직이는 경우가 있나요?",
-
-                "지나치게 활동적이거나 행동을 멈추기 어렵다고 느끼나요?"
-            ]
-        }
-    ];
+    {
+        name: "① 지속 집중",
+        questions: [
+            "강의나 책을 볼 때 10~15분만 지나도 집중이 흐트러진다",
+            "한 과목을 끝까지 하지 못하고 중간에 다른 일로 넘어간다",
+            "글이나 문제를 읽다가 내용을 놓쳐 다시 읽는 일이 잦다",
+            "암기·복습처럼 반복적인 공부는 오래 버티기 어렵다",
+            "수업을 듣다가 다른 생각에 빠져 설명을 놓친다"
+        ]
+    },
+    {
+        name: "② 주의 산만",
+        questions: [
+            "공부 중 휴대폰 알림이 오면 바로 확인한다",
+            "주변 대화나 소음 때문에 공부 흐름이 쉽게 끊긴다",
+            "공부와 상관없는 생각(할 일·걱정)이 자주 떠오른다",
+            "공부하려고 앉았다가 SNS·영상으로 새는 일이 있다",
+            "흐름이 한 번 끊기면 다시 집중하기까지 오래 걸린다"
+        ]
+    },
+    {
+        name: "③ 계획·실행",
+        questions: [
+            "해야 할 공부가 있어도 시작을 계속 미룬다",
+            "과제가 여러 개면 무엇부터 할지 정하기 어렵다",
+            "공부 계획을 세워도 계획대로 지키지 못한다",
+            "걸리는 시간을 짧게 예상해 마감에 쫓기곤 한다",
+            "어렵거나 귀찮은 과제는 마감 직전까지 손대지 않는다"
+        ]
+    },
+    {
+        name: "④ 기억·마무리",
+        questions: [
+            "과제 마감일이나 시험 일정을 잊어버린 적이 있다",
+            "필기·자료·준비물을 자주 빠뜨리거나 잃어버린다",
+            "시작한 과제를 마무리하지 못하고 중간에 손을 놓는다",
+            "문제를 잘못 읽거나 계산 실수 같은 사소한 실수가 잦다",
+            "방금 공부한 내용이나 해야 할 일을 금방 잊어버린다"
+        ]
+    }
+];
 
 
     // ========================================
@@ -42,16 +66,12 @@
     // ========================================
 
     const assessmentOptions = [
-        { text: "전혀 그렇지 않다", score: 5 },
-
-        { text: "드물게 그렇다", score: 4 },
-
-        { text: "가끔 그렇다", score: 3 },
-
-        { text: "자주 그렇다", score: 2 },
-
-        { text: "매우 자주 그렇다", score: 1 }
-    ];
+    { text: "매우 그렇다", score: 1 },
+    { text: "그렇다", score: 2 },
+    { text: "보통", score: 3 },
+    { text: "아니다", score: 4 },
+    { text: "전혀 아니다", score: 5 }
+];
 
 
     const assessmentTotal = assessmentGroups.reduce(
@@ -260,7 +280,7 @@
 
             submitBtn.hidden = false;
 
-            submitBtn.disabled = !completed;
+            submitBtn.disabled = !completed || submitting;
         }
 
 
@@ -290,78 +310,30 @@
     // 7. 학습 단계 분류
     // ========================================
 
-    FG.getAssessmentGrade = function (score) {
-
-        // FocusGrow 로컬 테스트용 분류 기준
-        // 의학적 진단 기준이 아님
-
-        if (score <= 13) {
-
-            return "BABY";
-        }
-
-        if (score <= 21) {
-
-            return "CHILD";
-        }
-
-        return "ADULT";
-    };
-
-
-    // ========================================
-    // 8. 체크리스트 점수 계산
-    // ========================================
-
-    FG.calculateAssessment = function () {
-
-        const completed =
-            FG.updateAssessmentProgress();
-
-
-        // 모든 문항 응답 여부 검사
-        if (!completed) {
-
-            FG.showToast(
-                "모든 문항에 답해 주세요.",
-                "error"
-            );
-
+    FG.calculateAssessment = async function () {
+        const button = $("assessmentSubmitBtn");
+        if (button.disabled || !FG.updateAssessmentProgress()) return;
+        const nickname = $("assessmentNickname").value.trim();
+        if (!nickname || nickname.length > 20) {
+            FG.showToast("닉네임을 1~20자로 입력해 주세요.", "error");
             return;
         }
-
-
-        const answers =
-            FG.getAssessmentAnswers();
-
-
-        // 총점 계산
-        const score = answers.reduce(
-
-            (sum, answer) => sum + answer,
-
-            0
-        );
-
-
-        // 학습 단계 계산
-        const grade =
-            FG.getAssessmentGrade(score);
-
-
-        // 검사 결과 임시 저장
-        FG.state.pendingAssessment = {
-            score,
-            grade
-        };
-
-
-        // 결과 화면으로 이동
-        FG.showAssessmentResult(
-            FG.state.pendingAssessment
-        );
+        const answers = FG.getAssessmentAnswers();
+        submitting = true;
+        button.disabled = true;
+        try {
+            const result = await FG.apiRequest("/users/me/diagnosis", {
+                method: "POST", body: { answers, characterNickname: nickname }
+            });
+            if (!FG.isValidGrade(result.grade)) throw new Error("학습 단계 결과가 올바르지 않습니다.");
+            FG.setGrade(result.grade);
+            FG.writeText(FG.storageKeys.nickname, result.characterNickname || nickname);
+            FG.state.pendingAssessment = result;
+            FG.showAssessmentResult(result);
+        } catch (error) {
+            FG.showToast(error.message, "error");
+        } finally { submitting = false; FG.updateAssessmentProgress(); }
     };
-
 
     // ========================================
     // 9. 검사 결과 화면 표시
@@ -413,7 +385,7 @@
         // 학습 단계 표시
         setText(
             "assessmentLevel",
-            `${setting.name} 단계예요!`
+            `${result.characterNickname || ""}님은 ${setting.name} 단계예요!`
         );
 
 
@@ -457,7 +429,7 @@
 
 
         // 닉네임 입력창 초기화
-        $("assessmentNickname").value = "";
+
 
 
         // 결과 화면 표시
@@ -472,87 +444,12 @@
     // ========================================
 
     FG.completeAssessment = function (event) {
-
         event.preventDefault();
-
-
-        const result =
-            FG.state.pendingAssessment;
-
-
-        // 검사 완료 여부 확인
-        if (!result) {
-
-            FG.showToast(
-                "체크리스트를 먼저 완료해 주세요.",
-                "error"
-            );
-
-            return;
-        }
-
-
-        const nickname =
-            $("assessmentNickname").value.trim();
-
-
-        // 닉네임 검사
-        if (!nickname) {
-
-            FG.showToast(
-                "닉네임을 입력해 주세요.",
-                "error"
-            );
-
-            return;
-        }
-
-
-        if (nickname.length > 20) {
-
-            FG.showToast(
-                "닉네임은 20자 이하로 입력해 주세요.",
-                "error"
-            );
-
-            return;
-        }
-
-
-        // 학습 단계 저장
-        if (!FG.setGrade(result.grade)) {
-
-            FG.showToast(
-                "학습 단계 저장에 실패했습니다.",
-                "error"
-            );
-
-            return;
-        }
-
-
-        // 닉네임 저장
-        FG.writeText(
-            FG.storageKeys.nickname,
-            nickname
-        );
-
-
-        // 상태 갱신
+        if (!FG.state.pendingAssessment || !FG.isValidGrade(FG.state.currentGrade)) return;
         FG.state.pendingAssessment = null;
-
-        FG.state.isLoggedIn = true;
-
-
-        // 홈 화면 이동
         FG.showMainPage();
-
-
-        FG.showToast(
-            "🌱 FocusGrow에 오신 것을 환영해요!"
-        );
+        FG.showToast("🌱 FocusGrow에 오신 것을 환영해요!");
     };
-
 
     // ========================================
     // 11. 체크리스트 이벤트 초기화

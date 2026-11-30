@@ -10,13 +10,12 @@
 
     const { useState, useEffect } = React;
 
-    const STORAGE_KEY = "focusGrowGradePlans";
-
-
-    // ========================================
-    // 날짜 및 저장 공통 함수
-    // ========================================
-
+    const FG = () => window.FocusGrow;
+    let plans = [], owner = null, generation = 0;
+    const account = () => FG()?.state?.isLoggedIn ? FG().getAccessToken?.() || null : null;
+    const notify = () => window.dispatchEvent(new Event("focusgrow:plans-changed"));
+    const labels = {english:"영어",math:"수학",korean:"국어",history:"한국사",science:"과학",programming:"코딩",major:"전공",other:"기타"};
+    const hash = async text => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text.trim().normalize("NFKC").toLowerCase()))), b=>b.toString(16).padStart(2,"0")).join("");
     function dateKey(date) {
 
         const year = date.getFullYear();
@@ -34,39 +33,48 @@
     }
 
 
-    // 저장된 학습 계획 불러오기
-    function getPlans() {
-
+    function getPlans() { return owner && owner === account() ? plans : []; }
+    function savePlans() { throw new Error("서버 일정 변경은 API를 사용해야 합니다."); }
+    async function refreshServer() {
+        const token = account(), run = ++generation;
+        if (owner !== token) { plans = []; owner = token; notify(); }
+        if (!token || !FG().isValidGrade(FG().state.currentGrade)) return;
+        const grade = FG().state.currentGrade;
         try {
-
-            return JSON.parse(
-                localStorage.getItem(STORAGE_KEY) || "[]"
-            );
-
-        } catch {
-
-            return [];
-
-        }
-
+            const list = await FG().goalApi.getAll();
+            if (!Array.isArray(list)) throw new Error("목표 목록 응답 형식 오류");
+            const result = await Promise.all(list.map(async row => {
+                const [g, days] = await Promise.all([FG().goalApi.get(row.goalId), FG().goalApi.getSchedules(row.goalId)]);
+                if (!Array.isArray(days)) throw new Error("일정 응답 형식 오류");
+                const parts = String(g.title || row.title || "").split(" · ");
+                const subject = parts.length > 1 ? parts.shift() : labels[g.subjectId] || "학습";
+                return {id:g.goalId ?? row.goalId, grade, category:g.description || row.description || "학습", categoryId:g.categoryId || row.categoryId, startDate:g.startDate, endDate:g.endDate, excludedDates:g.excludedDates || [], goals:[{subject,name:parts.join(" · "),amount:g.totalAmount,unit:g.unit,dailyPlans:days.map(d=>({date:d.date,amount:d.amount,completed:Boolean(d.completed),scheduleId:d.scheduleId}))}]};
+            }));
+            if (run !== generation || token !== account()) return;
+            // Group adult goals with matching category and period for display.
+            const grouped = new Map();
+            for (const p of result) {
+                const k = grade === "ADULT" && p.categoryId ? JSON.stringify([p.categoryId,p.startDate,p.endDate,p.excludedDates]) : String(p.id);
+                if (!grouped.has(k)) grouped.set(k,{...p,serverIds:[p.id]});
+                else { const group=grouped.get(k); group.goals.push(...p.goals); group.serverIds.push(p.id); }
+            }
+            plans = [...grouped.values()]; notify();
+        } catch(e) { if(run === generation && token === account()) { showToast("학습 계획 조회 실패: " + e.message,"error"); } }
     }
-
-
-    // 학습 계획 저장
-    function savePlans(plans) {
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(plans)
-        );
-
-        // 다른 컴포넌트에 변경 알림
-        window.dispatchEvent(
-            new Event("focusgrow:plans-changed")
-        );
-
+    async function persistPlan(plan, original) {
+        if (!account()) throw new Error("로그인이 필요합니다.");
+        if (plan.grade === "ADULT" && !plan.category) throw new Error("카테고리를 입력해 주세요.");
+        if (original && (original.goals.length !== 1 || plan.goals.length !== 1)) throw new Error("복수 목표 수정은 아직 지원하지 않습니다.");
+        const bodies = await Promise.all(plan.goals.map(async g => {
+            const body = {title:`${g.subject} · ${g.name}`,startDate:plan.startDate,endDate:plan.endDate,totalAmount:g.amount,unit:g.unit,excludedDates:plan.excludedDates};
+            if(plan.grade === "CHILD") body.subjectId=Object.keys(labels).find(k=>labels[k]===g.subject) || await hash(g.subject);
+            if(plan.grade === "ADULT") Object.assign(body,{categoryId:await hash(plan.category),description:plan.category,subjectId:await hash(g.subject)});
+            return body;
+        }));
+        if (original) await FG().goalApi.update(original.id,bodies[0]);
+        else if(plan.grade === "ADULT") await FG().goalApi.createCategoryPlans(bodies);
+        else await FG().goalApi.create(bodies[0]);
     }
-
 
     // 공부 기간에 포함되는 날짜 계산
     function getDates(start, end) {
@@ -657,7 +665,7 @@
 
         useEffect(() => {
 
-            function submitPlan(event) {
+            async function submitPlan(event) {
 
                 event.preventDefault();
 
@@ -786,13 +794,16 @@
                 }
 
 
-                savePlans([...otherPlans, newPlan]);
-
-                showToast("✅ 학습 계획 저장 완료!");
-
-                resetForm();
-
-                changeTab(true);
+                const button = find("GoalSaveBtn");
+                if (button.disabled) return;
+                button.disabled = true;
+                try {
+                    await persistPlan(newPlan, original);
+                    showToast("✅ 학습 계획 저장 완료!");
+                    resetForm(); changeTab(true);
+                    await refreshServer();
+                } catch(e) { showToast(e.message, "error"); }
+                finally { button.disabled = false; }
 
             }
 
@@ -890,17 +901,16 @@
 
 
         // 학습 계획 삭제
-        function deletePlan(id) {
+        async function deletePlan(id) {
 
             if (!confirm(
                 "이 학습 계획을 삭제하시겠습니까?"
             )) return;
 
-            savePlans(
-                getPlans().filter(plan => plan.id !== id)
-            );
-
-            showToast("학습 계획이 삭제되었어요.");
+            const plan = getPlans().find(p=>p.id===id);
+            if (!plan || plan.serverIds.length !== 1) { showToast("복수 목표 삭제는 아직 지원하지 않습니다.","error"); return; }
+            try { await FG().goalApi.remove(id); showToast("학습 계획이 삭제되었어요."); await refreshServer(); }
+            catch(e) { showToast(e.message,"error"); }
 
         }
 
@@ -1152,6 +1162,7 @@
 
                         type: "button",
 
+                        disabled: plan.goals.length !== 1,
                         onClick: () => editPlan(plan)
 
                     }, "수정"),
@@ -1160,6 +1171,7 @@
 
                         type: "button",
 
+                        disabled: plan.goals.length !== 1,
                         onClick: () => deletePlan(plan.id)
 
                     }, "삭제")
@@ -1250,7 +1262,15 @@
 
         distributeAmount,
 
+        refreshServer,
         mount() {
+            const fg = FG();
+            const originalShowPage = fg.showPage;
+            fg.showPage = function(page, ...args) {
+                const result = originalShowPage.call(this,page,...args);
+                if (page === "home" || page === "goal") refreshServer();
+                return result;
+            };
 
             const grades = [
 

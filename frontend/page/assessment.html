@@ -37,7 +37,7 @@
             <span>체크리스트 진행률</span>
 
             <strong id="assessmentProgressText">
-                0 / 6
+                0 / 20
             </strong>
 
         </div>
@@ -59,9 +59,27 @@
 
         <div id="assessmentQuestions">
 
-            <!-- JavaScript에서 6문항 생성 -->
+            <!-- JavaScript에서 20문항 생성 -->
 
         </div>
+
+    <!-- 캐릭터 닉네임 -->
+
+    <div class="assessment-nickname-box">
+
+        <label for="assessmentNickname">
+
+            나의 캐릭터 이름
+
+        </label>
+
+        <input type="text"
+               id="assessmentNickname"
+               maxlength="20"
+               placeholder="함께 성장할 캐릭터의 이름"
+               required>
+
+    </div>
 
         <button type="submit"
                 id="assessmentSubmitBtn"
@@ -84,14 +102,7 @@
 
     </p>
 
-    <a class="assessment-source"
-       href="https://www.amc.seoul.kr/asan/depts/psy/K/bbsDetail.do?menuId=862&amp;contentId=206532"
-       target="_blank"
-       rel="noopener noreferrer">
 
-        참고: 서울아산병원 성인 ADHD 자가보고척도
-
-    </a>
 
 </section>
 
@@ -128,7 +139,7 @@
         </h2>
 
         <p id="assessmentScore">
-            0점 / 30점
+            0점 / 100점
         </p>
 
         <div class="assessment-progress-track">
@@ -171,23 +182,7 @@
     </div>
 
 
-    <!-- 캐릭터 닉네임 -->
 
-    <div class="assessment-nickname-box">
-
-        <label for="assessmentNickname">
-
-            나의 캐릭터 이름
-
-        </label>
-
-        <input type="text"
-               id="assessmentNickname"
-               maxlength="20"
-               placeholder="함께 성장할 캐릭터의 이름"
-               required>
-
-    </div>
 
 
     <button type="button"

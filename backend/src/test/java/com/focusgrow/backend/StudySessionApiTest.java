@@ -1,6 +1,11 @@
 package com.focusgrow.backend;
 
+import com.focusgrow.backend.goal.GoalRepository;
+import com.focusgrow.backend.records.StudyRecordRepository;
+import com.focusgrow.backend.schedule.ScheduleRepository;
 import com.focusgrow.backend.study.InMemoryStudyPresenceStore;
+import com.focusgrow.backend.study.StudyFinishedEvent;
+import com.focusgrow.backend.study.FinishedStudySessionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -25,9 +32,11 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,6 +44,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 실시간 공부 현황: 시작·생존 신호·종료·목록. 모든 등급이 서로의 목록을 본다. */
 @ActiveProfiles("demo")
 @SpringBootTest
+@org.springframework.test.context.TestPropertySource(properties = "focusgrow.exp.seconds-per-100-exp=60")
+@RecordApplicationEvents
 @Import(PlanningIntegrationTest.FixedTime.class)
 class StudySessionApiTest {
     private static final String BASE = "/api/study-sessions";
@@ -45,6 +56,16 @@ class StudySessionApiTest {
     private WebApplicationContext context;
     @Autowired
     private InMemoryStudyPresenceStore store;
+    @Autowired
+    private ApplicationEvents events;
+    @Autowired
+    private StudyRecordRepository records;
+    @Autowired
+    private FinishedStudySessionRepository sessionRecords;
+    @Autowired
+    private ScheduleRepository schedules;
+    @Autowired
+    private GoalRepository goals;
     private MockMvc http;
 
     @BeforeEach
@@ -57,6 +78,9 @@ class StudySessionApiTest {
     @AfterEach
     void cleanUp() {
         store.clear();
+        records.deleteAll();
+        schedules.deleteAll();
+        goals.deleteAll();
     }
 
     @Test
@@ -168,6 +192,115 @@ class StudySessionApiTest {
     }
 
     @Test
+    void startWithAScheduleRemembersItAndStopReturnsItWithTheStudyTime() throws Exception {
+        String adult = accountAtGrade(100, "성인");
+        long goalId = createGoal(adult, "토익 공부");
+        long scheduleId = todayScheduleId(adult);
+
+        http.perform(post(BASE + "/start").header("Authorization", adult)
+                        .contentType(APPLICATION_JSON).content(startBody("오늘 분량 끝내기", scheduleId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.scheduleId").value(scheduleId))
+                .andExpect(jsonPath("$.scheduleTitle").value("토익 공부"));
+
+        // 다른 사람에게 보이는 목록에는 어떤 일정을 하는지 나가지 않는다.
+        http.perform(get(BASE + "/live").header("Authorization", adult))
+                .andExpect(jsonPath("$.items[0].scheduleId").doesNotExist())
+                .andExpect(jsonPath("$.items[0].scheduleTitle").doesNotExist());
+
+        http.perform(post(BASE + "/stop").header("Authorization", adult))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.scheduleId").value(scheduleId))
+                .andExpect(jsonPath("$.scheduleTitle").value("토익 공부"))
+                .andExpect(jsonPath("$.studySeconds").value(0));
+
+        // 일정 기록·경험치를 처리하는 쪽이 받는 이벤트가 정확히 한 번 나간다.
+        List<StudyFinishedEvent> finished = events.stream(StudyFinishedEvent.class).toList();
+        assertEquals(1, finished.size());
+        assertEquals(scheduleId, finished.getFirst().scheduleId());
+        assertEquals(0L, finished.getFirst().studySeconds());
+        assertEquals(scheduleId, sessionRecords.findById(finished.getFirst().sessionId()).orElseThrow().getScheduleId());
+        assertTrue(goalId > 0);
+    }
+
+    @Test
+    void finishedSecondsAccumulateAndLegacyCompletionDoesNotCountThemAgain() throws Exception {
+        String adult = accountAtGrade(100, "성인");
+        createGoal(adult, "토익 공부");
+        long scheduleId = todayScheduleId(adult);
+        start(adult, "자유 공부");
+        http.perform(post(BASE + "/stop").header("Authorization", adult)).andExpect(status().isOk());
+        long userId = events.stream(StudyFinishedEvent.class).findFirst().orElseThrow().userId();
+        var end = java.time.OffsetDateTime.now();
+        var first = new StudyFinishedEvent(userId, "s_" + UUID.randomUUID(), scheduleId, end.minusSeconds(30), end, 30);
+        var second = new StudyFinishedEvent(userId, "s_" + UUID.randomUUID(), scheduleId, end.minusSeconds(30), end, 30);
+        context.publishEvent(first);
+        context.publishEvent(first);
+        http.perform(get("/api/character").header("Authorization", adult))
+                .andExpect(jsonPath("$.experience").value(50));
+        http.perform(patch("/api/schedules/" + scheduleId + "/complete").header("Authorization", adult)
+                        .contentType(APPLICATION_JSON).content("{\"studyTime\":1}"))
+                .andExpect(status().isOk());
+        context.publishEvent(second);
+        http.perform(get("/api/records").header("Authorization", adult))
+                .andExpect(jsonPath("$.totalStudyTime").value(1));
+        http.perform(get("/api/character").header("Authorization", adult))
+                .andExpect(jsonPath("$.experience").value(100))
+                .andExpect(jsonPath("$.level").value(2));
+    }
+
+    @Test
+    void freeStudyHasNoScheduleInTheStopResponseOrTheEvent() throws Exception {
+        String child = accountAtGrade(47, "어린이");
+        start(child, "자유 공부");
+
+        http.perform(post(BASE + "/stop").header("Authorization", child))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.scheduleId").doesNotExist());
+
+        List<StudyFinishedEvent> finished = events.stream(StudyFinishedEvent.class).toList();
+        assertEquals(1, finished.size());
+        assertNull(finished.getFirst().scheduleId());
+    }
+
+    @Test
+    void anotherUsersOrUnknownScheduleIsNotFound() throws Exception {
+        String owner = accountAtGrade(100, "주인");
+        String other = accountAtGrade(100, "다른사람");
+        createGoal(owner, "토익 공부");
+        long scheduleId = todayScheduleId(owner);
+
+        http.perform(post(BASE + "/start").header("Authorization", other)
+                        .contentType(APPLICATION_JSON).content(startBody("각오", scheduleId)))
+                .andExpect(status().isNotFound());
+        http.perform(post(BASE + "/start").header("Authorization", other)
+                        .contentType(APPLICATION_JSON).content(startBody("각오", 999_999_999L)))
+                .andExpect(status().isNotFound());
+        http.perform(get(BASE + "/live").header("Authorization", other))
+                .andExpect(jsonPath("$.totalCount").value(0));
+    }
+
+    @Test
+    void completedOrFutureScheduleCannotBeStarted() throws Exception {
+        String adult = accountAtGrade(100, "성인");
+        long goalId = createGoal(adult, "토익 공부");
+        long today = todayScheduleId(adult);
+        String scheduleJson = http.perform(get("/api/schedules/goal/" + goalId).header("Authorization", adult))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        long future = json.readTree(scheduleJson).get(2).get("scheduleId").asLong();
+
+        http.perform(post(BASE + "/start").header("Authorization", adult)
+                        .contentType(APPLICATION_JSON).content(startBody("각오", future)))
+                .andExpect(status().isConflict());
+
+        http.perform(patch("/api/schedules/" + today + "/complete").header("Authorization", adult))
+                .andExpect(status().isOk());
+        http.perform(post(BASE + "/start").header("Authorization", adult)
+                        .contentType(APPLICATION_JSON).content(startBody("각오", today)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void listIsPagedWithACursor() throws Exception {
         String a = accountAtGrade(47, "가");
         String b = accountAtGrade(60, "나");
@@ -231,6 +364,29 @@ class StudySessionApiTest {
         String sessionId = json.readTree(body).get("sessionId").asText();
         assertTrue(sessionId.startsWith("s_"));
         return sessionId;
+    }
+
+    private String startBody(String pledge, long scheduleId) {
+        return json.writeValueAsString(Map.of("pledge", pledge, "scheduleId", scheduleId));
+    }
+
+    /** 테스트 시계가 2026-10-27 12:00(서울)이므로 오늘 일정이 하나 생기는 목표를 만든다. */
+    private long createGoal(String bearer, String title) throws Exception {
+        String body = http.perform(post("/api/goals").header("Authorization", bearer)
+                        .contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "title", title, "startDate", "2026-10-27", "endDate", "2026-10-29",
+                                "totalAmount", 10, "unit", "page"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return json.readTree(body).get("goalId").asLong();
+    }
+
+    private long todayScheduleId(String bearer) throws Exception {
+        String body = http.perform(get("/api/schedules/today").header("Authorization", bearer))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return json.readTree(body).get("schedules").get(0).get("scheduleId").asLong();
     }
 
     private String pledge(String text) {

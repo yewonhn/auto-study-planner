@@ -43,7 +43,7 @@
     // 2. 로그인
     // ========================================
 
-    FG.handleLogin = function (event) {
+    FG.handleLogin = async function (event) {
 
         event.preventDefault();
 
@@ -66,34 +66,30 @@
         }
 
 
-        // ====================================
-        // 로컬 UI 테스트용 로그인
-        // 실제 서버 인증은 추후 연결
-        // ====================================
-
-        FG.loadGrade();
-
-
-        // 사용자 ID 및 로그인 상태 저장
-
-        setCurrentUser(userId);
-
-        FG.state.pendingAssessment = null;
-
-
-        $("loginForm").reset();
-
-
-        FG.showToast(
-
-            "로컬 테스트 로그인입니다."
-
-        );
-
-
-        // 학습 단계에 따라 화면 이동
-
-        FG.showMainPage();
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const result = await FG.apiRequest("/auth/login", {
+                method: "POST", publicApi: true,
+                body: { loginId: userId, password }
+            });
+            const user = result.user;
+            if (!user || user.userId == null) throw new Error("사용자 정보가 없습니다.");
+            FG.setAccessToken(result.accessToken);
+            FG.state.currentGrade = null;
+            FG.removeStorage(FG.storageKeys.grade);
+            FG.removeStorage(FG.storageKeys.nickname);
+            if (FG.isValidGrade(user.grade)) FG.setGrade(user.grade);
+            if (user.characterNickname) FG.writeText(FG.storageKeys.nickname, user.characterNickname);
+            setCurrentUser(user.userId);
+            FG.state.pendingAssessment = null;
+            $("loginForm").reset();
+            if (result.diagnosisRequired || !FG.isValidGrade(FG.state.currentGrade)) FG.showAssessmentPage();
+            else FG.showMainPage();
+        } catch (error) {
+            FG.showToast(error.message, "error");
+        } finally { button.disabled = false; }
 
     };
 
@@ -123,13 +119,13 @@
 
         // 비밀번호 최소 길이 확인
 
-        if (password.length < 8) {
+        if (password.length < 8 || password.length > 30) {
 
             return {
 
                 valid: false,
 
-                message: "비밀번호는 8자 이상 입력해 주세요."
+                message: "비밀번호는 8~30자로 입력해 주세요."
 
             };
 
@@ -166,7 +162,7 @@
     // 4. 회원가입
     // ========================================
 
-    FG.handleSignup = function (event) {
+    FG.handleSignup = async function (event) {
 
         event.preventDefault();
 
@@ -209,27 +205,30 @@
         }
 
 
-        // ====================================
-        // 로컬 UI 테스트용 회원가입
-        // 실제 서버 회원가입은 추후 연결
-        // ====================================
-
-        FG.state.currentGrade = null;
-
-        FG.state.pendingAssessment = null;
-
-
-        // 신규 사용자 ID 저장
-
-        setCurrentUser(userId);
-
-
-        $("signupForm").reset();
-
-
-        // 신규 사용자는 체크리스트 진행
-
-        FG.showAssessmentPage();
+        if (!/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,20}$/.test(userId)) {
+            FG.showToast("아이디는 영문과 숫자를 포함한 4~20자여야 합니다.", "error");
+            return;
+        }
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const result = await FG.apiRequest("/auth/signup", {
+                method: "POST", publicApi: true,
+                body: { loginId: userId, password }
+            });
+            if (result.userId == null) throw new Error("사용자 정보가 없습니다.");
+            FG.setAccessToken(result.accessToken);
+            FG.state.currentGrade = null;
+            FG.state.pendingAssessment = null;
+            FG.removeStorage(FG.storageKeys.grade);
+            FG.removeStorage(FG.storageKeys.nickname);
+            setCurrentUser(result.userId);
+            $("signupForm").reset();
+            FG.showAssessmentPage();
+        } catch (error) {
+            FG.showToast(error.message, "error");
+        } finally { button.disabled = false; }
 
     };
 
@@ -340,8 +339,10 @@
             FG.updateBoardMenuAccess?.();
 
 
-            // 실제 서버 인증 정보 삭제는
-            // 서버 인증 연동 시 추가
+            FG.clearAccessToken();
+            FG.removeStorage(FG.storageKeys.grade);
+            FG.removeStorage(FG.storageKeys.nickname);
+            FG.closeRanking?.();
 
 
             // ====================================
@@ -424,6 +425,8 @@
         // 사용자 식별 정보 초기화
 
         FG.state.currentUserId = null;
+        FG.clearAccessToken();
+        FG.state.currentGrade = null;
 
 
         // 시작 화면 → 로그인
