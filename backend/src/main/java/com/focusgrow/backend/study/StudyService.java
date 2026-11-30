@@ -1,0 +1,131 @@
+package com.focusgrow.backend.study;
+
+import com.focusgrow.backend.common.ForbiddenException;
+import com.focusgrow.backend.common.NotFoundException;
+import com.focusgrow.backend.common.UnauthorizedException;
+import com.focusgrow.backend.user.User;
+import com.focusgrow.backend.user.UserRepository;
+import org.springframework.stereotype.Service;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * 실시간 공부 현황. 타이머는 앱이 그대로 돌리고, 서버는 시작 시각과 생존 여부만 기억한다.
+ * 모든 등급(아기 포함)이 공부를 시작할 수 있고 모든 등급의 목록을 볼 수 있다.
+ * 최초 설문을 끝내지 않은 계정만 403이다.
+ */
+@Service
+public class StudyService {
+
+    static final int MAX_PLEDGE_LENGTH = 30;
+    static final int DEFAULT_LIMIT = 50;
+    static final int MAX_LIMIT = 100;
+
+    private final StudyPresenceStore store;
+    private final UserRepository users;
+    private final Clock clock;
+
+    public StudyService(StudyPresenceStore store, UserRepository users, Clock clock) {
+        this.store = store;
+        this.users = users;
+        this.clock = clock;
+    }
+
+    public record Stopped(StudySession session, OffsetDateTime endedAt, long studySeconds) {}
+
+    public record LivePage(OffsetDateTime serverTime, int totalCount, List<StudySession> items, String nextCursor) {}
+
+    public StudyPresenceStore.Started start(Long userId, String pledge) {
+        User user = requireGradedUser(userId);
+        String text = pledge == null ? "" : pledge.strip();
+        if (text.codePointCount(0, text.length()) > MAX_PLEDGE_LENGTH) {
+            throw new IllegalArgumentException("한줄 각오는 " + MAX_PLEDGE_LENGTH + "자 이하여야 합니다.");
+        }
+        // 커서 비교가 정확하도록 밀리초까지만 쓴다.
+        OffsetDateTime now = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MILLIS);
+        String nickname = user.getCharacterNickname() == null ? "익명" : user.getCharacterNickname();
+        String sessionId = "s_" + UUID.randomUUID().toString().replace("-", "");
+        return store.startIfAbsent(new StudySession(sessionId, userId, nickname, user.getGrade(), text, now, now));
+    }
+
+    public void heartbeat(Long userId) {
+        requireGradedUser(userId);
+        if (!store.touch(userId)) {
+            throw new NotFoundException("진행 중인 공부가 없습니다.");
+        }
+    }
+
+    public Stopped stop(Long userId) {
+        requireGradedUser(userId);
+        StudySession session = store.end(userId)
+                .orElseThrow(() -> new NotFoundException("진행 중인 공부가 없습니다."));
+        OffsetDateTime endedAt = OffsetDateTime.now(clock);
+        long seconds = Math.max(0, Duration.between(session.startedAt(), endedAt).getSeconds());
+        // TODO: 공부 기록(RECORD) 저장과 경험치 계산(SQS/Lambda)은 규칙이 정해지면 여기서 이어 붙인다.
+        return new Stopped(session, endedAt, seconds);
+    }
+
+    public LivePage live(Long userId, Integer limit, String cursor) {
+        requireGradedUser(userId);
+        int size = limit == null ? DEFAULT_LIMIT : limit;
+        if (size < 1 || size > MAX_LIMIT) {
+            throw new IllegalArgumentException("limit은 1~" + MAX_LIMIT + " 사이여야 합니다.");
+        }
+
+        List<StudySession> all = store.listActive();
+        List<StudySession> rest = all;
+        if (cursor != null && !cursor.isBlank()) {
+            Cursor after = Cursor.decode(cursor);
+            rest = all.stream().filter(after::isBefore).toList();
+        }
+
+        boolean hasMore = rest.size() > size;
+        List<StudySession> items = hasMore ? rest.subList(0, size) : rest;
+        String next = hasMore ? Cursor.encode(items.getLast()) : null;
+        return new LivePage(OffsetDateTime.now(clock), all.size(), items, next);
+    }
+
+    private User requireGradedUser(Long userId) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("유효한 로그인 토큰이 필요합니다."));
+        if (user.getGrade() == null) {
+            throw new ForbiddenException("최초 설문을 완료해 주세요.");
+        }
+        return user;
+    }
+
+    /** 마지막으로 받은 줄의 (startedAt, sessionId). 이보다 뒤에 있는 줄부터 다음 페이지다. */
+    private record Cursor(long startedAtMillis, String sessionId) {
+
+        static String encode(StudySession last) {
+            String raw = last.startedAt().toInstant().toEpochMilli() + "." + last.sessionId();
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
+        }
+
+        static Cursor decode(String value) {
+            try {
+                String raw = new String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8);
+                int dot = raw.indexOf('.');
+                if (dot < 1 || dot == raw.length() - 1) {
+                    throw new IllegalArgumentException();
+                }
+                return new Cursor(Long.parseLong(raw.substring(0, dot)), raw.substring(dot + 1));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("cursor가 올바르지 않습니다.");
+            }
+        }
+
+        boolean isBefore(StudySession session) {
+            long millis = session.startedAt().toInstant().toEpochMilli();
+            return millis > startedAtMillis
+                    || (millis == startedAtMillis && session.sessionId().compareTo(sessionId) > 0);
+        }
+    }
+}
