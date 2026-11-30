@@ -1,0 +1,290 @@
+
+/* ========================================
+   1. FocusGrow 디자인 시스템
+======================================== */
+
+:root {
+    /* 배경 */
+    --bg-body: #e8dfd0;
+    --bg-app: #f8f2e8;
+    --bg-card: #fffdf8;
+    --bg-input: #fffaf2;
+    --bg-soft: #f1eadf;
+
+    /* 메인 색상 */
+    --color-primary: #567b56;
+    --color-primary-dark: #456a45;
+    --color-primary-hover: #3f6240;
+    --color-accent: #83b878;
+    --color-primary-light: #e6f0df;
+
+    /* 텍스트 */
+    --text-main: #3e342b;
+    --text-secondary: #756553;
+    --text-muted: #8b7b6b;
+    --text-label: #5c4937;
+    --text-light: #998a78;
+    --text-white: #ffffff;
+
+    /* 테두리 */
+    --border-color: #e6dac8;
+    --border-input: #d9cbb8;
+    --border-dark: #c7b69b;
+
+    /* 보조 색상 */
+    --color-beige: #e7dbc7;
+    --color-neutral: #eae0cf;
+    --color-danger: #a65b5b;
+    --color-danger-light: #f5e5e2;
+    --color-reward: #d69b35;
+
+    /* 학습 계급 */
+    --rank-baby-bg: #f7e5ce;
+    --rank-baby-text: #9b7447;
+
+    --rank-child-bg: #dfe9f5;
+    --rank-child-text: #53769b;
+
+    --rank-adult-bg: #e1eddb;
+    --rank-adult-text: #456a45;
+
+    /* 레이아웃 */
+    --app-max-width: 430px;
+    --app-padding: 16px;
+
+    /* 모서리 */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-pill: 20px;
+
+    /* 그림자 */
+    --shadow-card: 0 3px 10px rgba(70, 50, 30, 0.08);
+    --shadow-menu: 0 -4px 15px rgba(70, 50, 30, 0.08);
+
+    /* 전환 효과 */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+}
+
+
+/* ========================================
+   2. 기본 설정
+======================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-body);
+    font-family: Arial, sans-serif;
+    color: var(--text-main);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   3. 앱 전체 레이아웃
+======================================== */
+
+.app {
+    width: 100%;
+    max-width: var(--app-max-width);
+    min-height: 100vh;
+
+    margin: 0 auto;
+    padding: 20px var(--app-padding) 110px;
+
+    background-color: var(--bg-app);
+}
+
+
+/* ========================================
+   4. 상단 헤더
+======================================== */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.header h1 {
+    margin-bottom: 7px;
+    font-size: 26px;
+    color: var(--color-primary-dark);
+}
+
+.header p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.profile-btn {
+    padding: 11px 13px;
+
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-beige);
+    color: var(--text-label);
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   5. 하단 고정 메뉴
+======================================== */
+
+.top-menu {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+
+    width: 100%;
+    max-width: var(--app-max-width);
+
+    margin: 0;
+    padding: 12px 12px 18px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+
+    background-color: var(--bg-card);
+
+    border-top: 1px solid var(--border-color);
+    box-shadow: var(--shadow-menu);
+}
+
+.menu-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 10px 4px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--color-neutral);
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+}
+
+.menu-item.active {
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.menu-icon {
+    font-size: 23px;
+    line-height: 1.2;
+}
+
+
+/* ========================================
+   6. 공통 카드
+======================================== */
+
+.card {
+    margin-bottom: 12px;
+    padding: 16px;
+
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-card);
+
+    box-shadow: var(--shadow-card);
+}
+
+.card-title {
+    margin-bottom: 15px;
+
+    font-size: 18px;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   7. 공통 시작 버튼
+======================================== */
+
+.start-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 15px;
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-primary);
+    color: var(--text-white);
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.start-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* ========================================
+   8. 사용자 학습 계급
+======================================== */
+
+.study-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 12px;
+
+    border-radius: var(--radius-pill);
+
+    background-color: var(--color-neutral);
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* 아기 */
+.study-rank-badge[data-rank="baby"] {
+    background-color: var(--rank-baby-bg);
+    color: var(--rank-baby-text);
+}
+
+/* 어린이 - 기존 teen 속성도 지원 */
+.study-rank-badge[data-rank="child"],
+.study-rank-badge[data-rank="teen"] {
+    background-color: var(--rank-child-bg);
+    color: var(--rank-child-text);
+}
+
+/* 성인 */
+.study-rank-badge[data-rank="adult"] {
+    background-color: var(--rank-adult-bg);
+    color: var(--rank-adult-text);
+}

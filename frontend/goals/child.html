@@ -1,0 +1,313 @@
+
+<!-- ========================================
+     FocusGrow 어린이 단계 목표 설정
+======================================== -->
+
+<section class="card goal-page"
+         id="childGoalPage" hidden>
+
+    <!-- 계급별 목표 설정 안내 -->
+    <div class="grade-goal-header">
+
+        <span class="study-rank-badge" data-rank="child">
+            🧒 어린이
+        </span>
+
+        <h2 class="card-title">
+            🎯 목표 설정
+        </h2>
+
+        <p class="goal-description">
+            과목별로 하나씩 학습 목표를 세워 보세요!
+        </p>
+
+    </div>
+
+
+    <!-- 목표 등록 안내 -->
+    <div class="grade-goal-notice">
+
+        <strong>🌱 과목별 학습 목표</strong>
+
+        <p>
+            여러 과목을 공부할 수 있어요.
+            과목마다 하나의 목표를 설정해 보세요.
+        </p>
+
+        <div class="goal-limit">
+
+            등록한 오늘의 과목:
+
+            <strong id="childSubjectCount">0</strong>개
+
+        </div>
+
+    </div>
+
+
+    <!-- 학습 계획 메뉴 -->
+    <div class="plan-tabs">
+
+        <button type="button"
+                id="childNewPlanTab"
+                class="plan-tab active">
+
+            새 학습 계획
+
+        </button>
+
+        <button type="button"
+                id="childMyPlansTab"
+                class="plan-tab">
+
+            나의 학습 계획
+
+        </button>
+
+    </div>
+
+
+    <!-- 어린이 전용 학습 계획 입력 -->
+    <form id="childGoalForm">
+
+        <!-- 과목 직접 입력 -->
+        <div class="form-group">
+
+            <label for="childSubject">
+                과목
+            </label>
+
+            <input type="text"
+                   id="childSubject"
+                   placeholder="예: 국어, 영어"
+                   required>
+
+        </div>
+
+
+        <!-- 학습 목표 입력 -->
+        <div class="form-group">
+
+            <label for="childGoalName">
+                학습 목표
+            </label>
+
+            <input type="text"
+                   id="childGoalName"
+                   placeholder="예: 컴활1급, 한국사"
+                   required>
+
+        </div>
+
+
+        <!-- 전체 학습량 및 단위 -->
+        <div class="plan-input-row">
+
+            <div class="form-group">
+
+                <label for="childGoalAmount">
+                    전체 학습량
+                </label>
+
+                <input type="number"
+                       id="childGoalAmount"
+                       min="1"
+                       step="1"
+                       placeholder="100"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="childGoalUnit">
+                    단위
+                </label>
+
+                <select id="childGoalUnit">
+
+                    <option value="강">강</option>
+                    <option value="페이지">페이지</option>
+                    <option value="문제">문제</option>
+                    <option value="단어">단어</option>
+                    <option value="시간">시간</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- 공부 기간 선택 -->
+        <div class="plan-date-box">
+
+            <h3>공부 기간 선택</h3>
+
+            <p>
+                시작일과 종료일을 선택해 주세요.
+            </p>
+
+            <div class="plan-input-row">
+
+                <div class="form-group">
+
+                    <label for="childStartDate">
+                        시작일
+                    </label>
+
+                    <input type="date"
+                           id="childStartDate"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="childEndDate">
+                        종료일
+                    </label>
+
+                    <input type="date"
+                           id="childEndDate"
+                           required>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 기존 제외 날짜 달력 -->
+        <div class="plan-calendar-box">
+            <div class="plan-calendar-box">
+
+            <h3>제외할 날짜</h3>
+
+            <p>쉬고 싶은 날짜를 눌러 주세요.</p>
+
+            <div id="childCalendarMount"></div>
+
+        </div>
+
+
+        <!-- 자동 학습량 배분 -->
+        <div class="plan-summary">
+
+            <h3>🌱 학습량 자동 배분</h3>
+
+            <strong id="childDailyAmount">
+
+                학습량과 날짜를 입력해 주세요.
+
+            </strong>
+
+            <div class="plan-summary-row">
+
+                <span>전체 기간</span>
+
+                <span id="childTotalDays">
+                    0일
+                </span>
+
+            </div>
+
+            <div class="plan-summary-row">
+
+                <span>제외 날짜</span>
+
+                <span id="childExcludedDays">
+                    0일
+                </span>
+
+            </div>
+
+            <div class="plan-summary-row">
+
+                <span>실제 공부 날짜</span>
+
+                <span id="childStudyDays">
+                    0일
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- 날짜별 학습 계획 -->
+        <div class="plan-preview">
+
+            <h3>날짜별 학습 계획</h3>
+
+            <div id="childDailyPlanList">
+
+                <!-- JavaScript에서 학습량 자동 배분 -->
+
+            </div>
+
+        </div>
+
+
+        <!-- 학습 계획 저장 버튼 -->
+        <button type="submit"
+                class="start-btn"
+                id="childGoalSaveBtn">
+
+            학습 계획 저장
+
+        </button>
+
+
+        <!-- 목표 수정 취소 버튼 -->
+        <button type="button"
+                id="childGoalCancelBtn"
+                hidden>
+
+            수정 취소
+
+        </button>
+
+    </form>
+
+
+    <!-- ========================================
+         등록한 학습 계획 관리
+    ======================================== -->
+
+    <div id="childMyPlansSection" hidden>
+
+        <div class="my-plans-header">
+
+            <h3>과목별 학습 계획</h3>
+
+            <span id="childSavedPlanCount">
+
+                총 0개
+
+            </span>
+
+        </div>
+
+
+        <!-- 저장된 과목별 학습 계획 -->
+        <div id="childSavedPlanList">
+
+            <!-- JavaScript에서 학습 계획 생성 -->
+
+        </div>
+
+
+        <!-- 새로운 과목 추가 -->
+        <button type="button"
+                class="start-btn"
+                id="childAddSubjectBtn">
+
+            + 다른 과목 추가
+
+        </button>
+
+    </div>
+
+</section>

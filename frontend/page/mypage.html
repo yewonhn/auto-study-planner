@@ -1,0 +1,117 @@
+
+<!-- ========================================
+     FocusGrow 마이페이지
+======================================== -->
+
+<section class="card my-page"
+         id="myPage" hidden>
+
+    <!-- 마이페이지 상단 영역 -->
+    <div class="mypage-header">
+
+        <button type="button"
+                id="mypageBackBtn"
+                class="mypage-back-btn">
+
+            ← 홈으로 돌아가기
+
+        </button>
+
+        <h2>마이페이지</h2>
+
+        <p>나의 성장 기록을 확인해 보세요.</p>
+
+    </div>
+
+
+    <!-- 사용자 프로필 -->
+    <div class="mypage-profile">
+
+        <!-- 프로필 캐릭터 -->
+        <img
+            src="assets/pixel/character_idle.png"
+            alt="프로필 캐릭터"
+            class="mypage-character"
+        >
+
+        <!-- 사용자 닉네임 -->
+        <h3 id="mypageNickname">
+            FocusGrow 사용자
+        </h3>
+
+        <!-- 사용자 성장 레벨 -->
+        <p class="mypage-level" id="mypageLevel">
+            Lv.1 새싹
+        </p>
+
+        <!-- 경험치 게이지 -->
+        <div class="mypage-exp-bar">
+
+            <div
+                class="mypage-exp-progress"
+                id="mypageExpProgress">
+            </div>
+
+        </div>
+
+        <!-- 현재 경험치 -->
+        <p class="mypage-exp-text"
+           id="mypageExpText">
+
+            0 / 100 EXP
+
+        </p>
+
+    </div>
+
+
+    <!-- 누적 공부 통계 -->
+    <div class="mypage-stats">
+
+        <div class="mypage-stat">
+
+            <span>누적 공부 시간</span>
+
+            <strong id="mypageTotalTime">
+                0분
+            </strong>
+
+        </div>
+
+        <div class="mypage-stat">
+
+            <span>완료한 목표</span>
+
+            <strong id="mypageCompletedGoals">
+                0개
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- 프로필 관리 메뉴 -->
+    <div class="mypage-actions">
+
+        <button
+            type="button"
+            id="editProfileBtn"
+            class="mypage-edit-btn">
+
+            프로필 수정
+
+        </button>
+
+        <button
+            type="button"
+            id="logoutBtn"
+            class="mypage-logout-btn">
+
+            로그아웃
+
+        </button>
+
+    </div>
+
+</section>

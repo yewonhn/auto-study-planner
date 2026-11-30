@@ -1,0 +1,353 @@
+
+<!-- ========================================
+     FocusGrow 성인 단계 목표 설정
+======================================== -->
+
+<section class="card goal-page"
+         id="adultGoalPage" hidden>
+
+    <!-- 계급별 목표 설정 안내 -->
+    <div class="grade-goal-header">
+
+        <span class="study-rank-badge" data-rank="adult">
+            🧑 성인
+        </span>
+
+        <h2 class="card-title">
+            🎯 목표 설정
+        </h2>
+
+        <p class="goal-description">
+            카테고리별로 학습 목표를 관리해 보세요!
+        </p>
+
+    </div>
+
+
+    <!-- 목표 등록 안내 -->
+    <div class="grade-goal-notice">
+
+        <strong>🌱 카테고리별 학습 관리</strong>
+
+        <p>
+            하나의 카테고리에 여러 학습 목표를
+            등록할 수 있어요.
+        </p>
+
+        <div class="goal-limit">
+
+            등록한 카테고리:
+
+            <strong id="adultCategoryCount">0</strong>개
+
+        </div>
+
+    </div>
+
+
+    <!-- 학습 계획 메뉴 -->
+    <div class="plan-tabs">
+
+        <button type="button"
+                id="adultNewPlanTab"
+                class="plan-tab active">
+
+            새 학습 계획
+
+        </button>
+
+        <button type="button"
+                id="adultMyPlansTab"
+                class="plan-tab">
+
+            나의 학습 계획
+
+        </button>
+
+    </div>
+
+
+    <!-- 성인 전용 학습 계획 -->
+    <form id="adultGoalForm">
+
+        <!-- 카테고리 직접 입력 -->
+        <div class="form-group">
+
+            <label for="adultCategory">
+                카테고리
+            </label>
+
+            <input type="text"
+                   id="adultCategory"
+                   placeholder="예: 국어, 영어"
+                   required>
+
+        </div>
+
+
+        <!-- 카테고리 내 학습 목표 -->
+        <div class="adult-goal-section">
+
+            <h3>학습 목표</h3>
+
+            <p>
+                카테고리에 포함할 학습 목표를 추가해 주세요.
+            </p>
+
+            <div id="adultGoalItems">
+
+                <!-- 첫 번째 학습 목표 -->
+                <div class="adult-goal-item">
+                    <!-- 과목 직접 입력 -->
+                    <div class="form-group">
+
+                        <label>
+                            과목
+                        </label>
+
+                        <input type="text"
+                            class="adult-goal-subject"
+                            placeholder="예: 컴활1급, 한국사"
+                            required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>
+                            학습 목표
+                        </label>
+
+                        <input type="text"
+                               class="adult-goal-name"
+                               placeholder="예: 인강 듣기"
+                               required>
+
+                    </div>
+
+                    <div class="plan-input-row">
+
+                        <div class="form-group">
+
+                            <label>전체 학습량</label>
+
+                            <input type="number"
+                                   class="adult-goal-amount"
+                                   min="1"
+                                   step="1"
+                                   placeholder="20"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>단위</label>
+
+                            <select class="adult-goal-unit">
+
+                                <option value="강">강</option>
+                                <option value="페이지">페이지</option>
+                                <option value="문제">문제</option>
+                                <option value="단어">단어</option>
+                                <option value="시간">시간</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="adult-remove-goal-btn"
+                            hidden>
+
+                        목표 삭제
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- 학습 목표 추가 -->
+            <button type="button"
+                    id="adultAddGoalBtn"
+                    class="adult-add-goal-btn">
+
+                + 학습 목표 추가
+
+            </button>
+
+        </div>
+
+
+        <!-- 공부 기간 선택 -->
+        <div class="plan-date-box">
+
+            <h3>공부 기간 선택</h3>
+
+            <p>
+                시작일과 종료일을 선택해 주세요.
+            </p>
+
+            <div class="plan-input-row">
+
+                <div class="form-group">
+
+                    <label for="adultStartDate">
+                        시작일
+                    </label>
+
+                    <input type="date"
+                           id="adultStartDate"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="adultEndDate">
+                        종료일
+                    </label>
+
+                    <input type="date"
+                           id="adultEndDate"
+                           required>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 기존 제외 날짜 달력 -->
+         <!-- React 공통 달력 -->
+        <div class="plan-calendar-box">
+
+            <h3>제외할 날짜</h3>
+
+            <p>쉬고 싶은 날짜를 눌러 주세요.</p>
+
+
+            <div id="adultCalendarMount"></div>
+
+        </div>
+
+
+        <!-- 자동 학습량 배분 -->
+        <div class="plan-summary">
+
+            <h3>🌱 학습량 자동 배분</h3>
+
+            <div id="adultDailyAmount">
+
+                학습량과 날짜를 입력해 주세요.
+
+            </div>
+
+            <div class="plan-summary-row">
+
+                <span>전체 기간</span>
+
+                <span id="adultTotalDays">
+                    0일
+                </span>
+
+            </div>
+
+            <div class="plan-summary-row">
+
+                <span>제외 날짜</span>
+
+                <span id="adultExcludedDays">
+                    0일
+                </span>
+
+            </div>
+
+            <div class="plan-summary-row">
+
+                <span>실제 공부 날짜</span>
+
+                <span id="adultStudyDays">
+                    0일
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- 날짜별 학습 계획 -->
+        <div class="plan-preview">
+
+            <h3>날짜별 학습 계획</h3>
+
+            <div id="adultDailyPlanList">
+
+                <!-- JavaScript에서 목표별 학습량 생성 -->
+
+            </div>
+
+        </div>
+
+
+        <!-- 학습 계획 저장 -->
+        <button type="submit"
+                class="start-btn"
+                id="adultGoalSaveBtn">
+
+            학습 계획 저장
+
+        </button>
+
+
+        <!-- 수정 취소 -->
+        <button type="button"
+                id="adultGoalCancelBtn"
+                hidden>
+
+            수정 취소
+
+        </button>
+
+    </form>
+
+
+    <!-- ========================================
+         등록한 카테고리별 학습 계획
+    ======================================== -->
+
+    <div id="adultMyPlansSection" hidden>
+
+        <div class="my-plans-header">
+
+            <h3>카테고리별 학습 계획</h3>
+
+            <span id="adultSavedPlanCount">
+                총 0개
+            </span>
+
+        </div>
+
+        <div id="adultSavedPlanList">
+
+            <!-- JavaScript에서 카테고리별 목표 생성 -->
+
+        </div>
+
+
+        <button type="button"
+                class="start-btn"
+                id="adultAddCategoryBtn">
+
+            + 다른 카테고리 추가
+
+        </button>
+
+    </div>
+
+</section>

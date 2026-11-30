@@ -1,0 +1,147 @@
+
+/* ========================================
+   1. 게시판 화면
+======================================== */
+
+.board-page {
+    padding: 22px 18px;
+}
+
+.board-header h2 {
+    margin-bottom: 12px;
+    font-size: 23px;
+    color: var(--color-primary-dark);
+}
+
+.board-header p {
+    margin-bottom: 25px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+
+
+/* ========================================
+   2. 게시판 카테고리
+======================================== */
+
+.board-category {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.board-category-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    padding: 20px 15px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background-color: var(--bg-input);
+
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+/* 마우스 및 키보드 선택 */
+
+.board-category-btn:hover,
+.board-category-btn:focus-visible {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-accent);
+}
+
+.board-category-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   3. 게시판 아이콘 및 설명
+======================================== */
+
+.board-icon {
+    flex-shrink: 0;
+    font-size: 32px;
+}
+
+.board-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.board-info strong {
+    font-size: 16px;
+    color: var(--color-primary-dark);
+    overflow-wrap: anywhere;
+}
+
+.board-info small {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   4. 비활성화된 게시판
+======================================== */
+
+.board-category-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.board-category-btn:disabled:hover {
+    background-color: var(--bg-input);
+    border-color: var(--border-color);
+}
+
+
+/* ========================================
+   5. 작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+    .board-page {
+        padding: 20px 14px;
+    }
+
+    .board-category-btn {
+        gap: 10px;
+        padding: 16px 12px;
+    }
+
+    .board-icon {
+        font-size: 28px;
+    }
+
+    .board-info strong {
+        font-size: 15px;
+    }
+}
+
+
+/* ========================================
+   6. 접근성
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .board-category-btn {
+        transition: none;
+    }
+}

@@ -1,0 +1,1287 @@
+
+// ========================================
+// FocusGrow 계급별 React 학습 계획 관리
+// 로컬 UI 테스트용
+// ========================================
+
+(function () {
+
+    const h = React.createElement;
+
+    const { useState, useEffect } = React;
+
+    const STORAGE_KEY = "focusGrowGradePlans";
+
+
+    // ========================================
+    // 날짜 및 저장 공통 함수
+    // ========================================
+
+    function dateKey(date) {
+
+        const year = date.getFullYear();
+
+        const month = String(
+            date.getMonth() + 1
+        ).padStart(2, "0");
+
+        const day = String(
+            date.getDate()
+        ).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+
+    }
+
+
+    // 저장된 학습 계획 불러오기
+    function getPlans() {
+
+        try {
+
+            return JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "[]"
+            );
+
+        } catch {
+
+            return [];
+
+        }
+
+    }
+
+
+    // 학습 계획 저장
+    function savePlans(plans) {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(plans)
+        );
+
+        // 다른 컴포넌트에 변경 알림
+        window.dispatchEvent(
+            new Event("focusgrow:plans-changed")
+        );
+
+    }
+
+
+    // 공부 기간에 포함되는 날짜 계산
+    function getDates(start, end) {
+
+        if (!start || !end || start > end) {
+
+            return [];
+
+        }
+
+        const dates = [];
+
+        const current = new Date(start + "T12:00:00");
+
+        const last = new Date(end + "T12:00:00");
+
+        while (current <= last) {
+
+            dates.push(dateKey(current));
+
+            current.setDate(current.getDate() + 1);
+
+        }
+
+        return dates;
+
+    }
+
+
+    // ========================================
+    // 학습량 자동 배분
+    // ========================================
+
+    function distributeAmount(total, dates) {
+
+        if (
+            !Number.isSafeInteger(total) ||
+            total <= 0 ||
+            dates.length === 0
+        ) {
+
+            return [];
+
+        }
+
+        const base = Math.floor(total / dates.length);
+
+        const remainder = total % dates.length;
+
+        return dates.map((date, index) => ({
+
+            date: date,
+
+            amount: base + (index < remainder ? 1 : 0),
+
+            completed: false
+
+        })).filter(item => item.amount > 0);
+
+    }
+
+
+    // ========================================
+    // 계급별 목표 등록 제한
+    // ========================================
+
+    function validatePlan(newPlan, savedPlans) {
+
+        const normalize = value =>
+            value.trim().normalize("NFKC").toLowerCase();
+
+        for (const newGoal of newPlan.goals) {
+
+            for (const newDay of newGoal.dailyPlans) {
+
+                for (const savedPlan of savedPlans) {
+
+                    // 같은 계급의 계획만 검사
+                    if (savedPlan.grade !== newPlan.grade) {
+
+                        continue;
+
+                    }
+
+                    for (const savedGoal of savedPlan.goals) {
+
+                        const sameDate =
+                            savedGoal.dailyPlans.some(day =>
+
+                                day.date === newDay.date &&
+                                day.amount > 0
+
+                            );
+
+                        if (!sameDate) {
+
+                            continue;
+
+                        }
+
+
+                        // 아기: 하루 하나의 목표
+                        if (newPlan.grade === "BABY") {
+
+                            return (
+                                newDay.date +
+                                "에는 이미 학습 목표가 있어요."
+                            );
+
+                        }
+
+
+                        // 어린이: 과목당 하루 하나의 목표
+                        if (
+                            newPlan.grade === "CHILD" &&
+                            normalize(savedGoal.subject) ===
+                            normalize(newGoal.subject)
+                        ) {
+
+                            return (
+                                newDay.date + "에는 " +
+                                newGoal.subject +
+                                " 과목의 목표가 이미 있어요."
+                            );
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        // 성인은 같은 과목의 복수 목표 허용
+        return null;
+
+    }
+
+
+    // ========================================
+    // React 목표 관리 컴포넌트
+    // ========================================
+
+    function GoalManager({ grade, prefix }) {
+
+        const today = dateKey(new Date());
+
+        const [startDate, setStartDate] = useState(today);
+
+        const [endDate, setEndDate] = useState(today);
+
+        const [excludedDates, setExcludedDates] =
+            useState([]);
+
+        const [goals, setGoals] = useState([]);
+
+        const [category, setCategory] = useState("");
+
+        const [savedPlans, setSavedPlans] =
+            useState(getPlans);
+
+        const [editingId, setEditingId] =
+            useState(null);
+
+
+        const find = name =>
+            document.getElementById(prefix + name);
+
+        const form = find("GoalForm");
+
+        const allDates = getDates(startDate, endDate);
+
+        const studyDates = allDates.filter(date =>
+
+            !excludedDates.includes(date)
+
+        );
+
+
+        // ========================================
+        // 기존 HTML 입력값 읽기
+        // ========================================
+
+        function readGoals() {
+
+            // 성인: 여러 개의 학습 목표
+            if (grade === "ADULT") {
+
+                return Array.from(
+                    form.querySelectorAll(".adult-goal-item")
+                ).map(item => ({
+
+                    subject: item.querySelector(
+                        ".adult-goal-subject"
+                    ).value.trim(),
+
+                    name: item.querySelector(
+                        ".adult-goal-name"
+                    ).value.trim(),
+
+                    amount: Number(
+                        item.querySelector(
+                            ".adult-goal-amount"
+                        ).value
+                    ),
+
+                    unit: item.querySelector(
+                        ".adult-goal-unit"
+                    ).value
+
+                }));
+
+            }
+
+
+            // 아기와 어린이: 단일 학습 목표
+            return [{
+
+                subject: find("Subject").value.trim(),
+
+                name: find("GoalName").value.trim(),
+
+                amount: Number(
+                    find("GoalAmount").value
+                ),
+
+                unit: find("GoalUnit").value
+
+            }];
+
+        }
+
+
+        // HTML 입력값을 React 상태로 연결
+        function syncForm() {
+
+            setStartDate(find("StartDate").value);
+
+            setEndDate(find("EndDate").value);
+
+            setGoals(readGoals());
+
+            if (grade === "ADULT") {
+
+                setCategory(
+                    find("Category").value.trim()
+                );
+
+            }
+
+        }
+
+
+        // 날짜 제외 및 복구
+        function toggleDate(date) {
+
+            setExcludedDates(previous =>
+
+                previous.includes(date)
+
+                    ? previous.filter(
+                        value => value !== date
+                    )
+
+                    : [...previous, date]
+
+            );
+
+        }
+
+
+        // 공부 기간에서 벗어난 제외 날짜 정리
+        useEffect(() => {
+
+            setExcludedDates(previous =>
+
+                previous.filter(date =>
+
+                    date >= startDate &&
+                    date <= endDate
+
+                )
+
+            );
+
+        }, [startDate, endDate]);
+
+
+        // ========================================
+        // 성인 학습 목표 입력창 추가
+        // ========================================
+
+        function addAdultGoal() {
+
+            const container = find("GoalItems");
+
+            const original = container.querySelector(
+                ".adult-goal-item"
+            );
+
+            const newItem = original.cloneNode(true);
+
+            newItem.querySelectorAll("input")
+                .forEach(input => {
+
+                    input.value = "";
+
+                });
+
+            newItem.querySelectorAll("select")
+                .forEach(select => {
+
+                    select.selectedIndex = 0;
+
+                });
+
+            container.appendChild(newItem);
+
+            updateRemoveButtons();
+
+            syncForm();
+
+        }
+
+
+        function updateRemoveButtons() {
+
+            if (grade !== "ADULT") return;
+
+            const items = form.querySelectorAll(
+                ".adult-goal-item"
+            );
+
+            items.forEach(item => {
+
+                item.querySelector(
+                    ".adult-remove-goal-btn"
+                ).hidden = items.length <= 1;
+
+            });
+
+        }
+
+
+        // ========================================
+        // 최초 HTML 이벤트 연결
+        // ========================================
+
+        useEffect(() => {
+
+            find("StartDate").value = today;
+
+            find("EndDate").value = today;
+
+            find("EndDate").min = today;
+
+
+            function handleInput(event) {
+
+                if (event.target === find("StartDate")) {
+
+                    const start = find("StartDate").value;
+
+                    find("EndDate").min = start;
+
+                    if (find("EndDate").value < start) {
+
+                        find("EndDate").value = start;
+
+                    }
+
+                }
+
+                syncForm();
+
+            }
+
+
+            function handleClick(event) {
+
+                if (
+                    grade === "ADULT" &&
+                    event.target.closest(
+                        ".adult-remove-goal-btn"
+                    )
+                ) {
+
+                    const items = form.querySelectorAll(
+                        ".adult-goal-item"
+                    );
+
+                    if (items.length > 1) {
+
+                        event.target.closest(
+                            ".adult-goal-item"
+                        ).remove();
+
+                        updateRemoveButtons();
+
+                        syncForm();
+
+                    }
+
+                }
+
+            }
+
+
+            function refreshPlans() {
+
+                setSavedPlans(getPlans());
+
+            }
+
+
+            form.addEventListener("input", handleInput);
+
+            form.addEventListener("change", handleInput);
+
+            form.addEventListener("click", handleClick);
+
+
+            if (grade === "ADULT") {
+
+                find("AddGoalBtn").addEventListener(
+                    "click",
+                    addAdultGoal
+                );
+
+            }
+
+
+            window.addEventListener(
+                "focusgrow:plans-changed",
+                refreshPlans
+            );
+
+            syncForm();
+
+
+            return () => {
+
+                form.removeEventListener(
+                    "input", handleInput
+                );
+
+                form.removeEventListener(
+                    "change", handleInput
+                );
+
+                form.removeEventListener(
+                    "click", handleClick
+                );
+
+                if (grade === "ADULT") {
+
+                    find("AddGoalBtn").removeEventListener(
+                        "click", addAdultGoal
+                    );
+
+                }
+
+                window.removeEventListener(
+                    "focusgrow:plans-changed",
+                    refreshPlans
+                );
+
+            };
+
+        }, []);
+
+
+        // ========================================
+        // 날짜별 학습량 생성
+        // ========================================
+
+        const calculatedGoals = goals.map(goal => ({
+
+            ...goal,
+
+            dailyPlans: distributeAmount(
+                goal.amount,
+                studyDates
+            )
+
+        }));
+
+
+        // 공부 기간 정보 화면 갱신
+        useEffect(() => {
+
+            find("TotalDays").textContent =
+                allDates.length + "일";
+
+            find("ExcludedDays").textContent =
+                (allDates.length - studyDates.length) + "일";
+
+            find("StudyDays").textContent =
+                studyDates.length + "일";
+
+
+            find("DailyAmount").textContent =
+
+                studyDates.length > 0 && goals.length > 0
+
+                    ? goals.map(goal =>
+
+                        `${goal.name || "학습"}: ` +
+
+                        `하루 평균 ${
+                            Number(
+                                (goal.amount / studyDates.length)
+                                .toFixed(2)
+                            )
+                        }${goal.unit}`
+
+                    ).join(" / ")
+
+                    : "학습량과 날짜를 입력해 주세요.";
+
+        }, [startDate, endDate, excludedDates, goals]);
+
+
+        // ========================================
+        // 새 학습 계획 / 나의 학습 계획 전환
+        // ========================================
+
+        function changeTab(showSaved) {
+
+            form.hidden = showSaved;
+
+            find("MyPlansSection").hidden = !showSaved;
+
+            find("NewPlanTab").classList.toggle(
+                "active", !showSaved
+            );
+
+            find("MyPlansTab").classList.toggle(
+                "active", showSaved
+            );
+
+        }
+
+
+        // 입력창 초기화
+        function resetForm() {
+
+            form.reset();
+
+            setEditingId(null);
+
+            setExcludedDates([]);
+
+            find("StartDate").value = today;
+
+            find("EndDate").value = today;
+
+            find("EndDate").min = today;
+
+            if (grade === "ADULT") {
+
+                const items = form.querySelectorAll(
+                    ".adult-goal-item"
+                );
+
+                Array.from(items).slice(1)
+                    .forEach(item => item.remove());
+
+                updateRemoveButtons();
+
+            }
+
+            find("GoalCancelBtn").hidden = true;
+
+            find("GoalSaveBtn").textContent =
+                "학습 계획 저장";
+
+            syncForm();
+
+        }
+
+
+        // ========================================
+        // 학습 계획 저장
+        // ========================================
+
+        useEffect(() => {
+
+            function submitPlan(event) {
+
+                event.preventDefault();
+
+                const inputGoals = readGoals();
+
+                const dates = getDates(
+                    find("StartDate").value,
+                    find("EndDate").value
+                ).filter(date =>
+
+                    !excludedDates.includes(date)
+
+                );
+
+
+                if (dates.length === 0) {
+
+                    showToast(
+                        "공부 날짜를 선택해 주세요.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                if (inputGoals.some(goal =>
+
+                    !goal.subject ||
+                    !goal.name ||
+                    !Number.isSafeInteger(goal.amount) ||
+                    goal.amount <= 0
+
+                )) {
+
+                    showToast(
+                        "과목, 목표, 학습량을 확인해 주세요.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                const allPlans = getPlans();
+
+                const original = allPlans.find(plan =>
+                    plan.id === editingId
+                );
+
+                const newPlan = {
+
+                    id: editingId ?? crypto.randomUUID(),
+
+                    grade: grade,
+
+                    category: grade === "ADULT"
+                        ? find("Category").value.trim()
+                        : "",
+
+                    startDate: find("StartDate").value,
+
+                    endDate: find("EndDate").value,
+
+                    excludedDates: [...excludedDates],
+
+                    goals: inputGoals.map((goal, index) => ({
+
+                        ...goal,
+
+                        dailyPlans: distributeAmount(
+                            goal.amount, dates
+                        ).map(day => {
+
+                            // 수정 시 동일한 목표와 날짜의
+                            // 완료 상태를 유지
+                            const oldGoal =
+                                original?.goals[index];
+
+                            const oldDay =
+                                oldGoal?.dailyPlans.find(d =>
+
+                                    d.date === day.date &&
+                                    d.amount === day.amount
+
+                                );
+
+                            return {
+
+                                ...day,
+
+                                completed: Boolean(
+                                    oldGoal?.name === goal.name &&
+                                    oldGoal?.subject === goal.subject &&
+                                    oldGoal?.unit === goal.unit &&
+                                    oldDay?.completed
+                                )
+
+                            };
+
+                        })
+
+                    }))
+
+                };
+
+
+                const otherPlans = allPlans.filter(
+                    plan => plan.id !== editingId
+                );
+
+                const error = validatePlan(
+                    newPlan,
+                    otherPlans
+                );
+
+
+                if (error) {
+
+                    showToast(error, "error");
+
+                    return;
+
+                }
+
+
+                savePlans([...otherPlans, newPlan]);
+
+                showToast("✅ 학습 계획 저장 완료!");
+
+                resetForm();
+
+                changeTab(true);
+
+            }
+
+
+            form.addEventListener("submit", submitPlan);
+
+            return () => {
+
+                form.removeEventListener(
+                    "submit", submitPlan
+                );
+
+            };
+
+        }, [excludedDates, editingId]);
+
+
+        // ========================================
+        // 저장된 학습 계획 수정
+        // ========================================
+
+        function editPlan(plan) {
+
+            resetForm();
+
+            if (grade === "ADULT") {
+
+                find("Category").value = plan.category;
+
+                for (let i = 1; i < plan.goals.length; i++) {
+
+                    addAdultGoal();
+
+                }
+
+                const items = form.querySelectorAll(
+                    ".adult-goal-item"
+                );
+
+                plan.goals.forEach((goal, index) => {
+
+                    items[index].querySelector(
+                        ".adult-goal-subject"
+                    ).value = goal.subject;
+
+                    items[index].querySelector(
+                        ".adult-goal-name"
+                    ).value = goal.name;
+
+                    items[index].querySelector(
+                        ".adult-goal-amount"
+                    ).value = goal.amount;
+
+                    items[index].querySelector(
+                        ".adult-goal-unit"
+                    ).value = goal.unit;
+
+                });
+
+            } else {
+
+                const goal = plan.goals[0];
+
+                find("Subject").value = goal.subject;
+
+                find("GoalName").value = goal.name;
+
+                find("GoalAmount").value = goal.amount;
+
+                find("GoalUnit").value = goal.unit;
+
+            }
+
+
+            find("StartDate").value = plan.startDate;
+
+            find("EndDate").value = plan.endDate;
+
+            find("EndDate").min = plan.startDate;
+
+            setExcludedDates(plan.excludedDates);
+
+            setEditingId(plan.id);
+
+            find("GoalCancelBtn").hidden = false;
+
+            find("GoalSaveBtn").textContent =
+                "학습 계획 수정";
+
+            syncForm();
+
+            changeTab(false);
+
+        }
+
+
+        // 학습 계획 삭제
+        function deletePlan(id) {
+
+            if (!confirm(
+                "이 학습 계획을 삭제하시겠습니까?"
+            )) return;
+
+            savePlans(
+                getPlans().filter(plan => plan.id !== id)
+            );
+
+            showToast("학습 계획이 삭제되었어요.");
+
+        }
+
+
+        // ========================================
+        // 탭 및 수정 취소 버튼 연결
+        // ========================================
+
+        useEffect(() => {
+
+            const newTab = find("NewPlanTab");
+
+            const myTab = find("MyPlansTab");
+
+            const cancelBtn = find("GoalCancelBtn");
+
+            const addBtn = grade === "CHILD"
+                ? find("AddSubjectBtn")
+                : grade === "ADULT"
+                    ? find("AddCategoryBtn")
+                    : null;
+
+
+            const openNew = () => {
+
+                resetForm();
+
+                changeTab(false);
+
+            };
+
+            const openSaved = () => changeTab(true);
+
+
+            newTab.addEventListener("click", openNew);
+
+            myTab.addEventListener("click", openSaved);
+
+            cancelBtn.addEventListener("click", openNew);
+
+            addBtn?.addEventListener("click", openNew);
+
+
+            return () => {
+
+                newTab.removeEventListener(
+                    "click", openNew
+                );
+
+                myTab.removeEventListener(
+                    "click", openSaved
+                );
+
+                cancelBtn.removeEventListener(
+                    "click", openNew
+                );
+
+                addBtn?.removeEventListener(
+                    "click", openNew
+                );
+
+            };
+
+        }, []);
+
+
+        // ========================================
+        // 계급별 등록 목표 개수
+        // ========================================
+
+        const gradePlans = savedPlans.filter(
+            plan => plan.grade === grade
+        );
+
+
+        useEffect(() => {
+
+            find("SavedPlanCount").textContent =
+                `총 ${gradePlans.length}개`;
+
+            const todayGoals = gradePlans.flatMap(
+                plan => plan.goals
+            ).filter(goal =>
+
+                goal.dailyPlans.some(day =>
+                    day.date === today
+                )
+
+            );
+
+            if (grade === "BABY") {
+
+                find("GoalCount").textContent =
+                    todayGoals.length;
+
+            } else if (grade === "CHILD") {
+
+                find("SubjectCount").textContent =
+                    new Set(
+                        todayGoals.map(goal => goal.subject)
+                    ).size;
+
+            } else {
+
+                find("CategoryCount").textContent =
+                    new Set(
+                        gradePlans.map(plan => plan.category)
+                    ).size;
+
+            }
+
+        }, [savedPlans]);
+
+
+        // ========================================
+        // React 날짜별 학습 계획 미리보기
+        // ========================================
+
+        const preview = studyDates.map(date => {
+
+            const dailyGoals = calculatedGoals.flatMap(
+                goal =>
+
+                    goal.dailyPlans
+                        .filter(day => day.date === date)
+                        .map(day => ({
+
+                            subject: goal.subject,
+
+                            name: goal.name,
+
+                            amount: day.amount,
+
+                            unit: goal.unit
+
+                        }))
+
+            );
+
+            return h("div", {
+
+                key: date,
+
+                className: "daily-plan-item"
+
+            },
+
+                h("span", null, date),
+
+                h("div", null,
+
+                    dailyGoals.map((goal, index) =>
+
+                        h("div", { key: index },
+
+                            `${goal.subject || "과목"} · ` +
+
+                            `${goal.name || "학습"} ` +
+
+                            `${goal.amount}${goal.unit}`
+
+                        )
+
+                    )
+
+                )
+
+            );
+
+        });
+
+
+        // ========================================
+        // React 저장된 계획 목록
+        // ========================================
+
+        const planCards = gradePlans.map(plan => {
+
+            const dailyPlans = plan.goals.flatMap(
+                goal => goal.dailyPlans
+            );
+
+            const completed = dailyPlans.filter(
+                day => day.completed
+            ).length;
+
+            const progress = dailyPlans.length
+
+                ? Math.round(
+                    completed / dailyPlans.length * 100
+                )
+
+                : 0;
+
+
+            return h("div", {
+
+                key: plan.id,
+
+                className: "saved-plan-card"
+
+            },
+
+                h("h3", null,
+
+                    grade === "ADULT"
+
+                        ? "📂 " + plan.category
+
+                        : "📚 " + plan.goals[0].subject
+
+                ),
+
+                h("p", null,
+
+                    `${plan.startDate} ~ ${plan.endDate}`
+
+                ),
+
+                ...plan.goals.map((goal, index) =>
+
+                    h("p", { key: index },
+
+                        `${goal.subject} · ${goal.name}` +
+
+                        ` — ${goal.amount}${goal.unit}`
+
+                    )
+
+                ),
+
+                h("progress", {
+
+                    max: 100,
+
+                    value: progress
+
+                }),
+
+                h("p", null, `진행률 ${progress}%`),
+
+                h("div", {
+
+                    className: "saved-plan-actions"
+
+                },
+
+                    h("button", {
+
+                        type: "button",
+
+                        onClick: () => editPlan(plan)
+
+                    }, "수정"),
+
+                    h("button", {
+
+                        type: "button",
+
+                        onClick: () => deletePlan(plan.id)
+
+                    }, "삭제")
+
+                )
+
+            );
+
+        });
+
+
+        // ========================================
+        // 기존 HTML에 React 컴포넌트 삽입
+        // ========================================
+
+        return h(
+
+            React.Fragment,
+
+            null,
+
+            ReactDOM.createPortal(
+
+                h(window.FocusGrowCalendar, {
+
+                    startDate,
+
+                    endDate,
+
+                    excludedDates,
+
+                    onToggleDate: toggleDate
+
+                }),
+
+                find("CalendarMount")
+
+            ),
+
+            ReactDOM.createPortal(
+
+                preview.length
+
+                    ? preview
+
+                    : h("p", {
+
+                        className: "plan-empty"
+
+                    }, "학습량과 날짜를 입력해 주세요."),
+
+                find("DailyPlanList")
+
+            ),
+
+            ReactDOM.createPortal(
+
+                planCards.length
+
+                    ? planCards
+
+                    : h("p", {
+
+                        className: "plan-empty"
+
+                    }, "등록된 학습 계획이 없어요."),
+
+                find("SavedPlanList")
+
+            )
+
+        );
+
+    }
+
+
+    // ========================================
+    // 외부 JavaScript에서 사용하도록 공개
+    // ========================================
+
+    window.FocusGrowGoalManager = {
+
+        getPlans,
+
+        savePlans,
+
+        getDates,
+
+        distributeAmount,
+
+        mount() {
+
+            const grades = [
+
+                { grade: "BABY", prefix: "baby" },
+
+                { grade: "CHILD", prefix: "child" },
+
+                { grade: "ADULT", prefix: "adult" }
+
+            ];
+
+            grades.forEach(config => {
+
+                const section = document.getElementById(
+                    config.prefix + "GoalPage"
+                );
+
+                const mount = document.createElement("div");
+
+                section.appendChild(mount);
+
+                ReactDOM.createRoot(mount).render(
+
+                    h(GoalManager, config)
+
+                );
+
+            });
+
+        }
+
+    };
+
+})();
