@@ -17,6 +17,8 @@ public class GoalResponse {
     private final String unit;
     private final Integer dailyAmount;
     private final String status;
+    private final String subjectId;
+    private final String categoryId;
 
     public GoalResponse(Goal goal) {
         this.goalId = goal.getGoalId();
@@ -27,6 +29,8 @@ public class GoalResponse {
         this.unit = goal.getUnit();
         this.dailyAmount = calculateDailyAmount(goal);
         this.status = goal.getStatus();
+        this.subjectId = goal.getSubjectId();
+        this.categoryId = goal.getCategoryId();
     }
 
     // 시작일~종료일(양 끝 포함) 일수로 나눠 올림

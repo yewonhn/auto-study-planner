@@ -8,9 +8,13 @@ public class SignupResponse {
 
     private final Long userId;
     private final String loginId;
+    private final String accessToken;
+    private final boolean diagnosisRequired;
 
-    public SignupResponse(User user) {
+    public SignupResponse(User user, String accessToken) {
         this.userId = user.getUserId();
         this.loginId = user.getLoginId();
+        this.accessToken = accessToken;
+        this.diagnosisRequired = !user.isDiagnosisCompleted();
     }
 }
