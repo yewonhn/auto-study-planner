@@ -1,7 +1,5 @@
 package com.focusgrow.backend.user;
 
-import com.focusgrow.backend.user.dto.DiagnosisRequest;
-import com.focusgrow.backend.user.dto.DiagnosisResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,32 +23,14 @@ public class UserController {
     ) {
         User user = userService.getUser(userId);
         return ResponseEntity.ok(new UserMeResponse(
-                user.getUserId(),
-                user.getLoginId(),
-                user.getNickname(),
-                user.getGrade(),
-                user.getDiagnosisScore(),
-                user.getCreatedAt()
+                user.getUserId(), user.getEmail(), user.getNickname(), user.getCreatedAt()
         ));
-    }
-
-    // 집중력 Test 제출. 다른 사용자의 결과를 덮어쓰지 않도록 헤더를 필수로 받는다.
-    // TODO: JWT 적용 시 토큰에서 userId를 꺼내도록 교체
-    @PostMapping("/me/diagnosis")
-    public ResponseEntity<DiagnosisResponse> diagnose(
-            @RequestHeader("X-User-Id") Long userId,
-            @RequestBody DiagnosisRequest request
-    ) {
-        User user = userService.diagnose(userId, request.getNickname(), request.getAnswers());
-        return ResponseEntity.ok(new DiagnosisResponse(user));
     }
 
     public record UserMeResponse(
             Long userId,
-            String loginId,
+            String email,
             String nickname,
-            Grade grade,
-            Integer diagnosisScore,
             LocalDateTime createdAt
     ) {}
 }

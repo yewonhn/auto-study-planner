@@ -1,8 +1,7 @@
 -- FocusGrow Database Schema
 -- Target DBMS: MySQL 8.x
 -- Reference: docs/DB_API_SPEC.md
--- 참고: 서버는 ddl-auto=update 로 테이블을 자동 생성한다. 이 파일은 수동 초기화·참고용이며,
---       서버 엔티티(User 등)와 맞춰서 관리한다. CHARACTER 는 MySQL 예약어라 백틱으로 감싼다.
+-- 참고: CHARACTER 는 MySQL 예약어라 백틱으로 감싼다.
 
 CREATE DATABASE IF NOT EXISTS focusgrow
     CHARACTER SET utf8mb4
@@ -20,24 +19,20 @@ DROP TABLE IF EXISTS USER;
 -- 사용자
 CREATE TABLE USER (
     user_id BIGINT NOT NULL AUTO_INCREMENT,
-    login_id VARCHAR(20) NOT NULL,            -- 로그인 아이디 (영문+숫자 4~20자, 중복 불가)
-    password VARCHAR(255) NOT NULL,           -- BCrypt 해시
-    nickname VARCHAR(50) NULL,                -- 캐릭터 닉네임 (집중력 Test에서 입력)
-    email VARCHAR(255) NULL,                  -- 추후 비밀번호 찾기·이메일 인증용 (현재 미사용)
-    grade VARCHAR(10) NULL,                   -- BABY / CHILD / ADULT (Test 전에는 NULL)
-    diagnosis_score INT NULL,                 -- 집중력 Test 합계 5~25
-    diagnosed_at DATETIME NULL,
+    email VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    nickname VARCHAR(50) NOT NULL,
+    diagnosis_score INT NULL,
+    grade VARCHAR(5) NULL,
+    character_nickname VARCHAR(50) NULL,
+    diagnosis_token_hash VARCHAR(64) NULL,
+    access_token_hash VARCHAR(64) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (user_id),
-    UNIQUE KEY uk_user_login_id (login_id),
     UNIQUE KEY uk_user_email (email),
-
-    CONSTRAINT chk_user_grade
-        CHECK (grade IS NULL OR grade IN ('BABY', 'CHILD', 'ADULT')),
-
-    CONSTRAINT chk_user_diagnosis_score
-        CHECK (diagnosis_score IS NULL OR diagnosis_score BETWEEN 5 AND 25)
+    UNIQUE KEY uk_user_diagnosis_token_hash (diagnosis_token_hash),
+    UNIQUE KEY uk_user_access_token_hash (access_token_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 목표
@@ -50,6 +45,8 @@ CREATE TABLE GOAL (
     end_date DATE NOT NULL,
     total_amount INT NOT NULL,
     unit VARCHAR(30) NOT NULL,
+    subject_id VARCHAR(64) NULL,
+    category_id VARCHAR(64) NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'IN_PROGRESS',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -135,6 +132,7 @@ CREATE TABLE RECORD (
 CREATE TABLE `CHARACTER` (
     character_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
+    name VARCHAR(50) NOT NULL DEFAULT 'FocusGrow',
     level INT NOT NULL DEFAULT 1,
     experience INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
