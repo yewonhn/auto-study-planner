@@ -125,7 +125,7 @@ class CharacterApiTest {
     private void finish(Account account, String sessionId, long seconds) {
         OffsetDateTime now = OffsetDateTime.now();
         publisher.publishEvent(new StudyFinishedEvent(
-                account.userId(), sessionId, null, now.minusSeconds(seconds), now, seconds));
+                account.userId(), sessionId + "_" + account.userId(), null, now.minusSeconds(seconds), now, seconds));
     }
 
     private record Account(long userId, String bearer) {}

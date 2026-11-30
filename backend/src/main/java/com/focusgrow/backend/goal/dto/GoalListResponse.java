@@ -10,23 +10,31 @@ public class GoalListResponse {
 
     private final Long goalId;
     private final String title;
+    private final String description;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private final Integer progress;
     private final String status;
     private final String subjectId;
     private final String categoryId;
+    private final Integer totalAmount;
+    private final String unit;
+    private final int excludedDayCount;
 
     public GoalListResponse(Goal goal) { this(goal, 0); }
 
     public GoalListResponse(Goal goal, int completedAmount) {
         this.goalId = goal.getGoalId();
         this.title = goal.getTitle();
+        this.description = goal.getDescription();
         this.startDate = goal.getStartDate();
         this.endDate = goal.getEndDate();
         this.progress = (int) ((long) completedAmount * 100 / goal.getTotalAmount());
         this.status = goal.getStatus();
         this.subjectId = goal.getSubjectId();
         this.categoryId = goal.getCategoryId();
+        this.totalAmount = goal.getTotalAmount();
+        this.unit = goal.getUnit();
+        this.excludedDayCount = goal.getExcludedDates().size();
     }
 }

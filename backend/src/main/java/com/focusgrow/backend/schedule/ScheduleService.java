@@ -21,7 +21,9 @@ public class ScheduleService {
   if (goal.getEndDate().isBefore(LocalDate.now(clock))) {
    throw new IllegalArgumentException("마감일이 지난 목표의 일정은 생성할 수 없습니다.");
   }
-  var plan=calculator.calculate(goal.getTotalAmount(),goal.getStartDate(),goal.getEndDate());
+  ScheduleCalculator.Plan plan;
+  try{plan=calculator.calculate(goal.getTotalAmount(),0,goal.getStartDate(),goal.getEndDate(),goal.getExcludedDates(),null);}
+  catch(IllegalStateException error){throw new IllegalArgumentException(error.getMessage());}
   validateGradeLimits(goal,plan);
   savePlan(goal,plan);
  }
@@ -36,6 +38,9 @@ public class ScheduleService {
     throw new IllegalArgumentException("완료 일정을 제외하는 기간 변경은 할 수 없습니다.");
    completedDates.add(s.getDate());
   });
+  if(!Collections.disjoint(completedDates,goal.getExcludedDates()))
+   throw new ConflictException("완료한 일정의 날짜는 제외할 수 없습니다.");
+  completedDates.addAll(goal.getExcludedDates());
   LocalDate today=LocalDate.now(clock);
   LocalDate start=goal.getStartDate().isAfter(today)?goal.getStartDate():today;
   ScheduleCalculator.Plan plan;

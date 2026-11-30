@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "GOAL")
@@ -46,6 +48,11 @@ public class Goal {
 
     @Column(name = "category_id", length = 64)
     private String categoryId;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "GOAL_EXCLUDED_DATE", joinColumns = @JoinColumn(name = "goal_id"))
+    @Column(name = "excluded_date", nullable = false)
+    private Set<LocalDate> excludedDates = new HashSet<>();
 
     @Column(nullable = false, length = 30)
     private String status;
@@ -95,6 +102,11 @@ public class Goal {
     void assignGrouping(String subjectId, String categoryId) {
         this.subjectId = subjectId;
         this.categoryId = categoryId;
+    }
+
+    void replaceExcludedDates(Set<LocalDate> dates) {
+        excludedDates.clear();
+        excludedDates.addAll(dates);
     }
 
     @PrePersist

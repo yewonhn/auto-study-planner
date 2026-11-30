@@ -5,49 +5,93 @@ const FocusGrowTimer = (() => {
     const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname);
     const mode = ["test", "service"].includes(requestedMode)
         ? requestedMode : (localHost ? "test" : "service");
+    const levelIntervalMs = mode === "test" ? 60_000 : 3_600_000;
+    const progressSuffix = mode === "test" ? "-test" : "";
     const activeStatus = mode === "test"
-        ? "🧪 테스트 모드 · 실제 10초 집중 중" : "🌱 집중하고 있어요!";
+        ? "🧪 테스트 모드 · 누적 1분마다 레벨업" : "🌱 집중하고 있어요!";
     let running = null;
     let interval = null;
+    let heartbeat = null;
+    let stopping = false;
     let releaseLock = null;
     let savingCompletion = false;
     const byId = id => document.getElementById(id);
 
-    function storageKey(scheduleId) {
-        return `focusGrowStudy-${FocusGrowPlanning.userId()}-${scheduleId}`;
+    function storageKey(scheduleId, userId = FocusGrowPlanning.userId()) {
+        return `focusGrowStudy-${userId}-${scheduleId}`;
+    }
+
+    function lockKey(userId) {
+        return `focusGrowStudyTimer-${userId}`;
+    }
+
+    function progressKey(userId) {
+        return `focusGrowStudyProgress-${userId}${progressSuffix}`;
+    }
+
+    function readProgress(key) {
+        const value = Number(localStorage.getItem(key));
+        return Number.isFinite(value) && value >= 0 ? value : 0;
+    }
+
+    function experience() {
+        const userId = FocusGrowPlanning.userId();
+        if (!userId) return 0;
+        const previousExp = mode === "service" ? readProgress(`focusGrowStudyExp-${userId}`) : 0;
+        return previousExp + readProgress(progressKey(userId)) * maxExp / levelIntervalMs;
     }
 
     function read(scheduleId) {
         try {
             const value = JSON.parse(localStorage.getItem(storageKey(scheduleId)));
             if (value && Number.isFinite(value.totalMs) && value.totalMs >= 0
-                && Number.isFinite(value.sessionMs) && value.sessionMs >= 0
-                && Number.isFinite(value.durationMs) && value.durationMs > 0) return value;
+                && Number.isFinite(value.sessionMs) && value.sessionMs >= 0) return value;
         } catch { /* 손상된 임시 데이터는 사용하지 않는다. */ }
-        return { totalMs: 0, sessionMs: 0, durationMs: 0, finished: true };
+        return { totalMs: 0, sessionMs: 0, finished: true };
     }
 
     function persist() {
-        if (running) localStorage.setItem(storageKey(running.id), JSON.stringify(running.state));
+        if (running && !running.server && !running.scheduleCompleted) {
+            localStorage.setItem(storageKey(running.id, running.userId), JSON.stringify(running.state));
+        }
     }
 
     function updateDisplay() {
         if (!running) return;
-        const remaining = Math.max(0, running.state.durationMs - running.state.sessionMs);
-        byId("timerDisplay").textContent = `${Math.ceil(remaining / 60000)}분`;
-        byId("timerProgressBar").style.width = `${remaining / running.state.durationMs * 100}%`;
+        const seconds = Math.floor(running.state.sessionMs / 1000);
+        const time = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+        byId("timerDisplay").textContent = time.map(part => String(part).padStart(2, "0")).join(":");
+    }
+
+    function syncControls() {
+        const active = Boolean(running);
+        byId("startStudyBtn").textContent = active ? "타이머로 돌아가기" : "▶ 공부 시작하기";
+        byId("headerTimerBtn").hidden = !active || !byId("timerPage").hidden;
+        byId("myTimerBtn").hidden = !active;
+    }
+
+    function returnToTimer() {
+        if (!running) return;
+        checkpoint();
+        showPage("timer");
+        updateDisplay();
     }
 
     function checkpoint() {
         if (!running || running.startedAt === null) return;
         const now = performance.now();
-        const elapsed = Math.min(Math.max(0, now - running.startedAt),
-            running.state.durationMs - running.state.sessionMs);
+        const elapsed = Math.floor(now - running.startedAt);
+        if (elapsed <= 0) return;
         running.state.totalMs += elapsed;
         running.state.sessionMs += elapsed;
-        running.startedAt = now;
+        running.startedAt += elapsed;
+        if (!running.server) {
+            const key = progressKey(running.userId);
+            localStorage.setItem(key, String(readProgress(key) + elapsed));
+        }
         persist();
         updateDisplay();
+        if (!running.server) updateExperience("timer");
     }
 
     function stopInterval() {
@@ -61,49 +105,45 @@ const FocusGrowTimer = (() => {
         releaseLock = null;
     }
 
-    function finish(completed) {
+    function finish() {
         checkpoint();
         stopInterval();
+        const scheduleCompleted = running.scheduleCompleted;
+        const server = running.server;
         running.state.finished = true;
-        // 알림 전에 상태를 확정하므로 새로고침으로 완료 알림을 재생하지 않는다.
         persist();
         unlock();
         running = null;
+        clearInterval(heartbeat);
+        heartbeat = null;
         byId("startStudyBtn").disabled = false;
-        changeCharacter(completed ? "happy" : "idle");
+        changeCharacter("idle");
         showPage("home");
         updateHint();
-        if (completed) {
-            studyExp += EXP_PER_STUDY;
-            saveStudyExp();
-            updateExperience(true);
-        }
-        alert(completed
-            ? "집중 시간을 채웠습니다. 할 일을 끝냈다면 일정의 완료 체크를 눌러 주세요."
+        if (server) return;
+        alert(scheduleCompleted ? "공부를 종료했습니다. 추가 공부는 경험치에 반영됐습니다."
             : "학습 시간을 이 브라우저에 임시 저장했습니다. 일정 완료 시 서버에 함께 저장됩니다.");
     }
 
-    function tick() {
-        checkpoint();
-        if (running && running.state.sessionMs >= running.state.durationMs) finish(true);
-    }
-
     function updateHint() {
+        if (FocusGrowPlanning.studySessionRequest) {
+            byId("studyPendingHint").textContent = "공부 종료 시 서버에 학습 시간과 경험치가 저장됩니다.";
+            return;
+        }
         const id = Number(byId("studySchedule").value);
         const minutes = id ? Math.floor(read(id).totalMs / 60000) : 0;
         byId("studyPendingHint").textContent = `미전송 학습 시간 ${minutes}분 · 일정 완료 시 서버 저장`;
     }
 
     async function start() {
-        if (running || savingCompletion) return;
+        if (running) {
+            returnToTimer();
+            return;
+        }
+        if (savingCompletion || byId("startStudyBtn").disabled) return;
         const id = Number(byId("studySchedule").value);
         if (!tasks.some(task => task.scheduleId === id && !task.completed)) {
             alert("먼저 공부할 미완료 일정을 선택해 주세요.");
-            return;
-        }
-        const minutes = Number(byId("studyMinutes").value);
-        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
-            alert("집중 시간은 1~600분으로 입력해 주세요.");
             return;
         }
         if (!navigator.locks) {
@@ -111,28 +151,41 @@ const FocusGrowTimer = (() => {
             return;
         }
         byId("startStudyBtn").disabled = true;
+        const userId = FocusGrowPlanning.userId();
         try {
             await new Promise((resolve, reject) => {
-                navigator.locks.request(storageKey(id), { ifAvailable: true }, async lock => {
-                    if (!lock) throw new Error("다른 탭에서 이 일정을 공부 중입니다.");
-                    const state = read(id);
-                    if (state.finished || state.sessionMs >= state.durationMs
-                        || (state.mode || "service") !== mode) {
-                        state.durationMs = mode === "test" ? 10000 : minutes * 60000;
-                        state.sessionMs = 0;
-                        state.finished = false;
-                    }
-                    state.mode = mode;
-                    localStorage.setItem(`focusGrowStudyMinutes-${FocusGrowPlanning.userId()}`, String(minutes));
-                    running = { id, state, startedAt: performance.now() };
+                navigator.locks.request(lockKey(userId), { ifAvailable: true }, async lock => {
+                    if (!lock) throw new Error("다른 탭에서 공부 시간을 측정 중입니다.");
+                    if (FocusGrowPlanning.userId() !== userId) throw new Error("다시 로그인해 주세요.");
+                    const server = Boolean(FocusGrowPlanning.studySessionRequest);
+                    const session = server ? await FocusGrowPlanning.studySessionRequest("start", { scheduleId: id }) : null;
+                    if (FocusGrowPlanning.userId() !== userId) throw new Error("다시 로그인해 주세요.");
+                    const previous = server ? { totalMs: 0, sessionMs: 0, finished: true } : read(id);
+                    const resume = !previous.finished && previous.mode === mode && previous.durationMs === undefined;
+                    const serverElapsed = server ? Math.max(0, Date.parse(session.serverTime) - Date.parse(session.startedAt)) : 0;
+                    const state = { totalMs: previous.totalMs, sessionMs: server ? serverElapsed : (resume ? previous.sessionMs : 0), finished: false, mode };
+                    running = { id: server ? session.scheduleId : id, userId, state, server, startedAt: performance.now() };
                     persist();
                     byId("pauseTimerBtn").textContent = "⏸ 일시정지";
-                    byId("timerStatus").textContent = activeStatus;
+                    byId("pauseTimerBtn").disabled = server;
+                    byId("timerStatus").textContent = server ? "공부 종료 시 서버에서 경험치를 반영합니다." : activeStatus;
+                    byId("timerLevelNotice").textContent = "";
                     showPage("timer");
-                    byId("timerPage").hidden = false;
+                    byId("startStudyBtn").disabled = false;
                     changeCharacter("study");
                     updateDisplay();
-                    interval = setInterval(tick, 250);
+                    updateExperience();
+                    interval = setInterval(checkpoint, 250);
+                    if (server) {
+                        heartbeat = setInterval(() => {
+                            FocusGrowPlanning.studySessionRequest("heartbeat").catch(error => {
+                                if (error.status === 404 && !stopping && running?.server) {
+                                    finish();
+                                    FocusGrowPlanning.showError(error);
+                                }
+                            });
+                        }, 30_000);
+                    }
                     resolve();
                     await new Promise(release => { releaseLock = release; });
                 }).catch(reject);
@@ -144,16 +197,15 @@ const FocusGrowTimer = (() => {
     }
 
     function pause() {
-        if (!running) return;
+        if (!running || running.server) return;
         if (running.startedAt === null) {
             running.startedAt = performance.now();
-            interval = setInterval(tick, 250);
+            interval = setInterval(checkpoint, 250);
             byId("pauseTimerBtn").textContent = "⏸ 일시정지";
             byId("timerStatus").textContent = activeStatus;
             changeCharacter("study");
         } else {
             checkpoint();
-            if (running.state.sessionMs >= running.state.durationMs) { finish(true); return; }
             stopInterval();
             persist();
             byId("pauseTimerBtn").textContent = "▶ 다시 시작";
@@ -177,15 +229,26 @@ const FocusGrowTimer = (() => {
     }
 
     async function complete(id, send) {
-        if (running || savingCompletion) throw new Error("타이머를 중지한 뒤 일정을 완료해 주세요.");
+        if (savingCompletion) throw new Error("일정 완료를 저장 중입니다.");
         savingCompletion = true;
         try {
+            if (running) {
+                if (running.id !== id) throw new Error("현재 공부 중인 일정만 완료할 수 있습니다.");
+                const active = running;
+                checkpoint();
+                const result = await send(active.server ? undefined : { studyTime: Math.floor(active.state.totalMs / 60000) });
+                active.scheduleCompleted = true;
+                localStorage.removeItem(storageKey(id, active.userId));
+                updateHint();
+                return result;
+            }
             // 다른 탭의 실행·완료와 같은 잠금을 사용한다.
-            return await navigator.locks.request(storageKey(id), { ifAvailable: true }, async lock => {
-                if (!lock) throw new Error("다른 탭에서 이 일정을 공부 중입니다.");
+            return await navigator.locks.request(lockKey(FocusGrowPlanning.userId()), { ifAvailable: true }, async lock => {
+                if (!lock) throw new Error("다른 탭에서 공부 시간을 측정 중입니다.");
                 const state = read(id);
                 const hasMeasurement = localStorage.getItem(storageKey(id)) !== null;
-                const body = hasMeasurement ? { studyTime: Math.floor(state.totalMs / 60000) } : undefined;
+                const body = hasMeasurement && !FocusGrowPlanning.studySessionRequest
+                    ? { studyTime: Math.floor(state.totalMs / 60000) } : undefined;
                 const result = await send(body);
                 localStorage.removeItem(storageKey(id));
                 updateHint();
@@ -197,30 +260,64 @@ const FocusGrowTimer = (() => {
     function resetUser() {
         if (running) { checkpoint(); stopInterval(); persist(); unlock(); running = null; }
         byId("startStudyBtn").disabled = false;
-        byId("studyMinutes").value = localStorage.getItem(`focusGrowStudyMinutes-${FocusGrowPlanning.userId()}`) || "25";
+        clearInterval(heartbeat);
+        heartbeat = null;
+        syncControls();
         refreshOptions();
+    }
+
+    async function finishBeforeLogout() {
+        if (!running?.server) return true;
+        if (stopping || !confirm("공부를 종료하고 기록을 저장할까요?")) return false;
+        stopping = true;
+        try {
+            await FocusGrowPlanning.studySessionRequest("stop");
+        } catch (error) {
+            if (error.status !== 404) {
+                FocusGrowPlanning.showError(error);
+                return false;
+            }
+        } finally {
+            stopping = false;
+        }
+        if (running) finish();
+        try {
+            await FocusGrowPlanning.refreshCharacter("timer");
+            await FocusGrowPlanning.refresh();
+        } catch (error) {
+            FocusGrowPlanning.showError(error);
+        }
+        return true;
     }
 
     function initialize() {
         byId("startStudyBtn").addEventListener("click", start);
+        byId("headerTimerBtn").addEventListener("click", returnToTimer);
+        byId("myTimerBtn").addEventListener("click", returnToTimer);
         byId("pauseTimerBtn").addEventListener("click", pause);
         byId("endTimerBtn").addEventListener("click", () => {
             if (!running) return;
+            if (running.server) {
+                void finishBeforeLogout();
+                return;
+            }
             const wasRunning = running.startedAt !== null;
             checkpoint();
             stopInterval();
-            if (confirm("공부를 중지하고 지금까지의 시간을 임시 저장할까요?")) finish(false);
+            const message = running.scheduleCompleted ? "공부를 종료할까요?"
+                : "공부를 중지하고 지금까지의 시간을 임시 저장할까요?";
+            if (confirm(message)) finish();
             else if (wasRunning) {
                 running.startedAt = performance.now();
-                interval = setInterval(tick, 250);
+                interval = setInterval(checkpoint, 250);
             }
         });
         byId("studySchedule").addEventListener("change", updateHint);
-        window.addEventListener("pagehide", () => { checkpoint(); stopInterval(); persist(); unlock(); });
+        window.addEventListener("pagehide", () => { checkpoint(); stopInterval(); persist(); clearInterval(heartbeat); unlock(); });
         window.addEventListener("pageshow", () => {
             if (running && running.startedAt === null) { running = null; resetUser(); showPage("home"); }
         });
     }
 
-    return { initialize, refreshOptions, complete, resetUser };
+    return { initialize, refreshOptions, complete, resetUser, syncControls, experience, progressSuffix, finishBeforeLogout };
 })();

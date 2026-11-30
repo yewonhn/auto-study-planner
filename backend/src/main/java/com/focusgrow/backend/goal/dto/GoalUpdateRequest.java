@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Getter
 @NoArgsConstructor
@@ -18,4 +19,5 @@ public class GoalUpdateRequest {
     private String status;
     private String subjectId;
     private String categoryId;
+    private Set<LocalDate> excludedDates;
 }

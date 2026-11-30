@@ -4,6 +4,7 @@ import com.focusgrow.backend.goal.Goal;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.time.temporal.ChronoUnit;
 
 @Getter
@@ -22,6 +23,7 @@ public class GoalDetailResponse {
     private final String status;
     private final String subjectId;
     private final String categoryId;
+    private final List<LocalDate> excludedDates;
 
     public GoalDetailResponse(Goal goal) { this(goal, 0); }
 
@@ -39,10 +41,11 @@ public class GoalDetailResponse {
         this.status = goal.getStatus();
         this.subjectId = goal.getSubjectId();
         this.categoryId = goal.getCategoryId();
+        this.excludedDates = goal.getExcludedDates().stream().sorted().toList();
     }
 
     private static int calculateDailyAmount(Goal goal) {
-        long days = ChronoUnit.DAYS.between(goal.getStartDate(), goal.getEndDate()) + 1;
+        long days = ChronoUnit.DAYS.between(goal.getStartDate(), goal.getEndDate()) + 1 - goal.getExcludedDates().size();
         if (days <= 0) {
             return goal.getTotalAmount();
         }

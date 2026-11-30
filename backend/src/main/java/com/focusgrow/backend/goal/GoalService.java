@@ -23,15 +23,19 @@ public class GoalService {
  }
  @Transactional
  public Goal createGoal(Long userId,String title,String description,LocalDate startDate,LocalDate endDate,Integer totalAmount,String unit){
-  return createGoal(userId,title,description,startDate,endDate,totalAmount,unit,null,null);
+  return createGoal(userId,title,description,startDate,endDate,totalAmount,unit,null,null,null);
  }
  @Transactional
  public Goal createGoal(Long userId,String title,String description,LocalDate startDate,LocalDate endDate,
-                        Integer totalAmount,String unit,String subjectId,String categoryId){
+                        Integer totalAmount,String unit,String subjectId,String categoryId,Set<LocalDate> excludedDates){
   validate(title,startDate,endDate,totalAmount,unit);
   User user=lockPlanningUser(userId);
   Goal goal=new Goal(user,title.trim(),description,startDate,endDate,totalAmount,unit.trim(),"IN_PROGRESS");
   assignGrouping(goal, subjectId, categoryId);
+  if(excludedDates!=null) {
+   validateExcludedDates(excludedDates,startDate,endDate);
+   goal.replaceExcludedDates(excludedDates);
+  }
   goals.save(goal);
   schedules.generate(goal);return goal;
  }
@@ -56,6 +60,15 @@ public class GoalService {
    throw new IllegalArgumentException("완료 기록이 있는 목표의 단위는 변경할 수 없습니다.");
   boolean replan=!start.equals(g.getStartDate())||!end.equals(g.getEndDate())||!total.equals(g.getTotalAmount())
     ||("IN_PROGRESS".equals(req.getStatus())&&!"IN_PROGRESS".equals(g.getStatus()));
+  Set<LocalDate> exclusions=req.getExcludedDates();
+  if(exclusions==null){
+   exclusions=new HashSet<>(g.getExcludedDates());
+   exclusions.removeIf(date->date.isBefore(start)||date.isAfter(end));
+  }else validateExcludedDates(exclusions,start,end);
+  if(!exclusions.equals(g.getExcludedDates())){
+   g.replaceExcludedDates(exclusions);
+   replan=true;
+  }
   if(req.getSubjectId()!=null){
    String subjectId=normalizeGroupingId(req.getSubjectId());
    if(!Objects.equals(subjectId,g.getSubjectId())){
@@ -113,5 +126,10 @@ public class GoalService {
   if(!id.matches("[a-z0-9_-]{1,64}"))
    throw new IllegalArgumentException("과목·카테고리 ID는 1~64자의 영문, 숫자, 하이픈 또는 밑줄이어야 합니다.");
   return id;
+ }
+
+ private void validateExcludedDates(Set<LocalDate> dates,LocalDate start,LocalDate end){
+  if(dates.stream().anyMatch(date->date==null||date.isBefore(start)||date.isAfter(end)))
+   throw new IllegalArgumentException("제외 날짜는 공부 기간 안에서만 선택할 수 있습니다.");
  }
 }
