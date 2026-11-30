@@ -719,16 +719,37 @@ CHARACTER 경험치 증가
 
 ### GET `/api/character`
 
+내 캐릭터를 조회한다. 캐릭터가 아직 없으면 1레벨로 만들어 돌려준다. 경험치는 서버가 계산해 저장하므로 새로고침해도 사라지지 않는다.
+
 ### Response `200 OK`
 
 ```json
 {
   "characterId": 1,
+  "name": "별빛토끼",
   "level": 3,
   "experience": 240,
-  "nextLevelExperience": 300
+  "nextLevelExperience": 300,
+  "totalStudySeconds": 14400
 }
 ```
+
+- `experience`는 지금까지 쌓은 전체 경험치(레벨이 올라도 줄지 않음), `nextLevelExperience`는 다음 레벨이 되는 전체 경험치다. `name`은 집중력 Test에서 정한 캐릭터 닉네임이다.
+
+### 경험치 규칙 (현지 명세 EXP-01)
+
+| 모드 | 분당 EXP | 레벨업 기준 |
+| --- | --- | --- |
+| 일반 모드 | 약 1.67 EXP | 누적 60분 = 100 EXP |
+| 테스트 모드 | 100 EXP | 누적 1분 = 100 EXP |
+
+- 레벨은 1에서 시작해 100 EXP마다 1 오른다(0~99 = Lv.1, 100~199 = Lv.2).
+- `POST /api/study-sessions/stop`으로 공부 시간이 확정되면 서버가 자동으로 경험치에 반영한다(`StudyFinishedEvent`). 같은 공부는 한 번만 반영하고, 36초 같은 자투리 시간은 버리지 않고 이어서 합산한다.
+- 일시정지는 없다(타이머가 서버의 공부 시작·종료를 그대로 쓴다).
+- 테스트 모드는 서버 설정으로만 켠다: `focusgrow.exp.seconds-per-100-exp=60` (기본 3600). 앱이 보낸 값으로는 바꿀 수 없다.
+- 일일 최대 지급량은 아직 없다.
+- DB: 기존 DB는 `database/character_exp_addition.sql`(컬럼 3개 추가, 한 번만 실행), 새로 만들 땐 `schema.sql`.
+- 아래 성장 기록(`/history`)은 아직 임시 응답이다.
 
 ---
 
