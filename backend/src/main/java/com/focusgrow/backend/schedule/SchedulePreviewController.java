@@ -1,11 +1,12 @@
 package com.focusgrow.backend.schedule;
 
+import com.focusgrow.backend.common.AuthUserId;
 import com.focusgrow.backend.goal.Goal;
 import com.focusgrow.backend.goal.GoalService;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.MissingRequestHeaderException;
 
 import java.time.LocalDate;
 import java.time.Clock;
@@ -41,14 +42,11 @@ public class SchedulePreviewController {
 
     @PostMapping("/preview/{goalId}")
     public PreviewResponse preview(
-            @RequestHeader("X-User-Id") Long userId,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable("goalId") Long goalId,
             @RequestBody(required = false) PreviewRequest request
     ) {
-        if (userId <= 0) {
-            throw new IllegalArgumentException("사용자 ID는 양수여야 합니다.");
-        }
-        // 기존 GoalService가 본인 목표인지 확인한다. 임시 X-User-Id 방식은 JWT가 아니다.
+        // 기존 GoalService가 본인 목표인지 확인한다.
         Goal goal = goalService.getGoal(userId, goalId);
         if (!"IN_PROGRESS".equals(goal.getStatus())) {
             throw conflict("진행 중인 목표만 미리 계산할 수 있습니다.");
@@ -89,12 +87,6 @@ public class SchedulePreviewController {
     @ResponseStatus(HttpStatus.CONFLICT)
     public com.focusgrow.backend.common.ErrorResponse handleConflict(ResponseStatusException e) {
         return new com.focusgrow.backend.common.ErrorResponse(409, "CONFLICT", e.getReason());
-    }
-
-    @ExceptionHandler(MissingRequestHeaderException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public com.focusgrow.backend.common.ErrorResponse handleMissingHeader(MissingRequestHeaderException e) {
-        return new com.focusgrow.backend.common.ErrorResponse(400, "BAD_REQUEST", "X-User-Id 헤더가 필요합니다.");
     }
 
     private ResponseStatusException conflict(String message) {

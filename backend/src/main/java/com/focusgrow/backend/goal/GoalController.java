@@ -5,8 +5,8 @@ import com.focusgrow.backend.goal.dto.GoalDetailResponse;
 import com.focusgrow.backend.goal.dto.GoalListResponse;
 import com.focusgrow.backend.goal.dto.GoalResponse;
 import com.focusgrow.backend.goal.dto.GoalUpdateRequest;
-import com.focusgrow.backend.user.UserService;
-import org.springframework.http.HttpHeaders;
+import com.focusgrow.backend.common.AuthUserId;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,23 +19,20 @@ import java.util.Map;
 public class GoalController {
 
     private final GoalService goalService;
-    private final UserService users;
 
-    public GoalController(GoalService goalService, UserService users) {
+    public GoalController(GoalService goalService) {
         this.goalService = goalService;
-        this.users = users;
     }
 
-    // 개발 전용 사용자 헤더. 실제 인증(JWT)은 별도 구현 대상이다.
-    // TODO: JWT 적용 시 토큰에서 userId를 꺼내도록 교체
+    // 로그인한 사용자 ID는 Authorization: Bearer JWT 에서 @AuthUserId 로 받는다.
 
     @PostMapping
     public ResponseEntity<GoalResponse> createGoal(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @RequestBody GoalCreateRequest request
     ) {
         Goal goal = goalService.createGoal(
-                users.requireAccessUserId(authorization),
+                userId,
                 request.getTitle(),
                 request.getDescription(),
                 request.getStartDate(),
@@ -50,7 +47,7 @@ public class GoalController {
 
     @GetMapping
     public ResponseEntity<List<GoalListResponse>> getGoals(
-            @RequestHeader(value = "X-User-Id") Long userId
+            @Parameter(hidden = true) @AuthUserId Long userId
     ) {
         List<GoalListResponse> goals = goalService.getGoals(userId).stream()
                 .map(g -> new GoalListResponse(g, goalService.completedAmount(g.getGoalId())))
@@ -60,7 +57,7 @@ public class GoalController {
 
     @GetMapping("/{goalId}")
     public ResponseEntity<GoalDetailResponse> getGoal(
-            @RequestHeader(value = "X-User-Id") Long userId,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long goalId
     ) {
         return ResponseEntity.ok(new GoalDetailResponse(goalService.getGoal(userId, goalId), goalService.completedAmount(goalId)));
@@ -68,28 +65,27 @@ public class GoalController {
 
     @PatchMapping("/{goalId}")
     public ResponseEntity<GoalDetailResponse> updateGoal(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long goalId,
             @RequestBody GoalUpdateRequest request
     ) {
-        Long userId = users.requireAccessUserId(authorization);
         return ResponseEntity.ok(new GoalDetailResponse(goalService.updateGoal(userId, goalId, request), goalService.completedAmount(goalId)));
     }
 
     @DeleteMapping("/{goalId}")
     public ResponseEntity<Map<String, String>> deleteGoal(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long goalId
     ) {
-        goalService.deleteGoal(users.requireAccessUserId(authorization), goalId);
+        goalService.deleteGoal(userId, goalId);
         return ResponseEntity.ok(Map.of("message", "목표가 삭제되었습니다."));
     }
 
     @GetMapping("/categories/{categoryId}/today")
     public GoalService.CategoryProgress todayCategory(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable String categoryId
     ) {
-        return goalService.todayCategory(users.requireAccessUserId(authorization), categoryId);
+        return goalService.todayCategory(userId, categoryId);
     }
 }

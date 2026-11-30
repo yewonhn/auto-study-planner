@@ -12,14 +12,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByLoginId(String loginId);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select u from User u where u.loginId = :loginId")
-    Optional<User> findByLoginIdForUpdate(@Param("loginId") String loginId);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<User> findByDiagnosisTokenHash(String diagnosisTokenHash);
-
-    Optional<User> findByAccessTokenHash(String accessTokenHash);
+    Optional<User> findByLoginId(String loginId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.userId = :id")

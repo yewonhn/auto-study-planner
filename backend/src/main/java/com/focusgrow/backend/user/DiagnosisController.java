@@ -1,15 +1,16 @@
 package com.focusgrow.backend.user;
 
-import org.springframework.http.HttpHeaders;
+import com.focusgrow.backend.common.AuthUserId;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+/** 집중력 Test 제출. 가입 직후 최초 1회만 가능하다. */
 @RestController
 @RequestMapping("/api/users/me/diagnosis")
 public class DiagnosisController {
@@ -22,11 +23,10 @@ public class DiagnosisController {
 
     @PostMapping
     public DiagnosisResponse submit(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @RequestBody DiagnosisRequest request
     ) {
-        User user = userService.submitDiagnosis(
-                UserService.bearerToken(authorization), request.answers(), request.characterNickname());
+        User user = userService.submitDiagnosis(userId, request.answers(), request.characterNickname());
         return new DiagnosisResponse(user.getDiagnosisScore(), user.getGrade(), user.getCharacterNickname());
     }
 

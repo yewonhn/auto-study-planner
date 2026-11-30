@@ -1,5 +1,6 @@
 package com.focusgrow.backend;
 
+import com.focusgrow.backend.common.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,7 +48,7 @@ class DiagnosisApiTest {
     void assignsGradesAtEveryBoundary() throws Exception {
         var grades = Map.of(20, "BABY", 46, "BABY", 47, "CHILD", 73, "CHILD", 74, "ADULT", 100, "ADULT");
         for (var boundary : grades.entrySet()) {
-            String token = signUp(newLoginId()).get("diagnosisToken").asText();
+            String token = signUp(newLoginId()).get("accessToken").asText();
             http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + token)
                             .contentType(APPLICATION_JSON).content(diagnosis(answersFor(boundary.getKey()), "새싹")))
                     .andExpect(status().isOk())
@@ -56,37 +58,90 @@ class DiagnosisApiTest {
     }
 
     @Test
-    void resumesIncompleteSignupAndSavesDiagnosisOnce() throws Exception {
+    void diagnosisIsAcceptedOnlyOnceAndLoginShowsTheSavedGrade() throws Exception {
         String loginId = newLoginId();
-        String signupToken = signUp(loginId).get("diagnosisToken").asText();
-        String body = diagnosis(answersFor(100), "  새싹  ");
+        signUp(loginId);
         String loginResponse = http.perform(post("/api/auth/login")
                         .contentType(APPLICATION_JSON).content(loginBody(loginId)))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.diagnosisRequired").value(true))
+                .andExpect(jsonPath("$.user.grade").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-        String loginToken = json.readTree(loginResponse).get("diagnosisToken").asText();
-        http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + signupToken)
-                        .contentType(APPLICATION_JSON).content(body))
-                .andExpect(status().isUnauthorized());
-        http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + loginToken)
-                        .contentType(APPLICATION_JSON).content(body))
+        String bearer = "Bearer " + json.readTree(loginResponse).get("accessToken").asText();
+
+        http.perform(post(DIAGNOSIS).header("Authorization", bearer)
+                        .contentType(APPLICATION_JSON).content(diagnosis(answersFor(100), "  새싹  ")))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.score").value(100))
+                .andExpect(jsonPath("$.grade").value("ADULT"))
                 .andExpect(jsonPath("$.characterNickname").value("새싹"));
-        http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + loginToken)
-                        .contentType(APPLICATION_JSON).content(body))
-                .andExpect(status().isUnauthorized());
-        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON).content(loginBody(loginId)))
+
+        // 재진단은 없다: 두 번째 제출은 거절되고 저장된 결과는 그대로다.
+        http.perform(post(DIAGNOSIS).header("Authorization", bearer)
+                        .contentType(APPLICATION_JSON).content(diagnosis(answersFor(20), "씨앗")))
+                .andExpect(status().isConflict());
+        http.perform(get("/api/users/me").header("Authorization", bearer))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.loginId").value(loginId))
+                .andExpect(jsonPath("$.grade").value("ADULT"))
+                .andExpect(jsonPath("$.characterNickname").value("새싹"))
+                .andExpect(jsonPath("$.diagnosisScore").value(100))
                 .andExpect(jsonPath("$.diagnosisRequired").value(false))
-                .andExpect(jsonPath("$.diagnosisToken").doesNotExist())
+                .andExpect(jsonPath("$.password").doesNotExist());
+        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON).content(loginBody(loginId)))
+                .andExpect(jsonPath("$.diagnosisRequired").value(false))
                 .andExpect(jsonPath("$.user.grade").value("ADULT"))
                 .andExpect(jsonPath("$.user.loginId").value(loginId))
                 .andExpect(jsonPath("$.user.characterNickname").value("새싹"));
     }
 
     @Test
+    void protectedEndpointsRejectMissingOrInvalidTokens() throws Exception {
+        String valid = signUp(newLoginId()).get("accessToken").asText();
+        String tampered = valid.substring(0, valid.length() - 2) + (valid.endsWith("AA") ? "BB" : "AA");
+        String foreign = new JwtService("ffffffffffffffffffffffffffffffff", 60, Clock.systemUTC()).issue(1L);
+        for (String path : List.of("/api/users/me", "/api/goals", "/api/schedules/today", "/api/records",
+                "/api/character", "/api/character/history")) {
+            http.perform(get(path)).andExpect(status().isUnauthorized());
+            // 예전 방식(X-User-Id)은 더 이상 인증으로 인정하지 않는다.
+            http.perform(get(path).header("X-User-Id", "1")).andExpect(status().isUnauthorized());
+            http.perform(get(path).header("Authorization", "Bearer garbage")).andExpect(status().isUnauthorized());
+            http.perform(get(path).header("Authorization", "Bearer " + tampered)).andExpect(status().isUnauthorized());
+            http.perform(get(path).header("Authorization", "Bearer " + foreign)).andExpect(status().isUnauthorized());
+            http.perform(get(path).header("Authorization", "Basic " + valid)).andExpect(status().isUnauthorized());
+        }
+        http.perform(post(DIAGNOSIS).contentType(APPLICATION_JSON).content(diagnosis(answersFor(20), "새싹")))
+                .andExpect(status().isUnauthorized());
+        http.perform(get("/api/users/me").header("Authorization", "Bearer " + valid))
+                .andExpect(status().isOk());
+        http.perform(get("/api/character").header("Authorization", "Bearer " + valid))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void signupAndLoginResponsesNeverExposePassword() throws Exception {
+        String loginId = newLoginId();
+        http.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("loginId", loginId, "password", PASSWORD))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.loginId").value(loginId))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.password").doesNotExist());
+        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON).content(loginBody(loginId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.user.password").doesNotExist());
+        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("loginId", loginId, "password", "wrongPass99"))))
+                .andExpect(status().isUnauthorized());
+        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("loginId", "nobody999", "password", PASSWORD))))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void invalidAnswersAndNicknameCanBeCorrectedBeforeSubmission() throws Exception {
-        String token = signUp(newLoginId()).get("diagnosisToken").asText();
+        String token = signUp(newLoginId()).get("accessToken").asText();
         var fractionalAnswer = new ArrayList<Number>(answersFor(20));
         fractionalAnswer.set(0, 1.5);
         var outOfRangeAnswer = new ArrayList<>(answersFor(20));
@@ -153,10 +208,9 @@ class DiagnosisApiTest {
     void planningUsesStoredGradeAndRejectsClaimedIdentity() throws Exception {
         JsonNode signup = signUp(newLoginId());
         String access = "Bearer " + signup.get("accessToken").asText();
-        String token = "Bearer " + signup.get("diagnosisToken").asText();
-        http.perform(postGoal(token, "english", null)).andExpect(status().isUnauthorized());
+        // 진단 전에는 등급이 없어 목표를 만들 수 없다.
         http.perform(postGoal(access, "english", null)).andExpect(status().isForbidden());
-        http.perform(post(DIAGNOSIS).header("Authorization", token)
+        http.perform(post(DIAGNOSIS).header("Authorization", access)
                         .contentType(APPLICATION_JSON).content(diagnosis(answersFor(20), "seed")))
                 .andExpect(status().isOk());
 
@@ -173,10 +227,10 @@ class DiagnosisApiTest {
         String access = "Bearer " + child.get("accessToken").asText();
         http.perform(postGoal(access, null, null)).andExpect(status().isBadRequest());
         http.perform(postGoal(access, "english", null)).andExpect(status().isCreated());
-        String today = http.perform(get("/api/schedules/today").header("X-User-Id", child.get("userId").asText()))
+        String today = http.perform(get("/api/schedules/today").header("Authorization", access))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         long scheduleId = json.readTree(today).get("schedules").get(0).get("scheduleId").asLong();
-        http.perform(patch("/api/schedules/" + scheduleId + "/complete").header("X-User-Id", child.get("userId").asText()))
+        http.perform(patch("/api/schedules/" + scheduleId + "/complete").header("Authorization", access))
                 .andExpect(status().isOk());
         http.perform(postGoal(access, " ENGLISH ", null)).andExpect(status().isConflict());
         http.perform(postGoal(access, "math", null)).andExpect(status().isCreated());
@@ -218,14 +272,14 @@ class DiagnosisApiTest {
                                 {"endDate":"2026-10-28","totalAmount":2}
                                 """))
                 .andExpect(status().isConflict());
-        http.perform(get("/api/goals/" + firstGoalId).header("X-User-Id", baby.get("userId").asText()))
+        http.perform(get("/api/goals/" + firstGoalId).header("Authorization", access))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.endDate").value("2026-10-27"))
                 .andExpect(jsonPath("$.totalAmount").value(1));
     }
 
     private JsonNode accountAtGrade(int score) throws Exception {
         JsonNode signup = signUp(newLoginId());
-        http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + signup.get("diagnosisToken").asText())
+        http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + signup.get("accessToken").asText())
                         .contentType(APPLICATION_JSON).content(diagnosis(answersFor(score), "seed")))
                 .andExpect(status().isOk());
         return signup;

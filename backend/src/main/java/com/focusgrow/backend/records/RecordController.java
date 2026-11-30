@@ -1,6 +1,8 @@
 package com.focusgrow.backend.records;
 import com.focusgrow.backend.goal.GoalRepository;
 import com.focusgrow.backend.schedule.*;
+import com.focusgrow.backend.common.AuthUserId;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.*;
@@ -12,7 +14,7 @@ public class RecordController {
  private final StudyRecordRepository records;
  private final GoalRepository goals;
  public RecordController(ScheduleRepository schedules,StudyRecordRepository records,GoalRepository goals){this.schedules=schedules;this.records=records;this.goals=goals;}
- @GetMapping public RecordSummaryResponse getRecords(@RequestHeader("X-User-Id") Long userId){
+ @GetMapping public RecordSummaryResponse getRecords(@Parameter(hidden = true) @AuthUserId Long userId){
   var all=schedules.findForUser(userId);var mine=goals.findByUser_UserIdOrderByCreatedAtDesc(userId);
   var done=records.findByUser_UserId(userId);
   int time=done.stream().mapToInt(r->r.getStudyTime()==null?0:r.getStudyTime()).sum();
@@ -29,7 +31,7 @@ public class RecordController {
   }).toList();
   return new RecordSummaryResponse(mine.size(),(int)mine.stream().filter(g->"COMPLETED".equals(g.getStatus())).count(),time,rate(all),daily);
  }
- @GetMapping("/monthly") public MonthlyRecordResponse getMonthly(@RequestHeader("X-User-Id") Long userId,@RequestParam int year,@RequestParam int month){
+ @GetMapping("/monthly") public MonthlyRecordResponse getMonthly(@Parameter(hidden = true) @AuthUserId Long userId,@RequestParam int year,@RequestParam int month){
   if(year<1||year>9999||month<1||month>12)throw new IllegalArgumentException("연도와 월 범위를 확인해 주세요.");
   YearMonth ym=YearMonth.of(year,month);
   var items=schedules.findForUser(userId).stream().filter(s->YearMonth.from(s.getDate()).equals(ym))

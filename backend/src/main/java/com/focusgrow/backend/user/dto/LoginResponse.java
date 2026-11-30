@@ -9,13 +9,11 @@ public class LoginResponse {
     private final String accessToken;
     private final UserInfo user;
     private final boolean diagnosisRequired;
-    private final String diagnosisToken;
 
-    public LoginResponse(String accessToken, User user, String diagnosisToken) {
+    public LoginResponse(String accessToken, User user) {
         this.accessToken = accessToken;
         this.user = new UserInfo(user);
         this.diagnosisRequired = !user.isDiagnosisCompleted();
-        this.diagnosisToken = diagnosisToken;
     }
 
     @Getter

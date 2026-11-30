@@ -213,7 +213,12 @@
 
         <p class="assessment-description">
             평소 자신의 학습 습관과 가장 가까운
-            답변을 선택해 주세요.
+            답변을 선택해 주세요. (20문항)
+        </p>
+
+        <p class="assessment-description">
+            매우 그렇다(1점) ~ 전혀 아니다(5점)
+            · 총점이 높을수록 집중력이 높아요.
         </p>
 
         <p class="assessment-notice">
@@ -223,11 +228,31 @@
 
         <form id="assessmentForm">
 
+            <!-- 캐릭터 닉네임 -->
+            <div class="assessment-nickname">
+
+                <label for="assessmentNickname">
+                    내가 키울 캐릭터의 닉네임
+                </label>
+
+                <p>FocusGrow에서 사용할 이름을 만들어 주세요! (한글 가능, 20자 이내)</p>
+
+                <input
+                    type="text"
+                    id="assessmentNickname"
+                    placeholder="닉네임을 입력해 주세요."
+                    maxlength="20"
+                    autocomplete="off"
+                    required
+                >
+
+            </div>
+
             <!-- JavaScript에서 체크리스트 문항 생성 -->
             <div id="assessmentQuestions"></div>
 
-            <button type="submit" class="signup-submit-btn">
-                결과 확인하기
+            <button type="submit" id="assessmentSubmitBtn" class="signup-submit-btn">
+                제출하고 결과 보기
             </button>
 
         </form>
@@ -257,6 +282,8 @@
 
         <h3 id="assessmentLevel"></h3>
 
+        <p id="assessmentScore" class="assessment-score"></p>
+
         <p id="assessmentResultDescription"></p>
 
         <div class="assessment-recommendation">
@@ -273,28 +300,7 @@
         </div>
 
 
-<!-- 닉네임 설정 영역 -->
-<div class="assessment-nickname">
-
-    <label for="assessmentNickname">
-        나의 닉네임 설정
-    </label>
-
-    <p>FocusGrow에서 사용할 닉네임을 만들어 주세요!</p>
-
-    <input
-        type="text"
-        id="assessmentNickname"
-        placeholder="닉네임을 입력해 주세요."
-        maxlength="20"
-        autocomplete="nickname"
-        required
-    >
-
-</div>
-
-
-        <button type="button"
+<button type="button"
                 id="assessmentCompleteBtn"
                 class="signup-submit-btn">
             나의 공부방 시작하기
