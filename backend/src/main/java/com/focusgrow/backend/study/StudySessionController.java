@@ -33,11 +33,14 @@ public class StudySessionController {
             @Parameter(hidden = true) @AuthUserId Long userId,
             @RequestBody(required = false) StartRequest request
     ) {
-        var started = service.start(userId, request == null ? null : request.pledge());
+        var started = service.start(userId,
+                request == null ? null : request.pledge(),
+                request == null ? null : request.scheduleId());
         StudySession session = started.session();
         StartResponse body = new StartResponse(
                 session.sessionId(), session.characterNickname(), session.grade().name(),
-                session.pledge(), session.startedAt(), OffsetDateTime.now(clock));
+                session.pledge(), session.startedAt(), OffsetDateTime.now(clock),
+                session.scheduleId(), session.scheduleTitle());
         return ResponseEntity.status(started.created() ? HttpStatus.CREATED : HttpStatus.OK).body(body);
     }
 
@@ -52,7 +55,8 @@ public class StudySessionController {
         StudyService.Stopped stopped = service.stop(userId);
         return new StopResponse(
                 stopped.session().sessionId(), stopped.session().startedAt(),
-                stopped.endedAt(), stopped.studySeconds());
+                stopped.endedAt(), stopped.studySeconds(),
+                stopped.session().scheduleId(), stopped.session().scheduleTitle());
     }
 
     @GetMapping("/live")
@@ -69,13 +73,17 @@ public class StudySessionController {
         return new LiveResponse(page.serverTime(), page.totalCount(), items, page.nextCursor());
     }
 
-    public record StartRequest(String pledge) {}
+    public record StartRequest(String pledge, Long scheduleId) {}
 
     public record StartResponse(
             String sessionId, String characterNickname, String grade,
-            String pledge, OffsetDateTime startedAt, OffsetDateTime serverTime) {}
+            String pledge, OffsetDateTime startedAt, OffsetDateTime serverTime,
+            Long scheduleId, String scheduleTitle) {}
 
-    public record StopResponse(String sessionId, OffsetDateTime startedAt, OffsetDateTime endedAt, long studySeconds) {}
+    /** 일정을 골라 시작했다면 scheduleId/scheduleTitle이 함께 온다(자유 공부면 null). */
+    public record StopResponse(
+            String sessionId, OffsetDateTime startedAt, OffsetDateTime endedAt, long studySeconds,
+            Long scheduleId, String scheduleTitle) {}
 
     /** 로그인 아이디와 사용자 번호는 내보내지 않는다. 내 줄은 mine 으로 구분한다. */
     public record LiveItem(String sessionId, String characterNickname, String pledge, OffsetDateTime startedAt, boolean mine) {}
