@@ -1,6 +1,7 @@
 package com.focusgrow.backend.study;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.connection.DefaultMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.PingMessage;
 import org.springframework.web.socket.TextMessage;
@@ -9,6 +10,7 @@ import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -71,6 +73,20 @@ class StudyLiveWebSocketHandlerTest {
 
         assertEquals(1, alive.pings);
         assertEquals(1, handler.connectionCount());
+    }
+
+    @Test
+    void redisMessagesAreRelayedToEveryScreenAndStrangersAreIgnored() {
+        StudyLiveWebSocketHandler handler = new StudyLiveWebSocketHandler();
+        StudyLiveRedisListener listener = new StudyLiveRedisListener(handler);
+        FakeScreen screen = connect(handler, "a");
+        byte[] channel = "study-channel".getBytes(StandardCharsets.UTF_8);
+
+        String event = new StudyLiveEvent(StudyLiveEvent.Type.STARTED, "s_1", 1L).toJson();
+        listener.onMessage(new DefaultMessage(channel, event.getBytes(StandardCharsets.UTF_8)), null);
+        listener.onMessage(new DefaultMessage(channel, "hello".getBytes(StandardCharsets.UTF_8)), null);
+
+        assertEquals(List.of(event), screen.texts);
     }
 
     @Test
