@@ -46,7 +46,7 @@ class DiagnosisApiTest {
     void assignsGradesAtEveryBoundary() throws Exception {
         var grades = Map.of(20, "BABY", 46, "BABY", 47, "CHILD", 73, "CHILD", 74, "ADULT", 100, "ADULT");
         for (var boundary : grades.entrySet()) {
-            String token = signUp(newEmail()).get("diagnosisToken").asText();
+            String token = signUp(newLoginId()).get("diagnosisToken").asText();
             http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + token)
                             .contentType(APPLICATION_JSON).content(diagnosis(answersFor(boundary.getKey()), "새싹")))
                     .andExpect(status().isOk())
@@ -57,11 +57,11 @@ class DiagnosisApiTest {
 
     @Test
     void resumesIncompleteSignupAndSavesDiagnosisOnce() throws Exception {
-        String email = newEmail();
-        String signupToken = signUp(email).get("diagnosisToken").asText();
+        String loginId = newLoginId();
+        String signupToken = signUp(loginId).get("diagnosisToken").asText();
         String body = diagnosis(answersFor(100), "  새싹  ");
         String loginResponse = http.perform(post("/api/auth/login")
-                        .contentType(APPLICATION_JSON).content(loginBody(email)))
+                        .contentType(APPLICATION_JSON).content(loginBody(loginId)))
                 .andExpect(jsonPath("$.diagnosisRequired").value(true))
                 .andReturn().getResponse().getContentAsString();
         String loginToken = json.readTree(loginResponse).get("diagnosisToken").asText();
@@ -75,18 +75,18 @@ class DiagnosisApiTest {
         http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + loginToken)
                         .contentType(APPLICATION_JSON).content(body))
                 .andExpect(status().isUnauthorized());
-        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON).content(loginBody(email)))
+        http.perform(post("/api/auth/login").contentType(APPLICATION_JSON).content(loginBody(loginId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.diagnosisRequired").value(false))
                 .andExpect(jsonPath("$.diagnosisToken").doesNotExist())
                 .andExpect(jsonPath("$.user.grade").value("ADULT"))
-                .andExpect(jsonPath("$.user.nickname").value("tester"))
+                .andExpect(jsonPath("$.user.loginId").value(loginId))
                 .andExpect(jsonPath("$.user.characterNickname").value("새싹"));
     }
 
     @Test
     void invalidAnswersAndNicknameCanBeCorrectedBeforeSubmission() throws Exception {
-        String token = signUp(newEmail()).get("diagnosisToken").asText();
+        String token = signUp(newLoginId()).get("diagnosisToken").asText();
         var fractionalAnswer = new ArrayList<Number>(answersFor(20));
         fractionalAnswer.set(0, 1.5);
         var outOfRangeAnswer = new ArrayList<>(answersFor(20));
@@ -105,9 +105,44 @@ class DiagnosisApiTest {
                 .andExpect(status().isOk());
     }
 
-    private JsonNode signUp(String email) throws Exception {
+    @Test
+    void signupRejectsInvalidLoginId() throws Exception {
+        for (String bad : List.of("abcd", "1234", "ab1", "abcdefghij1234567890x1",
+                "한글아이디12", "user_name1", "ab 12cd", "a@b.com1")) {
+            http.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
+                            .content(json.writeValueAsString(Map.of("loginId", bad, "password", PASSWORD))))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void signupRejectsInvalidPassword() throws Exception {
+        for (String bad : List.of("short1!", "x".repeat(31))) {
+            http.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
+                            .content(json.writeValueAsString(Map.of("loginId", newLoginId(), "password", bad))))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void signupAcceptsPasswordWithoutSpecialCharacter() throws Exception {
+        http.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("loginId", newLoginId(), "password", "abcd1234"))))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void duplicateLoginIdIsRejected() throws Exception {
+        String loginId = newLoginId();
+        signUp(loginId);
+        http.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("loginId", loginId, "password", PASSWORD))))
+                .andExpect(status().isBadRequest());
+    }
+
+    private JsonNode signUp(String loginId) throws Exception {
         String response = http.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("email", email, "password", PASSWORD, "nickname", "tester"))))
+                        .content(json.writeValueAsString(Map.of("loginId", loginId, "password", PASSWORD))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.diagnosisRequired").value(true))
                 .andReturn().getResponse().getContentAsString();
@@ -116,7 +151,7 @@ class DiagnosisApiTest {
 
     @Test
     void planningUsesStoredGradeAndRejectsClaimedIdentity() throws Exception {
-        JsonNode signup = signUp(newEmail());
+        JsonNode signup = signUp(newLoginId());
         String access = "Bearer " + signup.get("accessToken").asText();
         String token = "Bearer " + signup.get("diagnosisToken").asText();
         http.perform(postGoal(token, "english", null)).andExpect(status().isUnauthorized());
@@ -189,7 +224,7 @@ class DiagnosisApiTest {
     }
 
     private JsonNode accountAtGrade(int score) throws Exception {
-        JsonNode signup = signUp(newEmail());
+        JsonNode signup = signUp(newLoginId());
         http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + signup.get("diagnosisToken").asText())
                         .contentType(APPLICATION_JSON).content(diagnosis(answersFor(score), "seed")))
                 .andExpect(status().isOk());
@@ -211,8 +246,8 @@ class DiagnosisApiTest {
                 .contentType(APPLICATION_JSON).content(json.writeValueAsString(body));
     }
 
-    private String loginBody(String email) {
-        return json.writeValueAsString(Map.of("email", email, "password", PASSWORD));
+    private String loginBody(String loginId) {
+        return json.writeValueAsString(Map.of("loginId", loginId, "password", PASSWORD));
     }
 
     private String diagnosis(List<? extends Number> answers, String nickname) {
@@ -230,7 +265,8 @@ class DiagnosisApiTest {
         return answers;
     }
 
-    private String newEmail() {
-        return UUID.randomUUID() + "@test.local";
+    // 영문 1자 + 숫자: 아이디 규칙(영문+숫자 4~20자)을 만족한다.
+    private String newLoginId() {
+        return "u" + Math.abs(UUID.randomUUID().getMostSignificantBits() % 1_000_000_000_000L);
     }
 }

@@ -89,11 +89,11 @@
         <form id="loginForm">
 
             <div class="login-input-group">
-                <label for="loginId">이메일</label>
+                <label for="loginId">아이디</label>
                 <input
-                    type="email"
+                    type="text"
                     id="loginId"
-                    placeholder="이메일을 입력해 주세요."
+                    placeholder="아이디를 입력해 주세요."
                     autocomplete="username"
                     required
                 >
@@ -146,11 +146,12 @@
 
         <form id="signupForm">
             <div class="signup-input-group">
-                <label for="signupId">이메일</label>
+                <label for="signupId">아이디</label>
                 <input
-                    type="email"
+                    type="text"
                     id="signupId"
-                    placeholder="사용하실 이메일을 입력해 주세요."
+                    placeholder="영문+숫자 4~20자"
+                    maxlength="20"
                     autocomplete="username"
                     required
                 >
@@ -811,4 +812,4 @@
 
 
 </body>
-</html>
+</html>

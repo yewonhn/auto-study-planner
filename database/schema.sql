@@ -19,9 +19,8 @@ DROP TABLE IF EXISTS USER;
 -- 사용자
 CREATE TABLE USER (
     user_id BIGINT NOT NULL AUTO_INCREMENT,
-    email VARCHAR(255) NOT NULL,
+    login_id VARCHAR(20) NOT NULL,
     password VARCHAR(255) NOT NULL,
-    nickname VARCHAR(50) NOT NULL,
     diagnosis_score INT NULL,
     grade VARCHAR(5) NULL,
     character_nickname VARCHAR(50) NULL,
@@ -30,7 +29,7 @@ CREATE TABLE USER (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (user_id),
-    UNIQUE KEY uk_user_email (email),
+    UNIQUE KEY uk_user_login_id (login_id),
     UNIQUE KEY uk_user_diagnosis_token_hash (diagnosis_token_hash),
     UNIQUE KEY uk_user_access_token_hash (access_token_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

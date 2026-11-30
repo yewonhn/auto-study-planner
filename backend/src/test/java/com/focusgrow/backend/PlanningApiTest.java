@@ -29,7 +29,7 @@ class PlanningApiTest {
   records.deleteAll();schedules.deleteAll();goals.deleteAll();users.deleteAll();
   http=MockMvcBuilders.webAppContextSetup(context).build();
   var result=http.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
-   .content("{\"email\":\""+UUID.randomUUID()+"@test.local\",\"password\":\"TestOnly1234!\",\"nickname\":\"tester\"}"))
+   .content("{\"loginId\":\"u"+Math.abs(UUID.randomUUID().getMostSignificantBits()%1_000_000_000_000L)+"\",\"password\":\"TestOnly1234!\"}"))
    .andExpect(status().isCreated()).andReturn();
   var signup=new tools.jackson.databind.json.JsonMapper().readTree(result.getResponse().getContentAsString());
   user=String.valueOf(signup.get("userId").asLong());

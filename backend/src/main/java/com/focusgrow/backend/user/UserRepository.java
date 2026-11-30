@@ -10,11 +10,11 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    boolean existsByEmail(String email);
+    boolean existsByLoginId(String loginId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select u from User u where u.email = :email")
-    Optional<User> findByEmailForUpdate(@Param("email") String email);
+    @Query("select u from User u where u.loginId = :loginId")
+    Optional<User> findByLoginIdForUpdate(@Param("loginId") String loginId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findByDiagnosisTokenHash(String diagnosisTokenHash);

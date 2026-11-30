@@ -21,9 +21,8 @@ public class AuthController {
     @PostMapping("/signup")
     public ResponseEntity<SignupResponse> signup(@RequestBody SignupRequest request) {
         var access = userService.signup(
-                request.getEmail(),
-                request.getPassword(),
-                request.getNickname()
+                request.getLoginId(),
+                request.getPassword()
         );
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new SignupResponse(access.user(), access.accessToken(), access.diagnosisToken()));
@@ -31,7 +30,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
-        var access = userService.login(request.getEmail(), request.getPassword());
+        var access = userService.login(request.getLoginId(), request.getPassword());
         return ResponseEntity.ok(new LoginResponse(access.accessToken(), access.user(), access.diagnosisToken()));
     }
 }
