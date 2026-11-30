@@ -2,6 +2,8 @@ package com.focusgrow.backend.study;
 
 import com.focusgrow.backend.common.AuthUserId;
 import io.swagger.v3.oas.annotations.Parameter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,12 +22,21 @@ import java.util.List;
 @RequestMapping("/api/study-sessions")
 public class StudySessionController {
 
+    private static final Logger log = LoggerFactory.getLogger(StudySessionController.class);
+
     private final StudyService service;
     private final java.time.Clock clock;
+    private final StudyLiveBroadcaster broadcaster;
+    private final StudyLiveTicketService tickets;
 
-    public StudySessionController(StudyService service, java.time.Clock clock) {
+    public StudySessionController(
+            StudyService service, java.time.Clock clock,
+            StudyLiveBroadcaster broadcaster, StudyLiveTicketService tickets
+    ) {
         this.service = service;
         this.clock = clock;
+        this.broadcaster = broadcaster;
+        this.tickets = tickets;
     }
 
     @PostMapping("/start")
@@ -37,6 +48,9 @@ public class StudySessionController {
                 request == null ? null : request.pledge(),
                 request == null ? null : request.scheduleId());
         StudySession session = started.session();
+        if (started.created()) {
+            announce(StudyLiveEvent.Type.STARTED, session.sessionId());
+        }
         StartResponse body = new StartResponse(
                 session.sessionId(), session.characterNickname(), session.grade().name(),
                 session.pledge(), session.startedAt(), OffsetDateTime.now(clock),
@@ -53,6 +67,7 @@ public class StudySessionController {
     @PostMapping("/stop")
     public StopResponse stop(@Parameter(hidden = true) @AuthUserId Long userId) {
         StudyService.Stopped stopped = service.stop(userId);
+        announce(StudyLiveEvent.Type.STOPPED, stopped.session().sessionId());
         return new StopResponse(
                 stopped.session().sessionId(), stopped.session().startedAt(),
                 stopped.endedAt(), stopped.studySeconds(),
@@ -72,6 +87,23 @@ public class StudySessionController {
                 .toList();
         return new LiveResponse(page.serverTime(), page.totalCount(), items, page.nextCursor());
     }
+
+    /** WebSocket 접속용 티켓(60초 유효). 접속 주소 뒤에 ?ticket=값 으로 붙인다. */
+    @PostMapping("/live-ticket")
+    public LiveTicketResponse liveTicket(@Parameter(hidden = true) @AuthUserId Long userId) {
+        return new LiveTicketResponse(tickets.issue(userId), 60);
+    }
+
+    /** 알림 전송이 실패해도(예: Redis 장애) 공부 시작/종료 자체는 성공해야 한다. 화면은 주기적으로도 조회한다. */
+    private void announce(StudyLiveEvent.Type type, String sessionId) {
+        try {
+            broadcaster.publish(new StudyLiveEvent(type, sessionId, clock.millis()));
+        } catch (RuntimeException e) {
+            log.warn("실시간 알림 전송에 실패했습니다: {}", e.toString());
+        }
+    }
+
+    public record LiveTicketResponse(String ticket, int expiresInSeconds) {}
 
     public record StartRequest(String pledge, Long scheduleId) {}
 

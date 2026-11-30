@@ -148,7 +148,13 @@ Content-Type: application/json
   `totalCount`는 전체 공부 중 인원, `loginId`·`userId`는 내려주지 않는다.
 - 오류: 토큰 없음 401, 설문 미완료 403, 입력 오류 400, 진행 중인 공부 없음 404.
 - 프론트(유진): `pledge`는 사용자가 쓴 글이므로 `textContent`로 그린다. 목록 화면이 열려 있는 동안 `GET /live`를 몇 초마다 다시 부르면 지금 구현만으로도 목록이 갱신된다.
-- 현재 한계: 목록은 서버 메모리에 있어 서버가 한 대일 때만 모두 같은 목록을 본다. 서버를 늘릴 때는 `StudyPresenceStore`를 ElastiCache(Redis)로 구현해 바꿔 끼우고(서비스 코드는 그대로), WebSocket 알림(`STARTED`/`STOPPED`)과 티켓 발급은 그다음 단계에서 붙인다.
+- 현재 한계: 목록은 서버 메모리에 있어 서버가 한 대일 때만 모두 같은 목록을 본다. 서버를 늘릴 때는 `StudyPresenceStore`를 Redis로 구현해 바꿔 끼운다(서비스 코드는 그대로).
+- **실시간 알림(WebSocket)**: 누군가 공부를 시작/종료하면 접속 중인 모든 화면에 "바뀌었다"는 알림만 보내고, 화면은 알림을 받으면 `GET /live`를 다시 부른다(목록 자체는 알림에 싣지 않는다).
+  1. `POST /api/study-sessions/live-ticket` (Bearer 필수) → `{ ticket, expiresInSeconds: 60 }`. 설문 미완료 403. 브라우저 WebSocket은 Authorization 헤더를 못 보내므로 티켓을 주소에 붙인다.
+  2. `ws(s)://서버/ws/study-live?ticket=티켓` 으로 접속(일반 WebSocket, STOMP·SockJS 아님). 티켓이 없거나 틀리거나 만료되면 401로 접속이 거절된다. 연결이 끊기면 새 티켓을 받아 다시 접속한다.
+  3. 서버가 보내는 메시지: `{"type":"STARTED"|"STOPPED","sessionId":"s_...","at":밀리초}`. 닉네임·각오는 담지 않는다. 서버가 30초마다 ping을 보낸다(로드밸런서 유휴 시간 60초 대응).
+  - 알림 전송이 실패해도 공부 시작/종료는 성공한다. 알림을 놓쳐도 화면이 주기적으로 `GET /live`를 부르므로 목록은 결국 맞춰진다.
+  - 설정: `focusgrow.live.broadcast=local`(기본, 이 서버에 붙은 화면에만) / `redis`(모든 서버에 전달, 다음 단계).
 - `stop`이 발행하는 `StudyFinishedEvent`를 받아 서버가 학습 기록과 캐릭터 EXP를 같은 트랜잭션에 저장한다. 세션 ID당 한 번 반영하며, 일정이 없는 세션은 EXP에만 반영한다. 일정 통계에서 서버 종료 기록이 있는 일정은 기존 완료 요청의 학습 시간을 중복 합산하지 않는다. MySQL에서 기존 DB를 사용하는 경우 `database/study_session_record_addition.sql`도 적용한다.
 - 백엔드 연동 화면은 `GET /api/character` 값을 표시한다. 타이머 종료 전에는 마지막으로 확정된 EXP를 보여 준다. 현재 서버에는 일시정지 API가 없어 서버 타이머에서 일시정지는 비활성화한다.
 - 설정: `focusgrow.study.session-ttl-seconds`(기본 90).
