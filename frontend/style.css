@@ -1854,3 +1854,267 @@ body {
 .room-container > .room-layer[hidden] {
     display: none !important;
 }
+
+
+/* ========================================
+   FocusGrow 학습 성향 체크리스트 디자인
+======================================== */
+
+/* 전체 화면 */
+.assessment-page,
+.assessment-result-page {
+    min-height: 100vh;
+    padding: 30px 0;
+}
+
+/* 상단 로고 */
+.assessment-page .signup-logo,
+.assessment-result-page .signup-logo {
+    margin-bottom: 30px;
+}
+
+/* 메인 카드 */
+.assessment-box,
+.assessment-result-box {
+    padding: 24px 18px;
+    border-radius: 24px;
+    background-color: #fffdf8;
+    box-shadow: 0 5px 20px rgba(70, 50, 30, 0.08);
+}
+
+/* 제목 */
+.assessment-box h2,
+.assessment-result-box h2 {
+    color: #456a45;
+    font-size: 22px;
+    margin-bottom: 12px;
+    letter-spacing: -0.8px;
+}
+
+/* 안내 문구 */
+.assessment-description {
+    font-size: 14px;
+    color: #8b7b6b;
+    line-height: 1.8;
+    margin-bottom: 18px;
+    word-break: keep-all;
+}
+
+/* 진단 관련 안내문 */
+.assessment-notice {
+    padding: 14px;
+    margin-bottom: 26px;
+    border-radius: 12px;
+    background-color: #f1eadf;
+    color: #756553;
+    font-size: 12px;
+    line-height: 1.8;
+    word-break: keep-all;
+}
+
+/* 개별 질문 카드 */
+.assessment-question {
+    min-width: 0;
+    padding: 18px 14px;
+    margin-bottom: 22px;
+    border: 1px solid #e6dac8;
+    border-radius: 16px;
+    background-color: #fffaf2;
+}
+
+/* 질문 제목 */
+.assessment-question-title {
+    width: 100%;
+    padding: 0 4px;
+    margin-bottom: 14px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #3e342b;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+
+/* 답변 세로 배치 */
+.assessment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 답변 선택 카드 */
+.assessment-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 12px;
+    border: 1.5px solid #e6dac8;
+    border-radius: 12px;
+    background-color: #fffdf8;
+    font-size: 14px;
+    color: #5c4937;
+    cursor: pointer;
+    transition: background-color 0.2s,
+                border-color 0.2s;
+}
+
+/* 라디오 버튼 */
+.assessment-option input {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: #567b56;
+    cursor: pointer;
+}
+
+/* 답변 위에 마우스를 올렸을 때 */
+.assessment-option:hover {
+    background-color: #f0f5eb;
+    border-color: #a7bea0;
+}
+
+/* 답변을 선택했을 때 */
+.assessment-option:has(input:checked) {
+    background-color: #e6f0df;
+    border-color: #83b878;
+    color: #345734;
+    font-weight: bold;
+}
+
+/* 결과 확인 버튼 */
+.assessment-box .signup-submit-btn {
+    padding: 17px;
+    margin-top: 6px;
+    border-radius: 14px;
+    font-size: 16px;
+    box-shadow: 0 4px 10px rgba(86, 123, 86, 0.2);
+}
+
+
+/* ========================================
+   FocusGrow 체크리스트 결과 화면
+======================================== */
+
+.assessment-result-box {
+    text-align: center;
+}
+
+/* 계급 캐릭터 */
+#assessmentCharacter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    margin: 28px auto;
+    border-radius: 50%;
+    background-color: #e6f0df;
+    border: 5px solid #f1f6ed;
+    font-size: 85px;
+}
+
+/* 추후 캐릭터 이미지 교체용 */
+#assessmentCharacter img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* 계급 이름 */
+#assessmentLevel {
+    margin-bottom: 16px;
+    font-size: 30px;
+    font-weight: bold;
+    color: #456a45;
+}
+
+/* 계급 설명 */
+#assessmentResultDescription {
+    color: #756553;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+    word-break: keep-all;
+}
+
+/* 추천 학습 방법 카드 */
+.assessment-recommendation {
+    padding: 22px 18px;
+    margin-bottom: 22px;
+    border-radius: 16px;
+    background-color: #e6f0df;
+    text-align: left;
+}
+
+.assessment-recommendation h3 {
+    color: #456a45;
+    font-size: 17px;
+    margin-bottom: 16px;
+}
+
+.assessment-recommendation p {
+    color: #5c4937;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 10px;
+}
+
+/* 추천 집중 시간 강조 */
+#recommendedFocusTime {
+    font-size: 24px;
+    font-weight: bold;
+    color: #456a45;
+}
+
+/* 공부방 시작 버튼 */
+.assessment-result-box .signup-submit-btn {
+    padding: 17px;
+    border-radius: 14px;
+    font-size: 16px;
+}
+
+
+/* ========================================
+   학습 성향 결과 - 닉네임 설정
+======================================== */
+
+.assessment-nickname {
+    padding: 20px 16px;
+    margin-bottom: 20px;
+    background-color: #fffaf2;
+    border: 1px solid #e6dac8;
+    border-radius: 16px;
+    text-align: left;
+}
+
+.assessment-nickname label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #456a45;
+}
+
+.assessment-nickname p {
+    margin-bottom: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #8b7b6b;
+}
+
+.assessment-nickname input {
+    width: 100%;
+    padding: 15px 12px;
+    border: 1.5px solid #d9cbb8;
+    border-radius: 12px;
+    background-color: #fffdf8;
+    font-size: 15px;
+    color: #3e342b;
+    outline: none;
+}
+
+.assessment-nickname input:focus {
+    border-color: #83b878;
+    box-shadow: 0 0 0 3px rgba(86, 123, 86, 0.12);
+}
+

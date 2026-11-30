@@ -238,7 +238,7 @@ function editTask(taskId) {
 
     // 빈 이름 방지
     if (newName.trim() === "") {
-        alert("목표 이름은 비워 둘 수 없어!");
+        alert("목표 이름을 입력해주세요.");
         return;
     }
 
@@ -255,7 +255,7 @@ function editTask(taskId) {
     const minutes = Number(newTime);
 
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
-        alert("공부 시간은 1분부터 600분까지 입력하세요.");
+        alert("공부 시간은 1분부터 600분까지 입력해주세요.");
         return;
     }
 
@@ -697,12 +697,12 @@ goalForm.addEventListener("submit", (event) => {
 
     // 입력값 검사
     if (goalName === "") {
-        alert("목표 이름을 입력해 줘!");
+        alert("목표 입력");
         return;
     }
 
     if (!Number.isInteger(goalTime) || goalTime < 1 || goalTime > 600) {
-        alert("공부 시간은 1분부터 600분까지 입력해 줘!");
+        alert("공부 시간 입력 (1분부터 600분까지 입력 가능합니다.)");
         return;
     }
 
@@ -1039,7 +1039,7 @@ function finishStudy(isCompleted) {
         timerPage.hidden = true;
         showPage("home");
 
-        alert("🎉 집중 공부 완료!");
+        alert("🎉 집중 공부 완료");
 
     }, 3000);
 
@@ -1294,21 +1294,27 @@ function showLoginPage() {
    FocusGrow 메인 화면 표시
 ======================================== */
 
+
 function showMainPage() {
 
-    // 시작, 로그인, 회원가입, 마이페이지 숨기기
-    welcomePage.hidden = true;
-    loginPage.hidden = true;
-    signupPage.hidden = true;
-    myPage.hidden = true;
+    // 모든 화면 숨기기
+    document.querySelectorAll(".app > *")
+        .forEach(element => {
+            element.hidden = true;
+        });
 
-    // 메인 화면의 상단 영역과 하단 메뉴 표시
+    // 메인 화면의 상단 영역 표시
     document.querySelector(".header").hidden = false;
+
+    // 하단 메뉴 표시
     document.querySelector(".top-menu").hidden = false;
 
     // 기존 홈 화면 표시
     showPage("home");
+
+    window.scrollTo(0, 0);
 }
+
 
 /* ========================================
    임시 로그인 기능
@@ -1331,7 +1337,7 @@ loginForm.addEventListener("submit", function(event) {
 
 /* 회원가입 버튼 클릭 */
 signupMoveBtn.addEventListener("click", function() {
-    alert("회원가입 화면은 다음 단계에서 추가할 예정입니다.");
+    showSignupPage();
 });
 
 /* ========================================
@@ -1341,6 +1347,10 @@ signupMoveBtn.addEventListener("click", function() {
 const welcomePage = document.getElementById("welcomePage");
 const welcomeLoginBtn = document.getElementById("welcomeLoginBtn");
 const welcomeSignupBtn = document.getElementById("welcomeSignupBtn");
+
+console.log("시작 화면:", welcomePage);
+console.log("로그인 버튼:", welcomeLoginBtn);
+console.log("회원가입 버튼:", welcomeSignupBtn);
 
 /* 시작 화면 표시 */
 function showWelcomePage() {
@@ -1393,16 +1403,15 @@ showWelcomePage();
 signupForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const nickname = document.getElementById("signupNickname").value.trim();
     const userId = document.getElementById("signupId").value.trim();
     const password = document.getElementById("signupPassword").value;
     const passwordConfirm = document.getElementById("signupPasswordConfirm").value;
 
     /* 빈칸 검사 */
-    if (!nickname || !userId || !password || !passwordConfirm) {
-        alert("모든 항목을 입력해 주세요.");
-        return;
-    }
+    if (!userId || !password || !passwordConfirm) {
+    alert("모든 항목을 입력해 주세요.");
+    return;
+}
 
     /* 비밀번호 길이 검사 */
     if (password.length < 8) {
@@ -1417,7 +1426,8 @@ signupForm.addEventListener("submit", function(event) {
     }
 
     /* 입력값 검사 완료 */
-    alert("입력하신 정보를 확인했습니다. 실제 회원가입 기능은 추후 연결됩니다.");
+    showAssessmentPage();
+
 });
 
 /* ========================================
@@ -1451,7 +1461,7 @@ function updateMyPage() {
 
     // 닉네임은 추후 실제 계정 정보와 연결
     document.getElementById("mypageNickname").textContent =
-        "FocusGrow 사용자";
+        localStorage.getItem("focusGrowNickname") || "FocusGrow 사용자";
 
     // 공부 시간과 완료 목표는 기존 기록 데이터 연결 전까지 임시 표시
     document.getElementById("mypageTotalTime").textContent = "0분";
@@ -1491,3 +1501,297 @@ logoutBtn.addEventListener("click", function() {
 document.getElementById("mypageBackBtn").addEventListener("click", function() {
     showMainPage();
 });
+
+
+
+// ========================================
+// FocusGrow 학습 성향 체크리스트
+// ========================================
+
+// 1. 화면 요소 가져오기
+const assessmentPage =
+    document.getElementById("assessmentPage");
+
+const assessmentForm =
+    document.getElementById("assessmentForm");
+
+const assessmentResultPage =
+    document.getElementById("assessmentResultPage");
+
+const assessmentCompleteBtn =
+    document.getElementById("assessmentCompleteBtn");
+
+
+// ========================================
+// 2. 체크리스트 문항
+// 서울아산병원 성인 ADHD 자가보고척도 참고
+// 학습 상황에 맞게 재구성
+// ========================================
+
+const assessmentQuestions = [
+    "공부를 시작했지만 끝까지 마무리하지 못하는 경우가 있나요?",
+    "공부할 내용의 순서를 정하거나 계획을 세우기 어려운가요?",
+    "공부해야 할 내용이나 학습 일정을 잊어버리나요?",
+    "어렵거나 부담스러운 공부를 미루는 경우가 있나요?",
+    "공부하는 동안 가만히 앉아 있기 어려운가요?",
+    "공부 중 다른 행동을 하고 싶은 충동을 조절하기 어려운가요?"
+];
+
+
+// ========================================
+// 3. 답변 및 배점 설정
+// ========================================
+
+const assessmentOptions = [
+    { text: "거의 그렇지 않아요", score: 3 },
+    { text: "가끔 그래요", score: 2 },
+    { text: "자주 그래요", score: 1 }
+];
+
+
+// ========================================
+// 4. 계급별 학습 지원 설정
+// ========================================
+
+const rankSettings = [
+    {
+        minScore: 6,
+        maxScore: 9,
+        rank: "baby",
+        name: "아기",
+        character: "👶",
+        focusMinutes: 5,
+        description:
+            "작은 목표부터 하나씩 달성해 보세요.",
+        method:
+            "하나의 학습 목표와 짧은 집중 시간을 추천해요."
+    },
+    {
+        minScore: 10,
+        maxScore: 13,
+        rank: "teen",
+        name: "청소년",
+        character: "🧑",
+        focusMinutes: 15,
+        description:
+            "조금씩 학습 범위를 넓혀 보세요.",
+        method:
+            "여러 학습 목표를 나누어 관리해 보세요."
+    },
+    {
+        minScore: 14,
+        maxScore: 18,
+        rank: "adult",
+        name: "어른",
+        character: "👨",
+        focusMinutes: 25,
+        description:
+            "자신에게 맞는 학습 계획을 만들어 보세요.",
+        method:
+            "과목별 세부 목표와 자기주도 학습을 추천해요."
+    }
+];
+
+// 현재 사용자의 학습 지원 계급
+let currentStudyRank = null;
+
+
+// ========================================
+// 5. 체크리스트 문항 생성
+// ========================================
+
+function renderAssessmentQuestions() {
+
+    const container =
+        document.getElementById("assessmentQuestions");
+
+    container.innerHTML = "";
+
+    assessmentQuestions.forEach((question, index) => {
+
+        // 질문 카드 생성
+        const questionBox =
+            document.createElement("fieldset");
+
+        questionBox.className = "assessment-question";
+
+        // 질문 제목 생성
+        const title = document.createElement("legend");
+
+        title.className = "assessment-question-title";
+
+        title.textContent = `${index + 1}. ${question}`;
+
+        questionBox.appendChild(title);
+
+        // 답변 영역 생성
+        const optionsBox = document.createElement("div");
+
+        optionsBox.className = "assessment-options";
+
+        assessmentOptions.forEach(option => {
+
+            const label = document.createElement("label");
+
+            label.className = "assessment-option";
+
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+            radio.name = `question${index}`;
+            radio.value = option.score;
+            radio.required = true;
+
+            const text = document.createElement("span");
+
+            text.textContent = option.text;
+
+            label.appendChild(radio);
+            label.appendChild(text);
+
+            optionsBox.appendChild(label);
+
+        });
+
+        questionBox.appendChild(optionsBox);
+        container.appendChild(questionBox);
+
+    });
+
+}
+
+
+// ========================================
+// 6. 체크리스트 화면으로 이동
+// ========================================
+
+function showAssessmentPage() {
+
+    // 기존 화면 숨기기
+    document.querySelectorAll(".app > *")
+        .forEach(element => {
+            element.hidden = true;
+        });
+
+    // 체크리스트 문항 생성
+    renderAssessmentQuestions();
+
+    // 체크리스트 화면 표시
+    assessmentPage.hidden = false;
+
+    window.scrollTo(0, 0);
+}
+
+
+// ========================================
+// 7. 체크리스트 점수 계산
+// ========================================
+
+assessmentForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const formData = new FormData(assessmentForm);
+
+    let totalScore = 0;
+
+    for (let i = 0; i < assessmentQuestions.length; i++) {
+
+        const answer = formData.get(`question${i}`);
+
+        if (answer === null) {
+            alert("모든 질문에 답변해 주세요.");
+            return;
+        }
+
+        totalScore += Number(answer);
+    }
+
+    // 점수에 맞는 계급 찾기
+    currentStudyRank = rankSettings.find(rank =>
+        totalScore >= rank.minScore &&
+        totalScore <= rank.maxScore
+    );
+
+    if (!currentStudyRank) {
+        alert("점수를 다시 확인해 주세요.");
+        return;
+    }
+
+    // 결과 화면 표시
+    showAssessmentResult(currentStudyRank);
+
+});
+
+
+// ========================================
+// 8. 계급 결과 화면 표시
+// ========================================
+
+function showAssessmentResult(result) {
+
+    assessmentPage.hidden = true;
+
+    document.getElementById("assessmentCharacter")
+        .textContent = result.character;
+
+    document.getElementById("assessmentLevel")
+        .textContent = result.name;
+
+    document.getElementById("assessmentResultDescription")
+        .textContent = result.description;
+
+    document.getElementById("recommendedFocusTime")
+        .textContent = result.focusMinutes + "분";
+
+    document.getElementById("recommendedStudyMethod")
+        .textContent = result.method;
+
+    assessmentResultPage.hidden = false;
+
+    window.scrollTo(0, 0);
+}
+
+
+// ========================================
+// 9. 체크리스트 완료 및 홈 화면 이동
+// ========================================
+
+assessmentCompleteBtn.addEventListener("click", function() {
+
+    // 계급 분류 여부 확인
+    if (!currentStudyRank) {
+        return;
+    }
+
+    // 닉네임 입력값 가져오기
+    const nickname = document
+        .getElementById("assessmentNickname")
+        .value.trim();
+
+    // 닉네임 빈칸 검사
+    if (nickname === "") {
+        alert("닉네임을 입력해 주세요.");
+        document.getElementById("assessmentNickname").focus();
+        return;
+    }
+
+    // 닉네임 임시 저장
+    localStorage.setItem("focusGrowNickname", nickname);
+
+    // 체크리스트 화면 및 결과 화면 숨기기
+    assessmentPage.hidden = true;
+    assessmentResultPage.hidden = true;
+
+    // 입력창 초기화
+    signupForm.reset();
+
+    document.getElementById("assessmentNickname").value = "";
+
+    // 메인 화면 표시
+    showMainPage();
+
+});
+
+
+
