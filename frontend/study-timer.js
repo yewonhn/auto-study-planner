@@ -49,7 +49,9 @@ const FocusGrowTimer = (() => {
     }
 
     function persist() {
-        if (running) localStorage.setItem(storageKey(running.id, running.userId), JSON.stringify(running.state));
+        if (running && !running.scheduleCompleted) {
+            localStorage.setItem(storageKey(running.id, running.userId), JSON.stringify(running.state));
+        }
     }
 
     function updateDisplay() {
@@ -102,6 +104,7 @@ const FocusGrowTimer = (() => {
     function finish() {
         checkpoint();
         stopInterval();
+        const scheduleCompleted = running.scheduleCompleted;
         running.state.finished = true;
         persist();
         unlock();
@@ -110,7 +113,8 @@ const FocusGrowTimer = (() => {
         changeCharacter("idle");
         showPage("home");
         updateHint();
-        alert("학습 시간을 이 브라우저에 임시 저장했습니다. 일정 완료 시 서버에 함께 저장됩니다.");
+        alert(scheduleCompleted ? "공부를 종료했습니다. 추가 공부는 경험치에 반영됐습니다."
+            : "학습 시간을 이 브라우저에 임시 저장했습니다. 일정 완료 시 서버에 함께 저장됩니다.");
     }
 
     function updateHint() {
@@ -198,9 +202,19 @@ const FocusGrowTimer = (() => {
     }
 
     async function complete(id, send) {
-        if (running || savingCompletion) throw new Error("타이머를 중지한 뒤 일정을 완료해 주세요.");
+        if (savingCompletion) throw new Error("일정 완료를 저장 중입니다.");
         savingCompletion = true;
         try {
+            if (running) {
+                if (running.id !== id) throw new Error("현재 공부 중인 일정만 완료할 수 있습니다.");
+                const active = running;
+                checkpoint();
+                const result = await send({ studyTime: Math.floor(active.state.totalMs / 60000) });
+                active.scheduleCompleted = true;
+                localStorage.removeItem(storageKey(id, active.userId));
+                updateHint();
+                return result;
+            }
             // 다른 탭의 실행·완료와 같은 잠금을 사용한다.
             return await navigator.locks.request(lockKey(FocusGrowPlanning.userId()), { ifAvailable: true }, async lock => {
                 if (!lock) throw new Error("다른 탭에서 공부 시간을 측정 중입니다.");
@@ -232,7 +246,9 @@ const FocusGrowTimer = (() => {
             const wasRunning = running.startedAt !== null;
             checkpoint();
             stopInterval();
-            if (confirm("공부를 중지하고 지금까지의 시간을 임시 저장할까요?")) finish();
+            const message = running.scheduleCompleted ? "공부를 종료할까요?"
+                : "공부를 중지하고 지금까지의 시간을 임시 저장할까요?";
+            if (confirm(message)) finish();
             else if (wasRunning) {
                 running.startedAt = performance.now();
                 interval = setInterval(checkpoint, 250);

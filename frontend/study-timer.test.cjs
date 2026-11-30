@@ -168,6 +168,21 @@ test("test EXP is isolated and older measured time survives conversion", async (
     assert.equal((await service.complete()).studyTime, 2);
 });
 
+test("two 30-second sessions count as one minute and EXP continues after schedule completion", async () => {
+    const app = setup();
+    await app.start();
+    app.advance(30000);
+    app.stop();
+    await app.start();
+    app.advance(30000);
+    assert.equal((await app.complete()).studyTime, 1);
+    app.advance(60000);
+    assert.equal(app.level(), "Lv.3");
+    assert.equal(app.element("timerDisplay").textContent, "00:01:30");
+    app.stop();
+    assert.equal(app.storage.has("focusGrowStudy-1-1"), false);
+});
+
 test("opening the same unfinished session restores its count without adding time while away", async () => {
     const before = setup();
     await before.start();
