@@ -21,13 +21,13 @@ public class LoginResponse {
     @Getter
     public static class UserInfo {
         private final Long userId;
-        private final String nickname;
+        private final String loginId;
         private final User.Grade grade;
         private final String characterNickname;
 
         public UserInfo(User user) {
             this.userId = user.getUserId();
-            this.nickname = user.getNickname();
+            this.loginId = user.getLoginId();
             this.grade = user.getGrade();
             this.characterNickname = user.getCharacterNickname();
         }

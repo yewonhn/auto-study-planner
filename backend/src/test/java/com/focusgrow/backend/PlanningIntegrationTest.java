@@ -31,7 +31,7 @@ class PlanningIntegrationTest {
  LocalDate today=LocalDate.of(2026,10,27);
  @BeforeEach void setup(){
   records.deleteAll();schedules.deleteAll();goalRepo.deleteAll();users.deleteAll();
-  User account=new User(UUID.randomUUID()+"@test.local","hash","tester");
+  User account=new User("u"+Math.abs(UUID.randomUUID().getMostSignificantBits()%1_000_000_000_000L),"hash");
   ReflectionTestUtils.setField(account,"grade",User.Grade.ADULT);
   owner=users.save(account).getUserId();
  }

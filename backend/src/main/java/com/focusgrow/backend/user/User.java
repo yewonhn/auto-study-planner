@@ -19,14 +19,11 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(nullable = false, unique = true, length = 255)
-    private String email;
+    @Column(name = "login_id", nullable = false, unique = true, length = 20)
+    private String loginId;
 
     @Column(nullable = false, length = 255)
     private String password;
-
-    @Column(nullable = false, length = 50)
-    private String nickname;
 
     @Column(name = "diagnosis_score")
     private Integer diagnosisScore;
@@ -48,10 +45,9 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    public User(String email, String password, String nickname) {
-        this.email = email;
+    public User(String loginId, String password) {
+        this.loginId = loginId;
         this.password = password;
-        this.nickname = nickname;
     }
 
     public boolean isDiagnosisCompleted() {

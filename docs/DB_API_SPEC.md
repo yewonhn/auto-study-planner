@@ -8,8 +8,8 @@
 
 | API | 요청 필드 | 성공 응답 |
 | --- | --- | --- |
-| `POST /api/auth/signup` | `email`, `password`, `nickname` | `201`. 기존 `userId`, `email`, `nickname`에 `accessToken`, `diagnosisRequired`, `diagnosisToken`을 추가한다. |
-| `POST /api/auth/login` | `email`, `password` | `200`. 기존 `accessToken`과 `user.userId`, `user.nickname`을 반환한다. `diagnosisRequired`, `diagnosisToken`, `user.grade`, `user.characterNickname`을 추가한다. |
+| `POST /api/auth/signup` | `loginId`, `password` | `201`. `userId`, `loginId`, `accessToken`, `diagnosisRequired`, `diagnosisToken`을 반환한다. 아이디는 영문·숫자 4~20자(영문과 숫자 각 1자 이상, 중복 불가), 비밀번호는 8~30자(특수문자 선택). 닉네임은 가입에서 받지 않고 집중력 Test에서 캐릭터 닉네임으로 받는다. |
+| `POST /api/auth/login` | `loginId`, `password` | `200`. `accessToken`, `user.userId`, `user.loginId`, `user.grade`, `user.characterNickname`, `diagnosisRequired`, `diagnosisToken`을 반환한다. |
 
 설문 미완료 계정의 로그인 응답 예시
 
@@ -162,9 +162,9 @@ Content-Type: application/json
 │     USER      │
 ├───────────────┤
 │ PK user_id    │
-│ email         │
+│ login_id      │
 │ password      │
-│ nickname      │
+│ character_nickname │
 │ created_at    │
 └───────┬───────┘
         │ 1:N
@@ -240,9 +240,9 @@ Content-Type: application/json
 | 컬럼 | 타입 | 제약조건 | 설명 |
 |---|---|---|---|
 | user_id | BIGINT | PK, AUTO_INCREMENT | 사용자 ID |
-| email | VARCHAR(255) | UNIQUE, NOT NULL | 로그인 이메일 |
+| login_id | VARCHAR(20) | UNIQUE, NOT NULL | 로그인 아이디 (영문+숫자 4~20자) |
 | password | VARCHAR(255) | NOT NULL | 암호화된 비밀번호 |
-| nickname | VARCHAR(50) | NOT NULL | 사용자 닉네임 |
+| character_nickname | VARCHAR(50) | NULL | 캐릭터 닉네임 (집중력 Test에서 입력) |
 | created_at | DATETIME | NOT NULL | 가입일 |
 
 ## 3.2 GOAL
@@ -343,9 +343,8 @@ Authorization: Bearer {accessToken}
 
 ```json
 {
-  "email": "test@example.com",
-  "password": "12345678",
-  "nickname": "홍길동"
+  "loginId": "focus123",
+  "password": "12345678"
 }
 ```
 
@@ -354,8 +353,7 @@ Authorization: Bearer {accessToken}
 ```json
 {
   "userId": 1,
-  "email": "test@example.com",
-  "nickname": "홍길동"
+  "loginId": "focus123"
 }
 ```
 
@@ -371,7 +369,7 @@ Authorization: Bearer {accessToken}
 
 ```json
 {
-  "email": "test@example.com",
+  "loginId": "focus123",
   "password": "12345678"
 }
 ```
@@ -380,11 +378,15 @@ Authorization: Bearer {accessToken}
 
 ```json
 {
-  "accessToken": "JWT_ACCESS_TOKEN",
+  "accessToken": "ACCESS_TOKEN",
   "user": {
     "userId": 1,
-    "nickname": "홍길동"
-  }
+    "loginId": "focus123",
+    "grade": "CHILD",
+    "characterNickname": "새싹"
+  },
+  "diagnosisRequired": false,
+  "diagnosisToken": null
 }
 ```
 
@@ -403,8 +405,9 @@ Authorization: Bearer {accessToken}
 ```json
 {
   "userId": 1,
-  "email": "test@example.com",
-  "nickname": "홍길동",
+  "loginId": "focus123",
+  "characterNickname": "새싹",
+  "grade": "CHILD",
   "createdAt": "2026-09-23T10:00:00"
 }
 ```

@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SignupRequest {
 
-    private String email;
+    private String loginId;
     private String password;
-    private String nickname;
 }

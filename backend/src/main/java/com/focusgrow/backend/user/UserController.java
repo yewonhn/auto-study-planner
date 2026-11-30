@@ -23,14 +23,15 @@ public class UserController {
     ) {
         User user = userService.getUser(userId);
         return ResponseEntity.ok(new UserMeResponse(
-                user.getUserId(), user.getEmail(), user.getNickname(), user.getCreatedAt()
+                user.getUserId(), user.getLoginId(), user.getCharacterNickname(), user.getGrade(), user.getCreatedAt()
         ));
     }
 
     public record UserMeResponse(
             Long userId,
-            String email,
-            String nickname,
+            String loginId,
+            String characterNickname,
+            User.Grade grade,
             LocalDateTime createdAt
     ) {}
 }

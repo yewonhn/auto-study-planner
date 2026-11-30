@@ -61,7 +61,7 @@ const FocusGrowPlanning = (() => {
         try {
             const result = await request("/auth/login", {
                 method: "POST", publicApi: true,
-                body: { email: byId("loginId").value.trim(), password: byId("loginPassword").value }
+                body: { loginId: byId("loginId").value.trim(), password: byId("loginPassword").value }
             });
             user = result.user;
             restoreUserState();
@@ -80,21 +80,25 @@ const FocusGrowPlanning = (() => {
         event.preventDefault();
         const form = event.currentTarget;
         const password = byId("signupPassword").value;
-        if (password.length < 8 || password !== byId("signupPasswordConfirm").value) {
-            showError(new Error("8자 이상의 비밀번호를 입력하고 확인란과 일치시켜 주세요."));
+        if (password.length < 8 || password.length > 30 || password !== byId("signupPasswordConfirm").value) {
+            showError(new Error("8~30자의 비밀번호를 입력하고 확인란과 일치시켜 주세요."));
             return;
         }
         const button = form.querySelector("button[type=submit]");
         if (button.disabled) return;
         button.disabled = true;
         try {
-            const email = byId("signupId").value.trim();
+            const loginId = byId("signupId").value.trim();
+            if (!/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,20}$/.test(loginId)) {
+                showError(new Error("아이디는 영문과 숫자를 모두 포함한 4~20자여야 합니다."));
+                return;
+            }
             await request("/auth/signup", {
                 method: "POST", publicApi: true,
-                body: { email, password, nickname: byId("signupNickname").value.trim() }
+                body: { loginId, password }
             });
             form.reset();
-            byId("loginId").value = email;
+            byId("loginId").value = loginId;
             showLoginPage();
         } catch (error) {
             showError(error);

@@ -1,6 +1,7 @@
 package com.focusgrow.backend.user;
 
 import com.focusgrow.backend.common.UnauthorizedException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +14,18 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 public class UserService {
+
+    // 아이디: 영문+숫자 4~20자, 영문과 숫자를 각각 1개 이상 포함
+    private static final Pattern LOGIN_ID_PATTERN =
+            Pattern.compile("^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,20}$");
+    // 비밀번호: 8~30자, 특수문자는 선택 (BCrypt는 72바이트까지만 쓰므로 상한을 둔다)
+    private static final int MIN_PASSWORD_LENGTH = 8;
+    private static final int MAX_PASSWORD_LENGTH = 30;
+    private static final String LOGIN_FAIL_MESSAGE = "아이디 또는 비밀번호가 올바르지 않습니다.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -26,27 +36,42 @@ public class UserService {
     }
 
     @Transactional
-    public OnboardingAccess signup(String email, String password, String nickname) {
-        if (isBlank(email) || isBlank(password) || isBlank(nickname)) {
-            throw new IllegalArgumentException("이메일, 비밀번호, 닉네임은 필수입니다.");
+    public OnboardingAccess signup(String loginId, String password) {
+        if (isBlank(loginId) || isBlank(password)) {
+            throw new IllegalArgumentException("아이디와 비밀번호는 필수입니다.");
         }
-        if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
+        if (!LOGIN_ID_PATTERN.matcher(loginId).matches()) {
+            throw new IllegalArgumentException("아이디는 영문과 숫자를 모두 포함한 4~20자여야 합니다.");
+        }
+        if (password.length() < MIN_PASSWORD_LENGTH || password.length() > MAX_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException(
+                    "비밀번호는 " + MIN_PASSWORD_LENGTH + "~" + MAX_PASSWORD_LENGTH + "자여야 합니다.");
+        }
+        if (userRepository.existsByLoginId(loginId)) {
+            throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
         }
 
-        User user = new User(email, passwordEncoder.encode(password), nickname);
+        User user = new User(loginId, passwordEncoder.encode(password));
         String token = issueDiagnosisToken(user);
         String accessToken = issueAccessToken(user);
-        return new OnboardingAccess(userRepository.save(user), accessToken, token);
+        try {
+            return new OnboardingAccess(userRepository.saveAndFlush(user), accessToken, token);
+        } catch (DataIntegrityViolationException e) {
+            // 동시에 같은 아이디로 가입한 경우
+            throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
+        }
     }
 
     @Transactional
-    public OnboardingAccess login(String email, String password) {
-        User user = userRepository.findByEmailForUpdate(email)
-                .orElseThrow(() -> new UnauthorizedException("이메일 또는 비밀번호가 올바르지 않습니다."));
+    public OnboardingAccess login(String loginId, String password) {
+        if (isBlank(loginId) || isBlank(password)) {
+            throw new UnauthorizedException(LOGIN_FAIL_MESSAGE);
+        }
+        User user = userRepository.findByLoginIdForUpdate(loginId)
+                .orElseThrow(() -> new UnauthorizedException(LOGIN_FAIL_MESSAGE));
 
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new UnauthorizedException("이메일 또는 비밀번호가 올바르지 않습니다.");
+            throw new UnauthorizedException(LOGIN_FAIL_MESSAGE);
         }
         String token = user.isDiagnosisCompleted() ? null : issueDiagnosisToken(user);
         return new OnboardingAccess(user, issueAccessToken(user), token);
