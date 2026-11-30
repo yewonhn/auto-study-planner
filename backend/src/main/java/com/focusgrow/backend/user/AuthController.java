@@ -20,17 +20,13 @@ public class AuthController {
 
     @PostMapping("/signup")
     public ResponseEntity<SignupResponse> signup(@RequestBody SignupRequest request) {
-        User user = userService.signup(
-                request.getEmail(),
-                request.getPassword(),
-                request.getNickname()
-        );
+        User user = userService.signup(request.getLoginId(), request.getPassword());
         return ResponseEntity.status(HttpStatus.CREATED).body(new SignupResponse(user));
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
-        User user = userService.login(request.getEmail(), request.getPassword());
+        User user = userService.login(request.getLoginId(), request.getPassword());
         // TODO: JWT 구현 시 실제 토큰으로 교체 (현재 임시 문자열)
         return ResponseEntity.ok(new LoginResponse("TEMP_ACCESS_TOKEN", user));
     }

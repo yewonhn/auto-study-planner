@@ -3,6 +3,7 @@ package com.focusgrow.backend.common;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -18,6 +19,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException e) {
         return build(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    // 필수 헤더(X-User-Id)가 없는 경우: 로그인이 필요한 요청
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErrorResponse> handleMissingHeader(MissingRequestHeaderException e) {
+        return build(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
