@@ -10,6 +10,7 @@ public class GoalListResponse {
 
     private final Long goalId;
     private final String title;
+    private final String description;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private final Integer progress;
@@ -25,6 +26,7 @@ public class GoalListResponse {
     public GoalListResponse(Goal goal, int completedAmount) {
         this.goalId = goal.getGoalId();
         this.title = goal.getTitle();
+        this.description = goal.getDescription();
         this.startDate = goal.getStartDate();
         this.endDate = goal.getEndDate();
         this.progress = (int) ((long) completedAmount * 100 / goal.getTotalAmount());

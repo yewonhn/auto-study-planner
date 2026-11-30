@@ -9,6 +9,7 @@ import com.focusgrow.backend.common.AuthUserId;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,6 +32,23 @@ public class GoalController {
             @Parameter(hidden = true) @AuthUserId Long userId,
             @RequestBody GoalCreateRequest request
     ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(create(userId, request));
+    }
+
+    @PostMapping("/category-plans")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public List<GoalResponse> createCategoryPlans(
+            @Parameter(hidden = true) @AuthUserId Long userId,
+            @RequestBody List<GoalCreateRequest> plans
+    ) {
+        if (plans.isEmpty() || plans.stream().anyMatch(plan -> plan == null || plan.getCategoryId() == null)) {
+            throw new IllegalArgumentException("카테고리와 학습 목표를 입력해 주세요.");
+        }
+        return plans.stream().map(plan -> create(userId, plan)).toList();
+    }
+
+    private GoalResponse create(Long userId, GoalCreateRequest request) {
         Goal goal = goalService.createGoal(
                 userId,
                 request.getTitle(),
@@ -43,7 +61,7 @@ public class GoalController {
                 request.getCategoryId(),
                 request.getExcludedDates()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(new GoalResponse(goal));
+        return new GoalResponse(goal);
     }
 
     @GetMapping

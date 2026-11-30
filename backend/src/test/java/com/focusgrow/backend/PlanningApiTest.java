@@ -76,6 +76,22 @@ class PlanningApiTest {
  @Test void missingTokenIsUnauthorized() throws Exception {
   http.perform(get("/api/schedules/today")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
  }
+ @Test void categoryPlanSavesTogetherAndRollsBackWhenAnItemIsInvalid() throws Exception {
+  String item = """
+   {"title":"Read","description":"English","categoryId":"english",
+    "startDate":"2026-10-27","endDate":"2026-10-29","totalAmount":10,"unit":"page"}
+   """;
+  http.perform(post("/api/goals/category-plans").header("Authorization",access)
+   .contentType(MediaType.APPLICATION_JSON).content("["+item+","+item.replace(":10",":0")+"]"))
+   .andExpect(status().isBadRequest());
+  http.perform(get("/api/goals").header("Authorization",access))
+   .andExpect(jsonPath("$").isEmpty());
+  http.perform(post("/api/goals/category-plans").header("Authorization",access)
+   .contentType(MediaType.APPLICATION_JSON).content("["+item+","+item.replace("Read","Review")+"]"))
+   .andExpect(status().isCreated()).andExpect(jsonPath("$.length()").value(2));
+  http.perform(get("/api/goals/categories/english/today").header("Authorization",access))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.totalCount").value(2));
+ }
  @Test void selectedCalendarExclusionsAreSavedAndUsedForReplanning() throws Exception {
   var json=new tools.jackson.databind.json.JsonMapper();
   var created=http.perform(post("/api/goals").header("Authorization",access).contentType(MediaType.APPLICATION_JSON)

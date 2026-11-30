@@ -2810,3 +2810,21 @@ body {
     overflow-y: auto;
     margin-top: 12px;
 }
+.adult-goal-item {
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid #dbcbb6;
+    border-radius: 12px;
+}
+
+.adult-add-goal-btn,
+.adult-remove-goal-btn,
+#adultCalendarMount button {
+    padding: 8px 12px;
+    margin: 4px;
+    border: 1px solid #dbcbb6;
+    border-radius: 8px;
+    background: #f4efe5;
+    color: #4b3927;
+    cursor: pointer;
+}

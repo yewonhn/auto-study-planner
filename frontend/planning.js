@@ -1,6 +1,7 @@
 /* FocusGrow API 연결. 타이머와 픽셀 공부방 상태는 기존 화면 코드가 관리한다. */
 const FocusGrowPlanning = (() => {
-    const apiBase = "http://localhost:8081/api";
+    const liveServer = ["5500", "5501"].includes(location.port) || location.protocol === "file:";
+    const apiBase = liveServer ? "http://localhost:8081/api" : "/api";
     const tokenKey = "focusGrowApiToken";
     const byId = id => document.getElementById(id);
     let user = null;
@@ -25,7 +26,7 @@ const FocusGrowPlanning = (() => {
                 method, headers, body: body === undefined ? undefined : JSON.stringify(body)
             });
         } catch {
-            throw new Error("서버에 연결할 수 없습니다. 백엔드 포트 8081과 Live Server 주소를 확인해 주세요.");
+            throw new Error("서버에 연결할 수 없습니다. FocusGrow 서버가 실행 중인지 확인해 주세요.");
         }
         const result = await response.json().catch(() => null);
         if (response.status === 401 && !publicApi) {
@@ -361,6 +362,7 @@ const FocusGrowPlanning = (() => {
     }
 
     function logout() {
+        FocusGrowAdultGoals.reset();
         FocusGrowTimer.resetUser();
         user = null;
         studySummary = { totalStudyTime: 0, completedGoals: 0, records: [] };
@@ -432,6 +434,7 @@ const FocusGrowPlanning = (() => {
 
     return {
         userId: () => user?.userId, initialize, login, signup, logout, complete, showError, refresh, submitDiagnosis,
+        openAdultGoals: () => FocusGrowAdultGoals.open({ request, refresh, showError, userId: user?.userId }),
         nickname: () => user?.characterNickname || "FocusGrow 사용자",
         grade: () => user?.grade || null,
         characterNickname: () => user?.characterNickname || ""

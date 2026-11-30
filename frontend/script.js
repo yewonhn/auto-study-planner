@@ -373,6 +373,7 @@ function showPage(pageName) {
     });
 
     goalPage.hidden = true;
+    FocusGrowAdultGoals.hide();
     timerPage.hidden = true;
     recordPage.hidden = true;
     boardPage.hidden = true;
@@ -404,7 +405,11 @@ function showPage(pageName) {
     // 목표 설정 화면
     else if (pageName === "goal") {
 
-        goalPage.hidden = false;
+        if (FocusGrowPlanning.grade() === "ADULT") {
+            FocusGrowPlanning.openAdultGoals();
+        } else {
+            goalPage.hidden = false;
+        }
 
     }
 

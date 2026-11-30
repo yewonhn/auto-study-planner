@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const timerSource = fs.readFileSync(path.join(__dirname, "study-timer.js"), "utf8");
+const adultGoalsSource = fs.readFileSync(path.join(__dirname, "adult-goals.js"), "utf8");
 const script = fs.readFileSync(path.join(__dirname, "script.js"), "utf8").replaceAll("\r\n", "\n");
 const renderStart = script.indexOf("function updateExperience(");
 const renderEnd = script.indexOf("\n}\n", renderStart) + 3;
@@ -14,7 +15,7 @@ const pageSource = script.slice(pageStart, script.indexOf("\n}\n", pageStart) + 
 const profileStart = script.indexOf('profileBtn.addEventListener("click", function() {');
 const profileSource = script.slice(profileStart, script.indexOf("\n});", profileStart) + 4);
 
-function setup({ hostname = "localhost", search = "", storage = new Map() } = {}) {
+function setup({ hostname = "localhost", search = "", storage = new Map(), grade = "CHILD" } = {}) {
     let now = 0;
     let tick = null;
     const elements = new Map();
@@ -46,14 +47,18 @@ function setup({ hostname = "localhost", search = "", storage = new Map() } = {}
         clearInterval: () => { tick = null; },
         window: { addEventListener: (name, callback) => events.set(name, callback), scrollTo() {} },
         tasks: [{ scheduleId: 1, completed: false }],
-        FocusGrowPlanning: { userId: () => 1, showError: error => { throw error; } },
+        FocusGrowPlanning: {
+            userId: () => 1, grade: () => grade,
+            openAdultGoals: () => { element("adultGoalPage").hidden = false; },
+            showError: error => { throw error; }
+        },
         changeCharacter() {}, renderStudyRecords() {}, updateMyPage() {}, alert() {}, confirm: () => true,
         homeSections: [element("home")], menuItems: [],
         goalPage: element("goalPage"), timerPage: element("timerPage"), recordPage: element("recordPage"),
         boardPage: element("boardPage"), myPage: element("myPage"), profileBtn: element("profileBtn"),
         maxExp: 100, completedScheduleCount: 0, EXP_PER_TASK: 20, previousLevel: 1
     });
-    vm.runInContext(timerSource + "\n" + experienceSource + "\n" + pageSource + "\n" + profileSource +
+    vm.runInContext(adultGoalsSource + "\n" + timerSource + "\n" + experienceSource + "\n" + pageSource + "\n" + profileSource +
         "\nFocusGrowTimer.initialize(); globalThis.timer = FocusGrowTimer;", context);
     return {
         element, storage,
@@ -99,6 +104,19 @@ test("test-mode stopwatch counts up and the actual gauge levels up at one minute
     assert.equal(app.state().finished, false);
     app.stop();
     assert.equal((await app.complete()).studyTime, 1);
+});
+
+test("goal navigation uses the server account grade", () => {
+    const adult = setup({ grade: "ADULT" });
+    adult.openPage("goal");
+    assert.equal(adult.element("goalPage").hidden, true);
+    assert.equal(adult.element("adultGoalPage").hidden, false);
+
+    for (const grade of ["CHILD", "BABY"]) {
+        const app = setup({ grade });
+        app.openPage("goal");
+        assert.equal(app.element("goalPage").hidden, false);
+    }
 });
 
 test("service mode awards one level for each full hour and continues counting", async () => {
