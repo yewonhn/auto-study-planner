@@ -121,6 +121,7 @@
             <button type="button" id="signupMoveBtn">
                 회원가입
             </button>
+
         </div>
     </div>
 
@@ -144,18 +145,6 @@
         </p>
 
         <form id="signupForm">
-
-            <div class="signup-input-group">
-                <label for="signupNickname">닉네임</label>
-                <input
-                    type="text"
-                    id="signupNickname"
-                    placeholder="사용하실 닉네임을 입력해 주세요."
-                    maxlength="20"
-                    required
-                >
-            </div>
-
             <div class="signup-input-group">
                 <label for="signupId">이메일</label>
                 <input
@@ -204,6 +193,117 @@
     </div>
 
 </section>
+
+<!-- ========================================
+     FocusGrow 초기 학습 성향 체크리스트
+======================================== -->
+
+<section id="assessmentPage" class="assessment-page" hidden>
+
+    <div class="signup-logo">
+        <div class="signup-sprout">🌱</div>
+        <h1>FocusGrow</h1>
+        <p>나에게 맞는 공부 방법을 찾아보세요.</p>
+    </div>
+
+    <div class="assessment-box">
+
+        <h2>나의 학습 성향 알아보기</h2>
+
+        <p class="assessment-description">
+            평소 자신의 학습 습관과 가장 가까운
+            답변을 선택해 주세요.
+        </p>
+
+        <p class="assessment-notice">
+            이 체크리스트는 학습 지원을 위한 것으로,
+            의학적 진단을 목적으로 하지 않습니다.
+        </p>
+
+        <form id="assessmentForm">
+
+            <!-- JavaScript에서 체크리스트 문항 생성 -->
+            <div id="assessmentQuestions"></div>
+
+            <button type="submit" class="signup-submit-btn">
+                결과 확인하기
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================
+     FocusGrow 학습 성향 결과 화면
+======================================== -->
+
+<section id="assessmentResultPage"
+         class="assessment-result-page" hidden>
+
+    <div class="signup-logo">
+        <h1>FocusGrow</h1>
+        <p>나만의 성장 여정을 시작해 보세요!</p>
+    </div>
+
+    <div class="assessment-result-box">
+
+        <h2>나의 학습 지원 단계</h2>
+
+        <div id="assessmentCharacter"></div>
+
+        <h3 id="assessmentLevel"></h3>
+
+        <p id="assessmentResultDescription"></p>
+
+        <div class="assessment-recommendation">
+
+            <h3>나에게 맞는 학습 방법</h3>
+
+            <p>
+                추천 집중 시간:
+                <strong id="recommendedFocusTime"></strong>
+            </p>
+
+            <p id="recommendedStudyMethod"></p>
+
+        </div>
+
+
+<!-- 닉네임 설정 영역 -->
+<div class="assessment-nickname">
+
+    <label for="assessmentNickname">
+        나의 닉네임 설정
+    </label>
+
+    <p>FocusGrow에서 사용할 닉네임을 만들어 주세요!</p>
+
+    <input
+        type="text"
+        id="assessmentNickname"
+        placeholder="닉네임을 입력해 주세요."
+        maxlength="20"
+        autocomplete="nickname"
+        required
+    >
+
+</div>
+
+
+        <button type="button"
+                id="assessmentCompleteBtn"
+                class="signup-submit-btn">
+            나의 공부방 시작하기
+        </button>
+
+    </div>
+
+</section>
+
+
 
     <!-- 상단 영역 -->
     <header class="header">
@@ -586,11 +686,71 @@
 
 </section>
 
+
+<!-- ========================================
+     FocusGrow 게시판 화면
+======================================== -->
+
+<section class="card board-page" id="boardPage" hidden>
+
+    <div class="board-header">
+        <h2>💬 게시판</h2>
+        <p>함께 공부하고 서로 응원해 보세요.</p>
+    </div>
+
+    <div class="board-category">
+
+        <button type="button" class="board-category-btn">
+            <span class="board-icon">🌱</span>
+            <span class="board-info">
+                <strong>자유게시판</strong>
+                <small>자유롭게 이야기를 나누어요.</small>
+            </span>
+        </button>
+
+        <button type="button" class="board-category-btn">
+            <span class="board-icon">🏆</span>
+            <span class="board-info">
+                <strong>성공 후기</strong>
+                <small>오늘 달성한 목표를 공유해요.</small>
+            </span>
+        </button>
+
+        <button type="button" class="board-category-btn">
+            <span class="board-icon">💌</span>
+            <span class="board-info">
+                <strong>실패 후기</strong>
+                <small>서로의 어려움을 공유하고 응원해요.</small>
+            </span>
+        </button>
+
+    </div>
+
+</section>
+
+
     <nav class="top-menu">
-        <a href="#" class="menu-item active" data-menu="home">🏠 홈</a>
-        <a href="#" class="menu-item" data-menu="goal">🎯 목표 설정</a>
-        <a href="#" class="menu-item" data-menu="record">📊 기록 조회</a>
+        <a href="#" class="menu-item active" data-menu="home">
+            <span class="menu-icon">🏠</span>
+            <span>홈</span>
+        </a>
+
+        <a href="#" class="menu-item" data-menu="goal">
+            <span class="menu-icon">🎯</span>
+            <span>목표 설정</span>
+        </a>
+
+        <a href="#" class="menu-item" data-menu="record">
+            <span class="menu-icon">📊</span>
+            <span>기록 조회</span>
+        </a>
+
+        <a href="#" class="menu-item" data-menu="board">
+            <span class="menu-icon">💬</span>
+            <span>게시판</span>
+        </a>
     </nav>
+
 
 </div>
 
