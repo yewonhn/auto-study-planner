@@ -582,8 +582,10 @@ roomUnlocks.forEach(item => {
 
 // 홈 화면에 있는 영역들
 const homeSections = document.querySelectorAll(
-    ".room-section, .card:not(.goal-page):not(.timer-page):not(.record-page):not(.my-page)"
+    ".room-section, .card:not(.goal-page):not(.timer-page):not(.record-page):not(.my-page):not(.board-page)"
 );
+
+const boardPage = document.getElementById("boardPage");
 
 // 목표 설정 화면
 const goalPage = document.getElementById("goalPage");
@@ -603,10 +605,9 @@ function showPage(pageName) {
     });
 
     goalPage.hidden = true;
-
     timerPage.hidden = true;
-
     recordPage.hidden = true;
+    boardPage.hidden = true;
 
     // 메뉴 선택 표시 초기화
     menuItems.forEach((menu) => {
@@ -647,6 +648,14 @@ function showPage(pageName) {
         renderStudyRecords();
 
     }
+
+    // 게시판 화면
+    else if (pageName === "board") {
+
+        boardPage.hidden = false;
+
+    }
+
 
     window.scrollTo(0, 0);
 }

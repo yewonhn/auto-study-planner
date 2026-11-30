@@ -2118,3 +2118,120 @@ body {
     box-shadow: 0 0 0 3px rgba(86, 123, 86, 0.12);
 }
 
+
+/* ========================================
+   FocusGrow 하단 고정 메뉴
+======================================== */
+
+.app {
+    padding-bottom: 110px;
+}
+
+.top-menu {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    z-index: 100;
+    margin: 0;
+    padding: 12px 12px 18px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    background-color: #fffdf8;
+    border-top: 1px solid #e6dac8;
+    box-shadow: 0 -4px 15px rgba(70, 50, 30, 0.08);
+    display: flex;
+    gap: 6px;
+}
+
+.menu-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 4px;
+    font-size: 11px;
+    border-radius: 12px;
+}
+
+.menu-icon {
+    font-size: 23px;
+    line-height: 1.2;
+}
+
+.menu-item.active {
+    background-color: #567b56;
+    color: white;
+}
+
+
+/* ========================================
+   FocusGrow 게시판 화면
+======================================== */
+
+.board-page {
+    padding: 22px 18px;
+}
+
+.board-header h2 {
+    color: #456a45;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.board-header p {
+    font-size: 13px;
+    color: #8b7b6b;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.board-category {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.board-category-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 20px 15px;
+    border: 1px solid #e6dac8;
+    border-radius: 16px;
+    background-color: #fffaf2;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.board-category-btn:hover {
+    background-color: #e6f0df;
+}
+
+.board-icon {
+    font-size: 32px;
+}
+
+.board-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.board-info strong {
+    font-size: 16px;
+    color: #456a45;
+}
+
+.board-info small {
+    font-size: 12px;
+    color: #8b7b6b;
+    line-height: 1.6;
+}
+
+
