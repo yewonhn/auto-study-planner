@@ -191,7 +191,7 @@
     // 5. 서버 공부 시작
     // ========================================
 
-    async function startServerSession() {
+    async function startServerSession(scheduleId) {
 
         const requestedAt = Date.now();
 
@@ -201,8 +201,8 @@
 
             {
                 method: "POST",
-
-                body: JSON.stringify({ scheduleId })            }
+                body: JSON.stringify({ scheduleId })
+            }
 
         );
 
