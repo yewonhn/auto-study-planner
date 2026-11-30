@@ -866,293 +866,243 @@ FocusGrowPlanning.initialize();
 
 
 // ========================================
-// FocusGrow 학습 성향 체크리스트
+// FocusGrow 집중력 Test (20문항, 제안서 v1.4 7-1-1)
+// 가입 직후 1회. 등급은 서버가 계산하고, 화면은 답변과 캐릭터 닉네임만 보낸다.
 // ========================================
 
-// 1. 화면 요소 가져오기
-const assessmentPage =
-    document.getElementById("assessmentPage");
+const assessmentPage = document.getElementById("assessmentPage");
+const assessmentForm = document.getElementById("assessmentForm");
+const assessmentResultPage = document.getElementById("assessmentResultPage");
+const assessmentCompleteBtn = document.getElementById("assessmentCompleteBtn");
+const assessmentSubmitBtn = document.getElementById("assessmentSubmitBtn");
 
-const assessmentForm =
-    document.getElementById("assessmentForm");
-
-const assessmentResultPage =
-    document.getElementById("assessmentResultPage");
-
-const assessmentCompleteBtn =
-    document.getElementById("assessmentCompleteBtn");
-
-
-// ========================================
-// 2. 체크리스트 문항
-// 서울아산병원 성인 ADHD 자가보고척도 참고
-// 학습 상황에 맞게 재구성
-// ========================================
-
-const assessmentQuestions = [
-    "공부를 시작했지만 끝까지 마무리하지 못하는 경우가 있나요?",
-    "공부할 내용의 순서를 정하거나 계획을 세우기 어려운가요?",
-    "공부해야 할 내용이나 학습 일정을 잊어버리나요?",
-    "어렵거나 부담스러운 공부를 미루는 경우가 있나요?",
-    "공부하는 동안 가만히 앉아 있기 어려운가요?",
-    "공부 중 다른 행동을 하고 싶은 충동을 조절하기 어려운가요?"
-];
-
-
-// ========================================
-// 3. 답변 및 배점 설정
-// ========================================
-
-const assessmentOptions = [
-    { text: "거의 그렇지 않아요", score: 3 },
-    { text: "가끔 그래요", score: 2 },
-    { text: "자주 그래요", score: 1 }
-];
-
-
-// ========================================
-// 4. 계급별 학습 지원 설정
-// ========================================
-
-const rankSettings = [
+// DSM-5 부주의 증상 영역을 참고해 팀이 학습 상황에 맞게 구성한 자가점검 문항 (의학적 진단 도구가 아님)
+const assessmentGroups = [
     {
-        minScore: 6,
-        maxScore: 9,
-        rank: "baby",
+        name: "① 지속 집중",
+        questions: [
+            "강의나 책을 볼 때 10~15분만 지나도 집중이 흐트러진다",
+            "한 과목을 끝까지 하지 못하고 중간에 다른 일로 넘어간다",
+            "글이나 문제를 읽다가 내용을 놓쳐 다시 읽는 일이 잦다",
+            "암기·복습처럼 반복적인 공부는 오래 버티기 어렵다",
+            "수업을 듣다가 다른 생각에 빠져 설명을 놓친다"
+        ]
+    },
+    {
+        name: "② 주의 산만",
+        questions: [
+            "공부 중 휴대폰 알림이 오면 바로 확인한다",
+            "주변 대화나 소음 때문에 공부 흐름이 쉽게 끊긴다",
+            "공부와 상관없는 생각(할 일·걱정)이 자주 떠오른다",
+            "공부하려고 앉았다가 SNS·영상으로 새는 일이 있다",
+            "흐름이 한 번 끊기면 다시 집중하기까지 오래 걸린다"
+        ]
+    },
+    {
+        name: "③ 계획·실행",
+        questions: [
+            "해야 할 공부가 있어도 시작을 계속 미룬다",
+            "과제가 여러 개면 무엇부터 할지 정하기 어렵다",
+            "공부 계획을 세워도 계획대로 지키지 못한다",
+            "걸리는 시간을 짧게 예상해 마감에 쫓기곤 한다",
+            "어렵거나 귀찮은 과제는 마감 직전까지 손대지 않는다"
+        ]
+    },
+    {
+        name: "④ 기억·마무리",
+        questions: [
+            "과제 마감일이나 시험 일정을 잊어버린 적이 있다",
+            "필기·자료·준비물을 자주 빠뜨리거나 잃어버린다",
+            "시작한 과제를 마무리하지 못하고 중간에 손을 놓는다",
+            "문제를 잘못 읽거나 계산 실수 같은 사소한 실수가 잦다",
+            "방금 공부한 내용이나 해야 할 일을 금방 잊어버린다"
+        ]
+    }
+];
+
+const assessmentQuestionCount = assessmentGroups.reduce((sum, group) => sum + group.questions.length, 0);
+
+// ① 매우 그렇다(1점) ~ ⑤ 전혀 아니다(5점). 총점이 높을수록 집중력이 높다.
+const assessmentOptions = [
+    { text: "매우 그렇다", score: 1 },
+    { text: "그렇다", score: 2 },
+    { text: "보통", score: 3 },
+    { text: "아니다", score: 4 },
+    { text: "전혀 아니다", score: 5 }
+];
+
+// 서버가 돌려준 등급(BABY/CHILD/ADULT)에 맞는 안내 문구
+const gradeSettings = {
+    BABY: {
         name: "아기",
         character: "👶",
         focusMinutes: 5,
-        description:
-            "작은 목표부터 하나씩 달성해 보세요.",
-        method:
-            "하나의 학습 목표와 짧은 집중 시간을 추천해요."
+        description: "작은 목표 하나부터 차근차근 시작해 보세요.",
+        method: "하루에 하나의 학습 목표와 짧은 집중 시간을 추천해요."
     },
-    {
-        minScore: 10,
-        maxScore: 13,
-        rank: "teen",
-        name: "청소년",
-        character: "🧑",
+    CHILD: {
+        name: "어린이",
+        character: "🧒",
         focusMinutes: 15,
-        description:
-            "조금씩 학습 범위를 넓혀 보세요.",
-        method:
-            "여러 학습 목표를 나누어 관리해 보세요."
+        description: "과목별로 목표를 하나씩 늘려 보세요.",
+        method: "과목마다 목표를 하나씩 정해 여러 과목을 관리해 보세요."
     },
-    {
-        minScore: 14,
-        maxScore: 18,
-        rank: "adult",
-        name: "어른",
-        character: "👨",
+    ADULT: {
+        name: "성인",
+        character: "🧑",
         focusMinutes: 25,
-        description:
-            "자신에게 맞는 학습 계획을 만들어 보세요.",
-        method:
-            "과목별 세부 목표와 자기주도 학습을 추천해요."
+        description: "카테고리별로 여러 할 일을 묶어 계획해 보세요.",
+        method: "카테고리 안의 할 일을 모두 끝내는 자기주도 학습을 추천해요."
     }
-];
+};
 
-// 현재 사용자의 학습 지원 계급
-let currentStudyRank = null;
-
-
-// ========================================
-// 5. 체크리스트 문항 생성
-// ========================================
-
+// 문항 생성 (영역 제목 + 문항 + 5개 선택지)
 function renderAssessmentQuestions() {
 
-    const container =
-        document.getElementById("assessmentQuestions");
+    const container = document.getElementById("assessmentQuestions");
+    container.replaceChildren();
 
-    container.innerHTML = "";
+    let number = 0;
 
-    assessmentQuestions.forEach((question, index) => {
+    assessmentGroups.forEach(group => {
 
-        // 질문 카드 생성
-        const questionBox =
-            document.createElement("fieldset");
+        const heading = document.createElement("h3");
+        heading.className = "assessment-group-title";
+        heading.textContent = group.name;
+        container.appendChild(heading);
 
-        questionBox.className = "assessment-question";
+        group.questions.forEach(question => {
 
-        // 질문 제목 생성
-        const title = document.createElement("legend");
+            const index = number++;
 
-        title.className = "assessment-question-title";
+            const questionBox = document.createElement("fieldset");
+            questionBox.className = "assessment-question";
 
-        title.textContent = `${index + 1}. ${question}`;
+            const title = document.createElement("legend");
+            title.className = "assessment-question-title";
+            title.textContent = `Q${index + 1}. ${question}`;
+            questionBox.appendChild(title);
 
-        questionBox.appendChild(title);
+            const optionsBox = document.createElement("div");
+            optionsBox.className = "assessment-options assessment-options-scale";
 
-        // 답변 영역 생성
-        const optionsBox = document.createElement("div");
+            assessmentOptions.forEach(option => {
 
-        optionsBox.className = "assessment-options";
+                const label = document.createElement("label");
+                label.className = "assessment-option";
 
-        assessmentOptions.forEach(option => {
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = `question${index}`;
+                radio.value = option.score;
+                radio.required = true;
 
-            const label = document.createElement("label");
+                const text = document.createElement("span");
+                text.textContent = option.text;
 
-            label.className = "assessment-option";
+                label.appendChild(radio);
+                label.appendChild(text);
+                optionsBox.appendChild(label);
+            });
 
-            const radio = document.createElement("input");
-
-            radio.type = "radio";
-            radio.name = `question${index}`;
-            radio.value = option.score;
-            radio.required = true;
-
-            const text = document.createElement("span");
-
-            text.textContent = option.text;
-
-            label.appendChild(radio);
-            label.appendChild(text);
-
-            optionsBox.appendChild(label);
-
+            questionBox.appendChild(optionsBox);
+            container.appendChild(questionBox);
         });
-
-        questionBox.appendChild(optionsBox);
-        container.appendChild(questionBox);
-
     });
-
 }
 
-
-// ========================================
-// 6. 체크리스트 화면으로 이동
-// ========================================
-
+// 집중력 Test 화면 표시
 function showAssessmentPage() {
 
-    // 기존 화면 숨기기
-    document.querySelectorAll(".app > *")
-        .forEach(element => {
-            element.hidden = true;
-        });
+    document.querySelectorAll(".app > *").forEach(element => {
+        element.hidden = true;
+    });
 
-    // 체크리스트 문항 생성
     renderAssessmentQuestions();
+    assessmentForm.reset();
 
-    // 체크리스트 화면 표시
     assessmentPage.hidden = false;
-
     window.scrollTo(0, 0);
 }
 
-
-// ========================================
-// 7. 체크리스트 점수 계산
-// ========================================
-
-assessmentForm.addEventListener("submit", function(event) {
+// 제출: 캐릭터 닉네임 + 20개 답변을 서버로 보내고, 서버가 정한 등급을 보여 준다.
+assessmentForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const formData = new FormData(assessmentForm);
-
-    let totalScore = 0;
-
-    for (let i = 0; i < assessmentQuestions.length; i++) {
-
-        const answer = formData.get(`question${i}`);
-
-        if (answer === null) {
-            alert("모든 질문에 답변해 주세요.");
-            return;
-        }
-
-        totalScore += Number(answer);
-    }
-
-    // 점수에 맞는 계급 찾기
-    currentStudyRank = rankSettings.find(rank =>
-        totalScore >= rank.minScore &&
-        totalScore <= rank.maxScore
-    );
-
-    if (!currentStudyRank) {
-        alert("점수를 다시 확인해 주세요.");
+    if (assessmentSubmitBtn.disabled) {
         return;
     }
 
-    // 결과 화면 표시
-    showAssessmentResult(currentStudyRank);
+    const nickname = document.getElementById("assessmentNickname").value.trim();
 
-});
-
-
-// ========================================
-// 8. 계급 결과 화면 표시
-// ========================================
-
-function showAssessmentResult(result) {
-
-    assessmentPage.hidden = true;
-
-    document.getElementById("assessmentCharacter")
-        .textContent = result.character;
-
-    document.getElementById("assessmentLevel")
-        .textContent = result.name;
-
-    document.getElementById("assessmentResultDescription")
-        .textContent = result.description;
-
-    document.getElementById("recommendedFocusTime")
-        .textContent = result.focusMinutes + "분";
-
-    document.getElementById("recommendedStudyMethod")
-        .textContent = result.method;
-
-    assessmentResultPage.hidden = false;
-
-    window.scrollTo(0, 0);
-}
-
-
-// ========================================
-// 9. 체크리스트 완료 및 홈 화면 이동
-// ========================================
-
-assessmentCompleteBtn.addEventListener("click", function() {
-
-    // 계급 분류 여부 확인
-    if (!currentStudyRank) {
-        return;
-    }
-
-    // 닉네임 입력값 가져오기
-    const nickname = document
-        .getElementById("assessmentNickname")
-        .value.trim();
-
-    // 닉네임 빈칸 검사
     if (nickname === "") {
-        alert("닉네임을 입력해 주세요.");
+        alert("캐릭터 닉네임을 입력해 주세요.");
         document.getElementById("assessmentNickname").focus();
         return;
     }
 
-    // 닉네임 임시 저장
-    localStorage.setItem("focusGrowNickname", nickname);
+    const formData = new FormData(assessmentForm);
+    const answers = [];
 
-    // 체크리스트 화면 및 결과 화면 숨기기
+    for (let i = 0; i < assessmentQuestionCount; i++) {
+
+        const answer = formData.get(`question${i}`);
+
+        if (answer === null) {
+            alert(`${i + 1}번 질문에 답변해 주세요.`);
+            return;
+        }
+
+        answers.push(Number(answer));
+    }
+
+    assessmentSubmitBtn.disabled = true;
+
+    try {
+        const result = await FocusGrowPlanning.submitDiagnosis(answers, nickname);
+        showAssessmentResult(result);
+    } catch (error) {
+        FocusGrowPlanning.showError(error);
+    } finally {
+        assessmentSubmitBtn.disabled = false;
+    }
+});
+
+// 결과 화면 표시 (점수·등급은 서버 응답)
+function showAssessmentResult(result) {
+
+    const setting = gradeSettings[result.grade];
+
+    if (!setting) {
+        alert("등급을 확인할 수 없습니다. 다시 시도해 주세요.");
+        return;
+    }
+
+    assessmentPage.hidden = true;
+
+    document.getElementById("assessmentCharacter").textContent = setting.character;
+    document.getElementById("assessmentLevel").textContent = `${result.characterNickname}님은 ${setting.name} 단계예요`;
+    document.getElementById("assessmentScore").textContent = `집중력 점수 ${result.score}점 (20~100점)`;
+    document.getElementById("assessmentResultDescription").textContent = setting.description;
+    document.getElementById("recommendedFocusTime").textContent = setting.focusMinutes + "분";
+    document.getElementById("recommendedStudyMethod").textContent = setting.method;
+
+    assessmentResultPage.hidden = false;
+    window.scrollTo(0, 0);
+}
+
+// 결과 확인 후 홈 화면으로 이동
+assessmentCompleteBtn.addEventListener("click", async function() {
+
     assessmentPage.hidden = true;
     assessmentResultPage.hidden = true;
 
-    // 입력창 초기화
-    signupForm.reset();
-
-    document.getElementById("assessmentNickname").value = "";
-
-    // 메인 화면 표시
     showMainPage();
 
+    try {
+        await FocusGrowPlanning.refresh();
+    } catch (error) {
+        FocusGrowPlanning.showError(error);
+    }
 });
-
-
-

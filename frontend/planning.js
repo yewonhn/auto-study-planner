@@ -1,9 +1,10 @@
 /* FocusGrow API 연결. 타이머와 픽셀 공부방 상태는 기존 화면 코드가 관리한다. */
 const FocusGrowPlanning = (() => {
     const apiBase = "http://localhost:8081/api";
-    const sessionKey = "focusGrowApiUser";
+    const tokenKey = "focusGrowApiToken";
     const byId = id => document.getElementById(id);
     let user = null;
+    let token = null;
     let selectedGoal = null;
     let editingGoalId = null;
     let listRequest = 0;
@@ -13,8 +14,8 @@ const FocusGrowPlanning = (() => {
     async function request(path, { method = "GET", body, publicApi = false } = {}) {
         const headers = {};
         if (!publicApi) {
-            if (!user) throw new Error("먼저 로그인해 주세요.");
-            headers["X-User-Id"] = String(user.userId);
+            if (!token) throw new Error("먼저 로그인해 주세요.");
+            headers["Authorization"] = "Bearer " + token;
         }
         if (body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -27,6 +28,14 @@ const FocusGrowPlanning = (() => {
             throw new Error("서버에 연결할 수 없습니다. 백엔드 포트 8081과 Live Server 주소를 확인해 주세요.");
         }
         const result = await response.json().catch(() => null);
+        if (response.status === 401 && !publicApi) {
+            // 토큰이 만료됐거나 올바르지 않다: 로그인 상태를 지우고 로그인 화면으로 보낸다.
+            logout();
+            showLoginPage();
+            const expired = new Error(result?.message || "로그인이 필요합니다. 다시 로그인해 주세요.");
+            expired.status = 401;
+            throw expired;
+        }
         if (!response.ok) {
             const error = new Error(result?.message || `요청 실패 (${response.status})`);
             error.status = response.status;
@@ -63,10 +72,16 @@ const FocusGrowPlanning = (() => {
                 method: "POST", publicApi: true,
                 body: { loginId: byId("loginId").value.trim(), password: byId("loginPassword").value }
             });
+            token = result.accessToken;
             user = result.user;
+            sessionStorage.setItem(tokenKey, token);
             restoreUserState();
-            sessionStorage.setItem(sessionKey, String(user.userId));
             byId("loginPassword").value = "";
+            if (result.diagnosisRequired) {
+                // 집중력 Test를 아직 하지 않은 계정은 Test 화면부터 시작한다.
+                showAssessmentPage();
+                return;
+            }
             showMainPage();
             await refresh();
         } catch (error) {
@@ -93,13 +108,17 @@ const FocusGrowPlanning = (() => {
                 showError(new Error("아이디는 영문과 숫자를 모두 포함한 4~20자여야 합니다."));
                 return;
             }
-            await request("/auth/signup", {
+            const result = await request("/auth/signup", {
                 method: "POST", publicApi: true,
                 body: { loginId, password }
             });
             form.reset();
-            byId("loginId").value = loginId;
-            showLoginPage();
+            // 가입하면 바로 로그인된 상태로 집중력 Test 화면으로 이동한다.
+            token = result.accessToken;
+            user = { userId: result.userId, loginId: result.loginId };
+            sessionStorage.setItem(tokenKey, token);
+            restoreUserState();
+            showAssessmentPage();
         } catch (error) {
             showError(error);
         } finally {
@@ -302,7 +321,8 @@ const FocusGrowPlanning = (() => {
         FocusGrowTimer.resetUser();
         user = null;
         studySummary = { totalStudyTime: 0, completedGoals: 0, records: [] };
-        sessionStorage.removeItem(sessionKey);
+        sessionStorage.removeItem(tokenKey);
+        token = null;
         listRequest++;
         detailRequest++;
         previewRequest++;
@@ -323,12 +343,15 @@ const FocusGrowPlanning = (() => {
         byId("schedulePreviewBtn").addEventListener("click", () => preview().catch(showError));
         byId("scheduleReplanBtn").addEventListener("click", () => replan().catch(showError));
 
-        const userId = Number(sessionStorage.getItem(sessionKey));
-        if (!Number.isSafeInteger(userId) || userId <= 0) return;
-        user = { userId };
+        token = sessionStorage.getItem(tokenKey);
+        if (!token) return;
         try {
             user = await request("/users/me");
             restoreUserState();
+            if (user.diagnosisRequired) {
+                showAssessmentPage();
+                return;
+            }
             showMainPage();
             await refresh();
         } catch (error) {
@@ -352,5 +375,19 @@ const FocusGrowPlanning = (() => {
         FocusGrowTimer.resetUser();
     }
 
-    return { userId: () => user?.userId, initialize, login, signup, logout, complete, showError, nickname: () => user?.nickname || "FocusGrow 사용자" };
+    // 집중력 Test 제출(가입 직후 1회). 등급은 서버가 계산해서 돌려준다.
+    async function submitDiagnosis(answers, characterNickname) {
+        const result = await request("/users/me/diagnosis", {
+            method: "POST", body: { answers, characterNickname }
+        });
+        user = { ...user, grade: result.grade, characterNickname: result.characterNickname, diagnosisRequired: false };
+        return result;
+    }
+
+    return {
+        userId: () => user?.userId, initialize, login, signup, logout, complete, showError, refresh, submitDiagnosis,
+        nickname: () => user?.characterNickname || "FocusGrow 사용자",
+        grade: () => user?.grade || null,
+        characterNickname: () => user?.characterNickname || ""
+    };
 })();

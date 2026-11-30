@@ -10,13 +10,11 @@ public class SignupResponse {
     private final String loginId;
     private final String accessToken;
     private final boolean diagnosisRequired;
-    private final String diagnosisToken;
 
-    public SignupResponse(User user, String accessToken, String diagnosisToken) {
+    public SignupResponse(User user, String accessToken) {
         this.userId = user.getUserId();
         this.loginId = user.getLoginId();
         this.accessToken = accessToken;
         this.diagnosisRequired = !user.isDiagnosisCompleted();
-        this.diagnosisToken = diagnosisToken;
     }
 }

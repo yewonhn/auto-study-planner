@@ -24,14 +24,10 @@ CREATE TABLE USER (
     diagnosis_score INT NULL,
     grade VARCHAR(5) NULL,
     character_nickname VARCHAR(50) NULL,
-    diagnosis_token_hash VARCHAR(64) NULL,
-    access_token_hash VARCHAR(64) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (user_id),
-    UNIQUE KEY uk_user_login_id (login_id),
-    UNIQUE KEY uk_user_diagnosis_token_hash (diagnosis_token_hash),
-    UNIQUE KEY uk_user_access_token_hash (access_token_hash)
+    UNIQUE KEY uk_user_login_id (login_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 목표

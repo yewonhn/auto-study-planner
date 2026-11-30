@@ -1,4 +1,6 @@
 package com.focusgrow.backend.schedule;
+import com.focusgrow.backend.common.AuthUserId;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.*;
 import java.time.*;
 import java.util.List;
@@ -8,11 +10,11 @@ public class ScheduleController {
  private final Clock clock;
  public ScheduleController(ScheduleService service,Clock clock){this.service=service;this.clock=clock;}
  @GetMapping("/today")
- public TodayResponse today(@RequestHeader(value="X-User-Id") Long userId){
+ public TodayResponse today(@Parameter(hidden = true) @AuthUserId Long userId){
   return new TodayResponse(LocalDate.now(clock),service.today(userId).stream().map(Item::new).toList());
  }
  @GetMapping("/goal/{goalId}")
- public List<GoalScheduleItem> forGoal(@RequestHeader("X-User-Id") Long userId, @PathVariable Long goalId) {
+ public List<GoalScheduleItem> forGoal(@Parameter(hidden = true) @AuthUserId Long userId, @PathVariable Long goalId) {
   return service.forGoal(userId, goalId).stream().map(GoalScheduleItem::new).toList();
  }
 
@@ -23,7 +25,7 @@ public class ScheduleController {
  }
 
  @PatchMapping("/{scheduleId}/complete")
- public CompleteResponse complete(@RequestHeader(value="X-User-Id") Long userId,@PathVariable Long scheduleId,
+ public CompleteResponse complete(@Parameter(hidden = true) @AuthUserId Long userId,@PathVariable Long scheduleId,
    @RequestBody(required=false) CompleteRequest request){
   var s=service.complete(userId,scheduleId,request == null ? null : request.minutes());
   return new CompleteResponse(s.getScheduleId(),s.isCompleted(),s.getCompletedAt());

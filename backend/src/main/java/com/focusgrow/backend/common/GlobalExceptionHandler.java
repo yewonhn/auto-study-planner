@@ -43,8 +43,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponse> handleConflict(ConflictException e) { return build(HttpStatus.CONFLICT, e.getMessage()); }
-    @ExceptionHandler(org.springframework.web.bind.MissingRequestHeaderException.class)
-    public ResponseEntity<ErrorResponse> handleMissingHeader(Exception e) { return build(HttpStatus.BAD_REQUEST, "X-User-Id 헤더가 필요합니다."); }
 
     @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingParameter(Exception e) { return build(HttpStatus.BAD_REQUEST, "필수 조회 조건이 없습니다."); }
