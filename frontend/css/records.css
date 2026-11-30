@@ -1,0 +1,220 @@
+
+/* ========================================
+   1. 학습 기록 화면
+======================================== */
+
+.record-page {
+    --record-bg: #f6f0e6;
+    --record-track: #e7e0d5;
+    --record-summary-text: #345734;
+    --chart-bar-height: 130px;
+
+    padding: 22px 18px;
+}
+
+.record-header h2 {
+    margin-bottom: 10px;
+    font-size: 22px;
+    color: var(--color-primary-dark);
+}
+
+.record-header p {
+    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+
+/* ========================================
+   2. 오늘의 학습 요약
+======================================== */
+
+.record-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.record-summary-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 18px 14px;
+    border-radius: 14px;
+    background-color: var(--color-primary-light);
+}
+
+.record-summary-item span {
+    font-size: 13px;
+    color: var(--color-primary-dark);
+}
+
+.record-summary-item strong {
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+    color: var(--record-summary-text);
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   3. 학습 기록 영역
+======================================== */
+
+.record-section {
+    margin-top: 24px;
+}
+
+.record-section h3 {
+    margin-bottom: 18px;
+    font-size: 16px;
+    color: var(--text-label);
+}
+
+
+/* ========================================
+   4. 최근 7일 학습 그래프
+======================================== */
+
+.weekly-study-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 8px;
+
+    min-height: 220px;
+    padding: 20px 10px 14px;
+
+    border-radius: 14px;
+    background-color: var(--record-bg);
+}
+
+/* 날짜별 그래프 */
+
+.weekly-bar-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+/* 날짜 및 공부 시간 */
+
+.weekly-bar-time,
+.weekly-bar-date {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* 그래프 배경 */
+
+.weekly-bar-track {
+    display: flex;
+    align-items: flex-end;
+
+    width: 100%;
+    max-width: 28px;
+    height: var(--chart-bar-height);
+
+    overflow: hidden;
+    border-radius: 7px;
+    background-color: var(--record-track);
+}
+
+/* 실제 공부 시간 막대 */
+
+.weekly-bar-fill {
+    width: 100%;
+    height: 0;
+
+    border-radius: 7px;
+    background-color: var(--color-accent);
+
+    transition: height var(--transition-normal);
+}
+
+
+/* ========================================
+   5. 날짜별 학습 기록
+======================================== */
+
+.study-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.study-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 15px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--record-bg);
+}
+
+.study-history-date {
+    font-size: 13px;
+    color: var(--text-label);
+}
+
+.study-history-time {
+    font-size: 14px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-primary-dark);
+}
+
+
+/* ========================================
+   6. 학습 기록이 없는 경우
+======================================== */
+
+.record-empty {
+    padding: 20px 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+    color: var(--text-light);
+}
+
+
+/* ========================================
+   7. 작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+    .weekly-study-chart {
+        gap: 4px;
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+
+    .weekly-bar-time,
+    .weekly-bar-date {
+        font-size: 10px;
+    }
+}
+
+
+/* ========================================
+   8. 접근성
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .weekly-bar-fill {
+        transition: none;
+    }
+}

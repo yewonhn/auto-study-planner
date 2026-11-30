@@ -1,0 +1,105 @@
+
+<!-- ========================================
+     FocusGrow 집중 공부 스톱워치
+======================================== -->
+
+<section class="card timer-page"
+         id="timerPage" hidden>
+
+    <!-- 타이머 제목 -->
+    <div class="timer-header">
+
+        <h2>📚 집중 공부 시간</h2>
+
+        <p>오늘도 조금씩 성장해 봐요!</p>
+
+    </div>
+
+
+    <!-- 현재 공부 상태 -->
+    <div class="timer-status" id="timerStatus">
+
+        🌱 집중할 준비가 되었어요!
+
+    </div>
+
+
+    <!-- 공부 경과 시간 -->
+    <div class="timer-display" id="timerDisplay">
+
+        00:00:00
+
+    </div>
+
+
+    <!-- 실시간 경험치 표시 -->
+    <div class="timer-exp-info">
+
+        <span>🌱 공부 중 획득 경험치</span>
+
+        <strong id="timerEarnedExp">
+            +0 EXP
+        </strong>
+
+    </div>
+
+
+    <!-- 경험치 진행 게이지 -->
+    <div class="timer-progress">
+
+        <div
+            class="timer-progress-bar"
+            id="timerProgressBar"
+            style="width: 0%;">
+
+        </div>
+
+    </div>
+
+
+    <!-- 타이머 조작 버튼 -->
+    <div class="timer-buttons">
+
+        <button
+            type="button"
+            class="timer-pause-btn"
+            id="pauseTimerBtn">
+
+            ⏸ 일시정지
+
+        </button>
+
+        <button
+            type="button"
+            class="timer-end-btn"
+            id="endTimerBtn">
+
+            ⏹ 공부 종료
+
+        </button>
+
+    </div>
+
+
+    <!-- 타이머 화면 캐릭터 -->
+    <div class="timer-character">
+
+        <img
+            src="assets/pixel/character_study.png"
+            id="timerCharacterImage"
+            alt="공부하는 캐릭터"
+        >
+
+        <p>캐릭터가 함께 공부하고 있어요!</p>
+
+    </div>
+
+
+    <!-- 공부 유지 안내 -->
+    <p class="timer-navigation-notice">
+
+        다른 화면으로 이동해도 공부 시간은 유지돼요.
+
+    </p>
+
+</section>

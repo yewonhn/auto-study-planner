@@ -1,0 +1,323 @@
+
+/* ========================================
+   1. 시작 화면 (Welcome)
+======================================== */
+
+.welcome-page {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background: url("../assets/pixel/welcome-background.png")
+                center / cover no-repeat;
+    overflow: hidden;
+}
+
+.welcome-background {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12vh 20px 35px;
+}
+
+/* 시작 화면 로고 */
+
+.welcome-logo {
+    text-align: center;
+    z-index: 2;
+}
+
+.welcome-sprout {
+    font-size: 45px;
+    margin-bottom: 8px;
+}
+
+.welcome-logo h1 {
+    font-size: clamp(32px, 8vw, 48px);
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: #fff2cc;
+    -webkit-text-stroke: 1.5px #302015;
+
+    text-shadow:
+        3px 3px 0 #302015,
+        -1px -1px 0 #302015,
+        0 4px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* 시작 화면 버튼 */
+
+.welcome-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    z-index: 2;
+}
+
+.welcome-login-btn,
+.welcome-signup-btn {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid;
+    border-radius: var(--radius-md);
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.welcome-login-btn {
+    border-color: #1d593b;
+    background-color: #238052;
+    color: var(--text-white);
+}
+
+.welcome-signup-btn {
+    border-color: #ead4b2;
+    background-color: #fff2d8;
+    color: #38251e;
+}
+
+/* 또는 구분선 */
+
+.welcome-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+    color: #fff2d8;
+    font-size: 15px;
+}
+
+.welcome-divider::before,
+.welcome-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #fff2d8;
+}
+
+/* 소셜 로그인 */
+
+.welcome-social {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+}
+
+.welcome-social button {
+    width: 58px;
+    height: 58px;
+    border: none;
+    border-radius: 14px;
+    background-color: var(--text-white);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.welcome-social .social-google {
+    color: #4285f4;
+    font-size: 30px;
+}
+
+.welcome-social .social-apple {
+    color: #222;
+    font-size: 13px;
+}
+
+.welcome-social .social-kakao {
+    background-color: #fee500;
+    color: #3c1e1e;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   2. 로그인 및 회원가입 공통 레이아웃
+======================================== */
+
+.login-page,
+.signup-page {
+    min-height: 100vh;
+    padding: 45px 20px;
+    background-color: var(--bg-app);
+}
+
+/* 공통 로고 */
+
+.login-logo,
+.signup-logo {
+    text-align: center;
+}
+
+.login-logo h1,
+.signup-logo h1 {
+    margin-bottom: 10px;
+    color: var(--color-primary);
+}
+
+.login-logo p,
+.signup-logo p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* 공통 카드 */
+
+.login-box,
+.signup-box {
+    padding: 28px 22px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-card);
+    box-shadow: 0 5px 18px rgba(70, 50, 30, 0.08);
+}
+
+.login-box h2,
+.signup-box h2 {
+    margin-bottom: 10px;
+    font-size: 23px;
+    color: var(--color-primary-dark);
+}
+
+.login-description,
+.signup-description {
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+
+/* ========================================
+   3. 공통 입력창
+======================================== */
+
+.login-input-group,
+.signup-input-group {
+    margin-bottom: 20px;
+}
+
+.login-input-group label,
+.signup-input-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-label);
+}
+
+.login-input-group input,
+.signup-input-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-input);
+    font-size: 14px;
+    outline: none;
+}
+
+.login-input-group input:focus,
+.signup-input-group input:focus {
+    border-color: var(--color-primary);
+}
+
+
+/* ========================================
+   4. 공통 제출 버튼
+======================================== */
+
+.login-btn,
+.signup-submit-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+    color: var(--text-white);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-btn:hover,
+.signup-submit-btn:hover {
+    background-color: var(--color-primary-dark);
+}
+
+
+/* ========================================
+   5. 공통 하단 안내
+======================================== */
+
+.login-footer,
+.signup-footer {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.login-footer p,
+.signup-footer p {
+    margin-bottom: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.login-footer button,
+.signup-footer button {
+    border: none;
+    background: none;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   6. 로그인 전용 디자인
+======================================== */
+
+.login-page {
+    text-align: center;
+}
+
+.login-logo h1 {
+    font-size: 36px;
+}
+
+.login-character {
+    margin: 30px auto;
+}
+
+.login-character img {
+    width: 130px;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.login-box {
+    text-align: left;
+}
+
+
+/* ========================================
+   7. 회원가입 전용 디자인
+======================================== */
+
+.signup-logo {
+    margin-bottom: 30px;
+}
+
+.signup-sprout {
+    margin-bottom: 8px;
+    font-size: 40px;
+}
+
+.signup-logo h1 {
+    font-size: 34px;
+    font-weight: 900;
+}

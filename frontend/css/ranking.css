@@ -1,0 +1,575 @@
+
+/* ========================================
+   1. 리그 순위 화면
+======================================== */
+
+.ranking-page {
+    padding: 22px 18px;
+}
+
+.ranking-header h2 {
+    margin-bottom: 12px;
+    font-size: 23px;
+    color: var(--color-primary-dark, #456a45);
+}
+
+.ranking-header p {
+    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-muted, #8b7b6b);
+}
+
+
+/* ========================================
+   2. 통합 리그 상단 카드
+======================================== */
+
+.ranking-my-league {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    padding: 20px;
+    margin-bottom: 14px;
+
+    border: 1px solid var(--border-color, #ded6c8);
+    border-radius: 18px;
+
+    background: linear-gradient(
+        135deg,
+        #e6f0df,
+        #f4f5e8
+    );
+}
+
+.ranking-league-icon {
+    flex-shrink: 0;
+    font-size: 42px;
+}
+
+.ranking-league-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ranking-league-info small {
+    font-size: 11px;
+    color: #71866b;
+}
+
+.ranking-league-info strong {
+    font-size: 19px;
+    color: #456a45;
+}
+
+
+/* ========================================
+   3. 참여 계급 표시
+======================================== */
+
+.ranking-grade-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 16px;
+}
+
+.ranking-grade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+
+/* 아기 계급 */
+
+.ranking-grade[data-grade="BABY"] {
+    background-color: #f5ead5;
+    color: #9b7944;
+}
+
+
+/* 어린이 계급 */
+
+.ranking-grade[data-grade="CHILD"] {
+    background-color: #e0eaf5;
+    color: #53769b;
+}
+
+
+/* 성인 계급 */
+
+.ranking-grade[data-grade="ADULT"] {
+    background-color: #e1eddb;
+    color: #456a45;
+}
+
+
+/* ========================================
+   4. 순위 산정 기준 안내
+======================================== */
+
+.ranking-notice {
+    margin-bottom: 24px;
+    padding: 13px;
+
+    border-radius: 12px;
+    background-color: var(--bg-soft, #f1eadf);
+
+    color: var(--text-secondary, #756553);
+    font-size: 12px;
+    line-height: 1.8;
+
+    word-break: keep-all;
+}
+
+
+/* ========================================
+   5. 본인 순위 카드
+======================================== */
+
+.ranking-my-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    margin-bottom: 26px;
+    padding: 18px 12px;
+
+    border: 1px solid #83b878;
+    border-radius: 16px;
+    background-color: #edf5e8;
+}
+
+.ranking-my-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+    min-width: 0;
+    padding: 6px;
+}
+
+.ranking-my-stat + .ranking-my-stat {
+    border-left: 1px solid #cbdcc4;
+}
+
+.ranking-my-stat span {
+    font-size: 12px;
+    color: #567b56;
+}
+
+.ranking-my-stat strong {
+    color: #456a45;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   6. TOP 10 목록 상단
+======================================== */
+
+.ranking-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.ranking-list-header h3 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--color-primary-dark, #456a45);
+}
+
+.ranking-list-header span {
+    font-size: 11px;
+    color: var(--text-muted, #8b7b6b);
+}
+
+
+/* ========================================
+   7. 순위 목록
+======================================== */
+
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 14px 12px;
+
+    border: 1px solid var(--border-color, #ded6c8);
+    border-radius: 14px;
+    background-color: var(--bg-card, #fffdf8);
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* ========================================
+   8. 순위 숫자 및 메달
+======================================== */
+
+.ranking-position {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+
+    color: var(--text-secondary, #756553);
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.ranking-item[data-rank="1"] {
+    border-color: #e2c46b;
+    background-color: #fff7df;
+}
+
+.ranking-item[data-rank="2"] {
+    border-color: #c9cdd1;
+    background-color: #f3f5f7;
+}
+
+.ranking-item[data-rank="3"] {
+    border-color: #d6ab88;
+    background-color: #fcf0e5;
+}
+
+.ranking-item[data-rank="1"] .ranking-position,
+.ranking-item[data-rank="2"] .ranking-position,
+.ranking-item[data-rank="3"] .ranking-position {
+    font-size: 24px;
+}
+
+
+/* ========================================
+   9. 사용자 캐릭터
+======================================== */
+
+.ranking-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    background-color: #f1eadf;
+
+    font-size: 24px;
+}
+
+.ranking-avatar img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    image-rendering: pixelated;
+}
+
+
+/* ========================================
+   10. 사용자 닉네임 및 계급
+======================================== */
+
+.ranking-user-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 5px;
+    min-width: 0;
+}
+
+.ranking-nickname {
+    max-width: 100%;
+
+    color: var(--text-main, #3e342b);
+    font-size: 13px;
+    font-weight: bold;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ranking-user-info .ranking-grade {
+    padding: 3px 7px;
+    font-size: 10px;
+}
+
+
+/* ========================================
+   11. 타이머 누적 공부 시간
+======================================== */
+
+.ranking-study-time {
+    flex-shrink: 0;
+
+    color: var(--color-primary-dark, #456a45);
+    font-size: 13px;
+    font-weight: bold;
+    text-align: right;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ========================================
+   12. 본인 순위 강조
+======================================== */
+
+.ranking-item.is-mine {
+    border-color: #83b878;
+
+    background-color: #e6f0df;
+
+    box-shadow: inset 3px 0 0 #83b878;
+}
+
+.ranking-me-label {
+    display: inline-block;
+
+    margin-left: 4px;
+    padding: 2px 5px;
+
+    border-radius: 5px;
+    background-color: #567b56;
+
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   13. TOP 10 밖의 본인 순위
+======================================== */
+
+.ranking-my-outside {
+    margin-top: 18px;
+    padding-top: 18px;
+
+    border-top: 1px dashed #c5d5bc;
+}
+
+.ranking-my-outside-title {
+    margin-bottom: 10px;
+
+    font-size: 12px;
+    font-weight: bold;
+    color: #567b56;
+}
+
+
+/* ========================================
+   14. 빈 목록 및 로딩 상태
+======================================== */
+
+.ranking-empty,
+.ranking-loading,
+.ranking-error {
+    padding: 30px 14px;
+
+    border-radius: 14px;
+    background-color: var(--bg-soft, #f1eadf);
+
+    color: var(--text-muted, #8b7b6b);
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.ranking-empty span {
+    display: block;
+
+    margin-bottom: 12px;
+
+    font-size: 36px;
+}
+
+.ranking-empty strong {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    color: var(--color-primary-dark, #456a45);
+}
+
+.ranking-empty p {
+    margin: 0;
+    font-size: 12px;
+}
+
+
+/* ========================================
+   15. 순위 새로고침
+======================================== */
+
+.ranking-refresh-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.ranking-updated-at {
+    font-size: 11px;
+    color: var(--text-muted, #8b7b6b);
+}
+
+.ranking-refresh-btn {
+    padding: 9px 12px;
+
+    border: 1px solid var(--border-color, #ded6c8);
+    border-radius: 8px;
+    background-color: var(--bg-input, #fffaf2);
+
+    color: var(--color-primary-dark, #456a45);
+    font-size: 11px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.ranking-refresh-btn:hover {
+    background-color: #e6f0df;
+}
+
+.ranking-refresh-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ranking-refresh-btn:focus-visible {
+    outline: 2px solid #567b56;
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   16. 로컬 테스트 안내
+======================================== */
+
+.ranking-local-notice {
+    margin-top: 18px;
+    padding: 12px;
+
+    border-radius: 10px;
+    background-color: var(--bg-soft, #f1eadf);
+
+    color: var(--text-muted, #8b7b6b);
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+
+/* ========================================
+   17. 숨김 처리
+======================================== */
+
+.ranking-page[hidden],
+.ranking-page [hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   18. 모바일 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    .ranking-page {
+        padding: 20px 14px;
+    }
+
+    .ranking-item {
+        gap: 7px;
+        padding: 12px 8px;
+    }
+
+    .ranking-avatar {
+        width: 34px;
+        height: 34px;
+
+        font-size: 20px;
+    }
+
+    .ranking-position {
+        width: 24px;
+        font-size: 14px;
+    }
+
+    .ranking-nickname {
+        font-size: 12px;
+    }
+
+    .ranking-study-time {
+        font-size: 11px;
+    }
+
+    .ranking-my-stat strong {
+        font-size: 18px;
+    }
+
+    .ranking-league-info strong {
+        font-size: 17px;
+    }
+
+}
+
+
+/* ========================================
+   19. 애니메이션 접근성
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ranking-item {
+        transition: none;
+    }
+
+}

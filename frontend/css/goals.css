@@ -1,0 +1,728 @@
+
+/* ========================================
+   1. 목표 설정 공통 디자인 변수
+======================================== */
+
+.goal-page {
+    --goal-radius: 16px;
+    --goal-border: #cfe2c5;
+    --goal-preview-bg: #f6f0e6;
+    --goal-summary-text: #345734;
+    --calendar-day-height: 37px;
+
+    padding: 20px;
+}
+
+
+/* ========================================
+   2. 계급별 목표 설정 안내
+======================================== */
+
+.grade-goal-header {
+    margin-bottom: 20px;
+}
+
+.grade-goal-header .study-rank-badge {
+    margin-bottom: 14px;
+}
+
+.goal-description {
+    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.grade-goal-notice {
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+    line-height: 1.7;
+}
+
+.grade-goal-notice p {
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+.goal-limit {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    background-color: var(--bg-card);
+    font-size: 13px;
+}
+
+
+/* ========================================
+   3. 목표 입력창
+======================================== */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-label);
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-input);
+
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(86, 123, 86, 0.12);
+}
+
+/* 학습량, 단위, 시작일, 종료일 */
+
+.plan-input-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.plan-input-row .form-group {
+    min-width: 0;
+}
+
+.plan-input-row input[type="date"] {
+    padding: 12px 8px;
+    font-size: 13px;
+}
+
+
+/* ========================================
+   4. 학습 계획 관리 탭
+======================================== */
+
+.plan-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.plan-tab {
+    flex: 1;
+    padding: 14px 8px;
+
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-neutral);
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.plan-tab.active {
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+
+/* ========================================
+   5. 공부 기간 및 달력 공통 카드
+======================================== */
+
+.plan-date-box,
+.plan-calendar-box {
+    margin-bottom: 18px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--goal-radius);
+    background-color: var(--bg-input);
+}
+
+.plan-date-box {
+    padding: 16px;
+}
+
+.plan-calendar-box {
+    padding: 15px 12px;
+}
+
+.plan-date-box h3,
+.plan-calendar-box h3,
+.plan-preview h3 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: var(--color-primary-dark);
+}
+
+.plan-date-box p,
+.plan-calendar-box p {
+    margin-bottom: 18px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+
+/* ========================================
+   6. React 달력
+======================================== */
+
+/* 연도 및 월 */
+
+.plan-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.plan-calendar-header strong {
+    font-size: 16px;
+    color: var(--color-primary-dark);
+}
+
+/* 이전 달, 다음 달 */
+
+.plan-calendar-header button {
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 10px;
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary-dark);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.plan-calendar-header button:hover {
+    background-color: var(--goal-border);
+}
+
+/* 달력 공통 7열 구조 */
+
+.calendar-weekdays,
+.plan-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.calendar-weekdays span {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-muted);
+}
+
+/* 일요일 및 토요일 */
+
+.calendar-weekdays span:first-child {
+    color: #b76e6e;
+}
+
+.calendar-weekdays span:last-child {
+    color: #6885a1;
+}
+
+/* 날짜 버튼 */
+
+.calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    height: var(--calendar-day-height);
+
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background-color: var(--bg-soft);
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* 공부 예정 날짜 */
+
+.calendar-day.in-range {
+    border-color: var(--color-accent);
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+}
+
+/* 공부 제외 날짜 */
+
+.calendar-day.excluded {
+    border-color: var(--border-input);
+    background-color: #eee7dc;
+    color: #ad9e8e;
+    text-decoration: line-through;
+}
+
+/* 공부 기간 밖의 날짜 */
+
+.calendar-day:disabled {
+    border-color: transparent;
+    background-color: transparent;
+    color: #c8bcae;
+    cursor: default;
+}
+
+/* 달력 빈칸 */
+
+.calendar-empty {
+    height: var(--calendar-day-height);
+}
+
+
+/* ========================================
+   7. 학습량 자동 배분 결과
+======================================== */
+
+.plan-summary {
+    margin-bottom: 20px;
+    padding: 18px;
+    border: 1px solid var(--goal-border);
+    border-radius: var(--goal-radius);
+    background-color: var(--color-primary-light);
+}
+
+.plan-summary h3 {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--color-primary);
+}
+
+/* 계급별 하루 학습량 */
+
+#babyDailyAmount,
+#childDailyAmount,
+#adultDailyAmount {
+    display: block;
+    margin-bottom: 18px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.8;
+    color: var(--goal-summary-text);
+    overflow-wrap: anywhere;
+}
+
+.plan-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 10px 0;
+    border-bottom: 1px solid #d1e1c9;
+
+    font-size: 13px;
+    color: var(--color-primary-dark);
+}
+
+.plan-summary-row:last-child {
+    border-bottom: none;
+}
+
+.plan-summary-row span:last-child,
+.plan-summary-row strong {
+    font-weight: bold;
+}
+
+
+/* ========================================
+   8. 날짜별 학습 계획 미리보기
+======================================== */
+
+.plan-preview {
+    margin-bottom: 15px;
+    padding: 15px;
+    border-radius: var(--goal-radius);
+    background-color: var(--goal-preview-bg);
+}
+
+#babyDailyPlanList,
+#childDailyPlanList,
+#adultDailyPlanList,
+.saved-plan-days {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.daily-plan-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 12px;
+    border: 1px solid #eee7dc;
+    border-radius: 10px;
+    background-color: var(--bg-card);
+
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.daily-plan-item strong {
+    color: var(--color-primary-dark);
+}
+
+.plan-empty {
+    padding: 20px 10px;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+    color: var(--text-light);
+}
+
+
+/* ========================================
+   9. 저장된 학습 계획 목록
+======================================== */
+
+.my-plans-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.my-plans-header h3 {
+    font-size: 16px;
+    color: var(--color-primary-dark);
+}
+
+#babySavedPlanCount,
+#childSavedPlanCount,
+#adultSavedPlanCount {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+/* 저장된 계획 카드 */
+
+.saved-plan-card {
+    margin-bottom: 16px;
+    padding: 18px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--goal-radius);
+    background-color: var(--bg-card);
+}
+
+.saved-plan-title,
+.saved-plan-card h3 {
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--color-primary-dark);
+    overflow-wrap: anywhere;
+}
+
+.saved-plan-date {
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.saved-plan-card p {
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.saved-plan-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.saved-plan-row strong {
+    color: var(--color-primary-dark);
+}
+
+
+/* ========================================
+   10. 저장된 계획 진행률
+======================================== */
+
+.saved-plan-progress {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: #e7e0d5;
+}
+
+.saved-plan-progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background-color: var(--color-accent);
+    transition: width var(--transition-normal);
+}
+
+/* React progress 요소 */
+
+.saved-plan-card progress {
+    width: 100%;
+    height: 12px;
+    accent-color: var(--color-accent);
+}
+
+.saved-plan-detail {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.saved-plan-days {
+    margin-top: 12px;
+}
+
+
+/* ========================================
+   11. 저장된 계획 관리 버튼
+======================================== */
+
+.plan-detail-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+
+    border: none;
+    border-radius: 10px;
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary-dark);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.saved-plan-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.saved-plan-actions button {
+    flex: 1;
+    padding: 12px;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* 수정 버튼 */
+
+.plan-edit-btn,
+.saved-plan-actions button:first-child {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+}
+
+/* 삭제 버튼 */
+
+.plan-delete-btn,
+.saved-plan-actions button:last-child {
+    background-color: var(--color-danger-light);
+    color: var(--color-danger);
+}
+
+
+/* ========================================
+   12. 성인 계급 하위 목표
+======================================== */
+
+.adult-goal-section {
+    margin-bottom: 24px;
+}
+
+.adult-goal-section h3 {
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: var(--color-primary-dark);
+}
+
+.adult-goal-section > p {
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+
+.adult-goal-item {
+    margin-bottom: 14px;
+    padding: 16px;
+    border: 1px solid #dce5d3;
+    border-radius: var(--goal-radius);
+    background-color: #f4f6ee;
+}
+
+/* 하위 목표 추가 */
+
+.adult-add-goal-btn,
+#adultAddGoalBtn {
+    width: 100%;
+    padding: 14px;
+
+    border: 1px dashed #83a578;
+    border-radius: var(--radius-md);
+    background-color: #edf2e5;
+
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+}
+
+/* 하위 목표 삭제 */
+
+.adult-remove-goal-btn {
+    width: 100%;
+    padding: 10px;
+
+    border: none;
+    border-radius: 10px;
+    background-color: var(--color-danger-light);
+
+    color: var(--color-danger);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   13. 어린이 과목 및 성인 카테고리 추가
+======================================== */
+
+#childAddSubjectBtn,
+#adultAddCategoryBtn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+
+    border: 1px dashed var(--color-primary);
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+}
+
+
+/* ========================================
+   14. 목표 저장 및 수정 취소
+======================================== */
+
+#babyGoalSaveBtn,
+#childGoalSaveBtn,
+#adultGoalSaveBtn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 15px;
+
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#babyGoalSaveBtn:hover,
+#childGoalSaveBtn:hover,
+#adultGoalSaveBtn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+#babyGoalCancelBtn,
+#childGoalCancelBtn,
+#adultGoalCancelBtn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-input);
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   15. 작은 화면 대응 및 접근성
+======================================== */
+
+@media (max-width: 360px) {
+    .goal-page {
+        --calendar-day-height: 32px;
+        padding: 14px;
+    }
+
+    .calendar-weekdays,
+    .plan-calendar {
+        gap: 3px;
+    }
+
+    .plan-input-row {
+        gap: 8px;
+    }
+
+    .calendar-day {
+        font-size: 11px;
+    }
+
+    .adult-goal-item {
+        padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saved-plan-progress-fill {
+        transition: none;
+    }
+}

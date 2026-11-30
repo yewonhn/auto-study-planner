@@ -1,0 +1,77 @@
+
+<!-- ========================================
+     FocusGrow 학습 기록 조회 화면
+======================================== -->
+
+<section class="card record-page"
+         id="recordPage" hidden>
+
+    <!-- 기록 조회 제목 -->
+    <div class="record-header">
+
+        <h2>📊 나의 학습 기록</h2>
+
+        <p>꾸준히 쌓아 온 공부 시간을 확인해 보세요!</p>
+
+    </div>
+
+
+    <!-- 오늘의 학습 요약 -->
+    <div class="record-summary">
+
+        <!-- 오늘 공부한 시간 -->
+        <div class="record-summary-item">
+
+            <span>⏰ 오늘 공부한 시간</span>
+
+            <strong id="recordTodayTime">
+                0분
+            </strong>
+
+        </div>
+
+
+        <!-- 완료한 목표 개수 -->
+        <div class="record-summary-item">
+
+            <span>✅ 완료한 목표</span>
+
+            <strong id="recordCompletedTasks">
+                0개
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- 최근 7일 학습 기록 -->
+    <div class="record-section">
+
+        <h3>📅 최근 7일 학습 기록</h3>
+
+        <div id="weeklyStudyChart"
+             class="weekly-study-chart">
+
+            <!-- JavaScript에서 막대그래프 생성 -->
+
+        </div>
+
+    </div>
+
+
+    <!-- 날짜별 공부 시간 -->
+    <div class="record-section">
+
+        <h3>📝 날짜별 공부 시간</h3>
+
+        <div id="studyHistoryList"
+             class="study-history-list">
+
+            <!-- JavaScript에서 날짜별 기록 생성 -->
+
+        </div>
+
+    </div>
+
+</section>

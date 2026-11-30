@@ -1,0 +1,163 @@
+<!-- 메인 공부방 화면 -->
+
+<!-- ========================================
+     FocusGrow 픽셀아트 공부방
+======================================== -->
+
+<section class="room-section">
+
+    <div class="room-header">
+
+        <!-- 사용자 학습 계급 -->
+        <span id="homeStudyRank" class="study-rank-badge">
+            미분류
+        </span>
+
+        <!-- 캐릭터 성장 레벨 -->
+        <span class="room-level" id="roomLevel">
+            Lv.1
+        </span>
+
+    </div>
+
+    <div class="pixel-room" id="pixelRoom">
+
+        <div class="room-container">
+
+            <!-- 기본 공부방 -->
+            <img
+                src="assets/pixel/study-room-base.png"
+                class="room-image"
+                alt="공부방 배경"
+            >
+
+            <!-- Lv.2 창문 -->
+            <img
+                src="assets/pixel/window.png"
+                class="room-layer"
+                id="windowItem"
+                alt="창문"
+                hidden
+            >
+
+            <!-- Lv.3 조명 -->
+            <img
+                src="assets/pixel/lamp1.png"
+                class="room-layer"
+                id="lampItem"
+                alt="조명"
+                hidden
+            >
+
+            <!-- 캐릭터 + 책상 -->
+            <img
+                src="assets/pixel/character_desk.png"
+                class="room-layer"
+                id="characterDesk"
+                alt="공부하는 캐릭터"
+            >
+
+            <!-- Lv.4 고양이 -->
+            <img
+                src="assets/pixel/cat1.png"
+                class="room-layer"
+                id="catItem"
+                alt="고양이"
+                hidden
+            >
+
+            <!-- Lv.5 화분 -->
+            <img
+                src="assets/pixel/plant1.png"
+                class="room-layer"
+                id="plantItem"
+                alt="화분"
+                hidden
+            >
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================
+     캐릭터 성장 정보
+======================================== -->
+
+<section class="card">
+
+    <div class="card-title">
+        🌱 나의 성장
+    </div>
+
+    <div class="level" id="userLevel">
+        Lv.1 새싹
+    </div>
+
+    <!-- 현재 경험치 -->
+    <div class="exp-text">
+
+        <span>EXP</span>
+
+        <span>
+            <span id="currentExp">0</span> /
+            <span id="maxExp">100</span>
+        </span>
+
+    </div>
+
+    <!-- 경험치 게이지 -->
+    <div class="exp-bar">
+
+        <div
+            class="exp-progress"
+            id="expProgressBar"
+            style="width: 0%;">
+        </div>
+
+    </div>
+
+    <!-- 다음 레벨 안내 -->
+    <div class="next-level" id="nextLevelText">
+        다음 레벨까지 100 EXP
+    </div>
+
+</section>
+
+
+<!-- ========================================
+     오늘의 학습 목표
+======================================== -->
+
+<section class="card">
+
+    <div class="card-title">
+        📚 오늘의 목표
+    </div>
+
+    <!-- 완료한 목표 개수 -->
+    <p class="task-summary">
+
+        완료한 할 일:
+
+        <strong id="completedCount">0</strong> /
+        <span id="totalCount">0</span>
+
+    </p>
+
+    <!-- JavaScript에서 학습 목표 생성 -->
+    <div id="taskList"></div>
+
+    <!-- 공부 시작 버튼 -->
+    <button
+        class="start-btn"
+        id="startStudyBtn"
+        type="button">
+
+        ▶ 공부 시작하기
+
+    </button>
+
+</section>

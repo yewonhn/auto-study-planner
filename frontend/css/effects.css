@@ -1,0 +1,276 @@
+
+/* ========================================
+   1. 효과 전용 디자인 변수
+======================================== */
+
+:root {
+    --effect-modal-bg: rgba(40, 55, 35, 0.6);
+    --effect-reward-bg: #fffaf0;
+    --effect-reward-border: #8caf80;
+    --effect-reward-text: #345734;
+    --effect-toast-reward: #a98343;
+
+    --z-modal: 1000;
+    --z-toast: 2000;
+
+    --shadow-modal: 0 12px 35px rgba(0, 0, 0, 0.2);
+    --shadow-toast: 0 5px 20px rgba(0, 0, 0, 0.18);
+}
+
+
+/* ========================================
+   2. 레벨업 팝업
+======================================== */
+
+.levelup-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background-color: var(--effect-modal-bg);
+}
+
+.levelup-box {
+    width: 100%;
+    max-width: 340px;
+    max-height: calc(100dvh - 40px);
+    padding: 30px 24px;
+    overflow-y: auto;
+
+    border: 3px solid var(--effect-reward-border);
+    border-radius: var(--radius-xl);
+    background-color: var(--effect-reward-bg);
+
+    text-align: center;
+    box-shadow: var(--shadow-modal);
+
+    animation: levelUpAppear 0.4s ease-out;
+}
+
+.levelup-box h2 {
+    margin-bottom: 20px;
+    font-size: 26px;
+    color: var(--color-primary);
+}
+
+
+/* ========================================
+   3. 레벨 및 성장 정보
+======================================== */
+
+.levelup-number,
+.levelup-name {
+    font-weight: bold;
+}
+
+.levelup-number {
+    margin-bottom: 10px;
+    font-size: 32px;
+    color: var(--color-reward);
+}
+
+.levelup-name {
+    margin-bottom: 25px;
+    font-size: 18px;
+    color: var(--color-primary-dark);
+}
+
+
+/* ========================================
+   4. 아이템 획득 보상
+======================================== */
+
+.levelup-reward {
+    margin-bottom: 25px;
+    padding: 20px 15px;
+
+    border-radius: 16px;
+    background-color: var(--color-primary-light);
+}
+
+.levelup-reward p {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--color-primary);
+}
+
+.levelup-reward strong {
+    font-size: 22px;
+    color: var(--effect-reward-text);
+}
+
+/* 픽셀 아이템 이미지 */
+
+.levelup-item-image {
+    display: block;
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 15px;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+
+    animation: itemUnlock 1.2s ease-in-out infinite;
+}
+
+
+/* ========================================
+   5. 레벨업 팝업 확인 버튼
+======================================== */
+
+.levelup-close-btn {
+    width: 100%;
+    padding: 14px;
+
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.levelup-close-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* ========================================
+   6. 토스트 알림
+======================================== */
+
+.toast-message {
+    position: fixed;
+    bottom: calc(115px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: var(--z-toast);
+
+    width: max-content;
+    max-width: min(390px, calc(100% - 40px));
+
+    padding: 16px 20px;
+
+    border-radius: 14px;
+    background-color: var(--color-primary-dark);
+    color: var(--text-white);
+
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    box-shadow: var(--shadow-toast);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translate(-50%, 20px);
+
+    transition:
+        opacity var(--transition-normal),
+        transform var(--transition-normal),
+        visibility var(--transition-normal);
+}
+
+/* 알림 표시 */
+
+.toast-message.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* 오류 알림 */
+
+.toast-message.error {
+    background-color: var(--color-danger);
+}
+
+/* 보상 및 레벨업 알림 */
+
+.toast-message.reward {
+    background-color: var(--effect-toast-reward);
+}
+
+
+/* ========================================
+   7. 애니메이션
+======================================== */
+
+/* 레벨업 팝업 등장 */
+
+@keyframes levelUpAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 획득 아이템 확대 및 축소 */
+
+@keyframes itemUnlock {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+
+/* ========================================
+   8. 작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+    .levelup-box {
+        padding: 24px 18px;
+    }
+
+    .levelup-box h2 {
+        font-size: 23px;
+    }
+
+    .levelup-number {
+        font-size: 28px;
+    }
+
+    .toast-message {
+        padding: 12px 16px;
+        font-size: 12px;
+    }
+}
+
+
+/* ========================================
+   9. 접근성
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .levelup-box,
+    .levelup-item-image {
+        animation: none;
+    }
+
+    .toast-message,
+    .levelup-close-btn {
+        transition: none;
+    }
+}

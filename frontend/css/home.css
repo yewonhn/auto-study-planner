@@ -1,0 +1,386 @@
+
+/* ========================================
+   1. 공부방 카드
+======================================== */
+
+.room-section {
+    margin-bottom: 18px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-input);
+    box-shadow: 0 4px 12px rgba(70, 50, 30, 0.1);
+}
+
+.room-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.room-level {
+    font-size: 13px;
+    color: var(--color-primary);
+}
+
+.pixel-room {
+    width: 100%;
+    overflow: hidden;
+    background-color: #d6b997;
+}
+
+
+/* ========================================
+   2. 픽셀 공부방 이미지 및 레이어
+======================================== */
+
+.room-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1660 / 928;
+    line-height: 0;
+    overflow: hidden;
+}
+
+.room-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* 공부방 기본 배경 */
+
+.room-container > .room-image {
+    height: 100%;
+    object-fit: fill;
+}
+
+/* 전체 크기 이미지 레이어 */
+
+.room-container > .room-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+
+/* ========================================
+   3. 공부방 아이템 겹침 순서
+======================================== */
+
+/* Lv.2 창문 */
+#windowItem {
+    z-index: 1;
+}
+
+/* Lv.3 조명 */
+#lampItem {
+    z-index: 2;
+}
+
+/* Lv.1 캐릭터 */
+#characterDesk {
+    z-index: 3;
+}
+
+/* Lv.4 고양이 */
+#catItem {
+    z-index: 4;
+}
+
+/* Lv.5 화분 */
+#plantItem {
+    z-index: 5;
+}
+
+
+/* ========================================
+   4. 기존 개별 아이템 방식 호환
+======================================== */
+
+.room-items {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.room-item {
+    position: absolute;
+    font-size: 36px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.room-container > .room-item {
+    height: auto;
+    line-height: 0;
+}
+
+.room-container .room-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* 기존 개별 아이템 위치 */
+
+.room-container .character-item:not(.room-layer) {
+    left: 36%;
+    top: 43%;
+    width: 30%;
+    z-index: 5;
+}
+
+.room-container .window-item:not(.room-layer) {
+    left: 30%;
+    top: 6%;
+    width: 40%;
+    z-index: 2;
+}
+
+.room-container .lamp-item:not(.room-layer) {
+    right: 9%;
+    top: 5%;
+    width: 9%;
+    z-index: 4;
+}
+
+.room-container .cat-item:not(.room-layer) {
+    right: 13%;
+    bottom: 18%;
+    width: 11%;
+    z-index: 6;
+}
+
+.room-container .plant-item:not(.room-layer) {
+    left: 9%;
+    bottom: 19%;
+    width: 12%;
+    z-index: 4;
+}
+
+
+/* ========================================
+   5. 레벨 및 경험치
+======================================== */
+
+.level {
+    margin-bottom: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--color-primary-dark);
+}
+
+.exp-text {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.exp-bar {
+    height: 13px;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: #e7e0d5;
+}
+
+.exp-progress {
+    height: 100%;
+    background-color: var(--color-accent);
+    transition: width var(--transition-normal);
+}
+
+.next-level {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #67835d;
+    text-align: center;
+}
+
+
+/* ========================================
+   6. 오늘의 학습 목표
+======================================== */
+
+.task-summary {
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee7dc;
+}
+
+.task input {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.task-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-name {
+    font-size: 14px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.task-time {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.tag {
+    padding: 6px 9px;
+    border-radius: 10px;
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    font-size: 11px;
+}
+
+/* 완료한 목표 */
+
+.task.completed .task-name,
+.task.completed .task-time {
+    text-decoration: line-through;
+    opacity: 0.65;
+}
+
+/* 등록된 목표가 없는 경우 */
+
+#taskList .plan-empty {
+    padding: 20px 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+
+/* ========================================
+   7. 목표 수정 및 삭제 버튼
+======================================== */
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.task-edit-btn,
+.task-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-soft);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.task-edit-btn:hover {
+    background-color: #e1ebd8;
+}
+
+.task-delete-btn:hover {
+    background-color: #f4dddd;
+}
+
+
+/* ========================================
+   8. 성인 계급 카테고리별 목표
+======================================== */
+
+.adult-category-card {
+    margin-bottom: 14px;
+    padding: 14px;
+    border: 1px solid #dce5d3;
+    border-radius: 16px;
+    background-color: #edf2e5;
+}
+
+.adult-category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--color-primary-dark);
+}
+
+.adult-category-header strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.adult-category-header input {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+}
+
+.category-progress {
+    width: 100%;
+    height: 10px;
+    margin-bottom: 12px;
+    accent-color: var(--color-accent);
+}
+
+.adult-category-card .task {
+    margin-top: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--bg-card);
+}
+
+.category-completed {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    color: var(--color-primary-dark);
+}
+
+
+/* ========================================
+   9. 접근성
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .exp-progress {
+        transition: none;
+    }
+}

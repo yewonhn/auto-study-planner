@@ -1,0 +1,574 @@
+
+/* ========================================
+   1. 실시간 집중 랭킹 전체 영역
+======================================== */
+
+.live-ranking {
+    margin-top: 10px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--border-color);
+
+    text-align: left;
+}
+
+
+/* ========================================
+   2. 랭킹 제목
+======================================== */
+
+.live-ranking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.live-ranking-header h3 {
+    margin: 0;
+
+    color: var(--color-primary-dark);
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.live-ranking-description {
+    margin-bottom: 18px;
+
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ========================================
+   3. 실시간 서버 연결 상태
+======================================== */
+
+.live-ranking-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 6px 9px;
+
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-soft);
+
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: bold;
+
+    white-space: nowrap;
+}
+
+.live-status-dot {
+    display: inline-block;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background-color: var(--text-muted);
+}
+
+
+/* 정상 연결 */
+
+.live-ranking-badge[data-status="online"] {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+}
+
+.live-ranking-badge[data-status="online"]
+.live-status-dot {
+    background-color: var(--color-accent);
+
+    animation: liveStatusPulse 2s infinite;
+}
+
+
+/* 서버 연결 중 */
+
+.live-ranking-badge[data-status="connecting"] {
+    background-color: #f7edda;
+    color: #9b7447;
+}
+
+.live-ranking-badge[data-status="connecting"]
+.live-status-dot {
+    background-color: var(--color-reward);
+}
+
+
+/* 서버 연결 끊김 */
+
+.live-ranking-badge[data-status="offline"] {
+    background-color: var(--bg-soft);
+    color: var(--text-muted);
+}
+
+
+/* 서버 오류 */
+
+.live-ranking-badge[data-status="error"] {
+    background-color: var(--color-danger-light);
+    color: var(--color-danger);
+}
+
+.live-ranking-badge[data-status="error"]
+.live-status-dot {
+    background-color: var(--color-danger);
+}
+
+
+/* 실시간 연결 표시 애니메이션 */
+
+@keyframes liveStatusPulse {
+
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+
+}
+
+
+/* ========================================
+   4. 현재 공부 중인 전체 회원 수
+======================================== */
+
+.live-ranking-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-bottom: 22px;
+    padding: 15px 14px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+}
+
+.live-ranking-summary span {
+    color: var(--color-primary-dark);
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.live-ranking-summary strong {
+    color: var(--color-primary-dark);
+
+    font-size: 18px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   5. TOP 10 목록 제목
+======================================== */
+
+.live-ranking-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 12px;
+}
+
+.live-ranking-title strong {
+    color: var(--text-main);
+    font-size: 14px;
+}
+
+.live-ranking-title span {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+
+/* ========================================
+   6. 실시간 랭킹 목록
+======================================== */
+
+.live-ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.live-ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 13px 12px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-soft);
+
+    transition:
+        background-color var(--transition-normal),
+        border-color var(--transition-normal);
+}
+
+
+/* ========================================
+   7. 순위 번호 및 메달
+======================================== */
+
+.live-ranking-rank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 50%;
+
+    color: var(--text-secondary);
+
+    font-size: 16px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* 1위 */
+
+.live-ranking-item[data-rank="1"] {
+    background-color: #f7edd4;
+    border-color: #e6d4a5;
+}
+
+.live-ranking-item[data-rank="1"]
+.live-ranking-rank {
+    color: #a88025;
+    font-size: 25px;
+}
+
+
+/* 2위 */
+
+.live-ranking-item[data-rank="2"] {
+    background-color: #efefeb;
+    border-color: #dcded7;
+}
+
+.live-ranking-item[data-rank="2"]
+.live-ranking-rank {
+    color: #818780;
+    font-size: 25px;
+}
+
+
+/* 3위 */
+
+.live-ranking-item[data-rank="3"] {
+    background-color: #f3e6d9;
+    border-color: #e3cdb7;
+}
+
+.live-ranking-item[data-rank="3"]
+.live-ranking-rank {
+    color: #aa7952;
+    font-size: 25px;
+}
+
+
+/* ========================================
+   8. 회원 닉네임 및 공부 정보
+======================================== */
+
+.live-ranking-user {
+    flex: 1;
+    min-width: 0;
+}
+
+.live-ranking-user-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 6px;
+    margin-bottom: 5px;
+}
+
+.live-ranking-nickname {
+    overflow: hidden;
+
+    color: var(--color-primary-dark);
+
+    font-size: 13px;
+    font-weight: bold;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live-ranking-message {
+    margin: 0;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.live-ranking-duration {
+    color: var(--color-primary-dark);
+
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ========================================
+   9. 자신의 순위 강조
+======================================== */
+
+.live-ranking-item.is-mine {
+    border: 2px solid var(--color-accent);
+    background-color: var(--color-primary-light);
+}
+
+.live-ranking-me {
+    display: inline-block;
+    flex-shrink: 0;
+
+    padding: 3px 7px;
+
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+
+    font-size: 10px;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   10. 공부 중인 회원이 없는 경우
+======================================== */
+
+.live-ranking-empty {
+    padding: 30px 12px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--bg-soft);
+
+    text-align: center;
+}
+
+.live-ranking-empty span {
+    display: block;
+    margin-bottom: 12px;
+
+    font-size: 32px;
+}
+
+.live-ranking-empty strong {
+    display: block;
+    margin-bottom: 8px;
+
+    color: var(--color-primary-dark);
+    font-size: 13px;
+}
+
+.live-ranking-empty p {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ========================================
+   11. 서버 데이터 로딩
+======================================== */
+
+.live-ranking-loading {
+    padding: 24px 10px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--bg-soft);
+
+    color: var(--text-muted);
+
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+
+/* ========================================
+   12. 서버 연결 오류
+======================================== */
+
+.live-ranking-error {
+    padding: 20px 12px;
+
+    border: 1px solid var(--color-danger-light);
+    border-radius: var(--radius-md);
+    background-color: #fff7f4;
+
+    text-align: center;
+}
+
+.live-ranking-error p {
+    margin-bottom: 12px;
+
+    color: var(--color-danger);
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.live-ranking-retry-btn {
+    padding: 9px 16px;
+
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+
+    color: var(--text-white);
+
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.live-ranking-retry-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.live-ranking-retry-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.live-ranking-retry-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   13. 마지막 서버 갱신 시간
+======================================== */
+
+.live-ranking-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 18px;
+    padding-top: 12px;
+
+    border-top: 1px solid var(--border-color);
+
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+#liveRankingUpdatedAt {
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ========================================
+   14. 숨김 상태 유지
+======================================== */
+
+.live-ranking [hidden],
+.live-ranking[hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   15. 작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    .live-ranking-header h3 {
+        font-size: 15px;
+    }
+
+    .live-ranking-summary {
+        padding: 12px 10px;
+    }
+
+    .live-ranking-summary span {
+        font-size: 11px;
+    }
+
+    .live-ranking-summary strong {
+        font-size: 16px;
+    }
+
+    .live-ranking-item {
+        gap: 8px;
+        padding: 11px 9px;
+    }
+
+    .live-ranking-rank {
+        width: 26px;
+        height: 26px;
+        font-size: 14px;
+    }
+
+    .live-ranking-nickname {
+        font-size: 12px;
+    }
+
+    .live-ranking-message {
+        font-size: 11px;
+    }
+
+}
+
+
+/* ========================================
+   16. 접근성
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .live-status-dot {
+        animation: none !important;
+    }
+
+    .live-ranking-item {
+        transition: none;
+    }
+
+}

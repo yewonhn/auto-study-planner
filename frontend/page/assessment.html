@@ -1,0 +1,196 @@
+
+<!-- 학습 습관 체크리스트 -->
+
+<section id="assessmentPage"
+         class="assessment-page" hidden>
+
+    <div class="assessment-header">
+
+        <span class="assessment-step">
+            START · 01
+        </span>
+
+        <div class="assessment-main-icon">
+            🌱
+        </div>
+
+        <h2>나의 학습 습관 알아보기</h2>
+
+        <p>
+            나에게 맞는 공부 방법을 찾아볼까요?
+        </p>
+
+        <p class="assessment-guide">
+            지난 6개월 동안의 평소 생활과 학습 습관을
+            떠올리며 답변해 주세요.
+        </p>
+
+    </div>
+
+
+    <!-- 체크리스트 진행률 -->
+
+    <div class="assessment-progress-box">
+
+        <div class="assessment-progress-header">
+
+            <span>체크리스트 진행률</span>
+
+            <strong id="assessmentProgressText">
+                0 / 20
+            </strong>
+
+        </div>
+
+        <div class="assessment-progress-track">
+
+            <div id="assessmentProgressBar"
+                 class="assessment-progress-fill">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- 체크리스트 문항 -->
+
+    <form id="assessmentForm">
+
+        <div id="assessmentQuestions">
+
+            <!-- JavaScript에서 20문항 생성 -->
+
+        </div>
+
+    <!-- 캐릭터 닉네임 -->
+
+    <div class="assessment-nickname-box">
+
+        <label for="assessmentNickname">
+
+            나의 캐릭터 이름
+
+        </label>
+
+        <input type="text"
+               id="assessmentNickname"
+               maxlength="20"
+               placeholder="함께 성장할 캐릭터의 이름"
+               required>
+
+    </div>
+
+        <button type="submit"
+                id="assessmentSubmitBtn"
+                class="assessment-submit-btn"
+                disabled>
+
+            나의 학습 단계 확인하기 →
+
+        </button>
+
+    </form>
+
+
+    <!-- 검사 안내 -->
+
+    <p class="assessment-notice">
+
+        본 체크리스트는 학습 관리 방식 추천을 위한
+        자가점검이며, 의학적 진단을 목적으로 하지 않습니다.
+
+    </p>
+
+
+
+</section>
+
+
+<!-- ========================================
+     학습 단계 결과 화면
+======================================== -->
+
+<section id="assessmentResultPage"
+         class="assessment-result-page" hidden>
+
+    <div class="assessment-header">
+
+        <span class="assessment-step">
+            START · 02
+        </span>
+
+        <h2>나의 학습 단계</h2>
+
+        <p>나에게 맞는 성장 방법을 찾았어요!</p>
+
+    </div>
+
+
+    <div class="assessment-result-card">
+
+        <div id="assessmentCharacter"
+             class="assessment-result-character">
+            🌱
+        </div>
+
+        <h2 id="assessmentLevel">
+            나의 학습 단계
+        </h2>
+
+        <p id="assessmentScore">
+            0점 / 100점
+        </p>
+
+        <div class="assessment-progress-track">
+
+            <div id="assessmentResultBar"
+                 class="assessment-progress-fill">
+            </div>
+
+        </div>
+
+        <p id="assessmentResultDescription"></p>
+
+    </div>
+
+
+    <!-- 추천 학습 방법 -->
+
+    <div class="assessment-recommendation">
+
+        <h3>🌱 나에게 맞는 학습 방법</h3>
+
+        <div class="assessment-recommend-row">
+
+            <span>추천 집중 시간</span>
+
+            <strong id="recommendedFocusTime">
+                -
+            </strong>
+
+        </div>
+
+        <div class="assessment-method-box">
+
+            <strong>추천 목표 관리 방법</strong>
+
+            <p id="recommendedStudyMethod"></p>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <button type="button"
+            id="assessmentCompleteBtn"
+            class="assessment-submit-btn">
+
+        나의 공부방 시작하기 🌱
+
+    </button>
+
+</section>
