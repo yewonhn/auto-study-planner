@@ -1300,6 +1300,7 @@ function showMainPage() {
     welcomePage.hidden = true;
     loginPage.hidden = true;
     signupPage.hidden = true;
+    diagnosisPage.hidden = true;
     myPage.hidden = true;
 
     // 메인 화면의 상단 영역과 하단 메뉴 표시
@@ -1311,22 +1312,119 @@ function showMainPage() {
 }
 
 /* ========================================
-   임시 로그인 기능
+   서버(API) 연결 공통
+   - 백엔드 주소: 개발 중에는 내 PC의 8081 포트
+   - 로그인 응답의 accessToken은 아직 임시 값(TEMP_ACCESS_TOKEN)
 ======================================== */
 
-loginForm.addEventListener("submit", function(event) {
+const API_BASE_URL = "http://localhost:8081";
+const AUTH_TOKEN_KEY = "focusGrowAccessToken";
+const AUTH_USER_KEY = "focusGrowUser";
+
+/* 로그인 정보 저장 (브라우저 저장소를 못 쓰는 환경에서도 앱은 동작) */
+function saveAuth(accessToken, user) {
+    try {
+        localStorage.setItem(AUTH_TOKEN_KEY, accessToken || "");
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user || {}));
+    } catch (error) {
+        console.warn("로그인 정보를 저장하지 못했습니다.", error);
+    }
+}
+
+/* 저장된 사용자 정보 읽기 */
+function getSavedUser() {
+    try {
+        return JSON.parse(localStorage.getItem(AUTH_USER_KEY)) || null;
+    } catch (error) {
+        return null;
+    }
+}
+
+/* 로그인 정보 지우기 */
+function clearAuth() {
+    try {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem(AUTH_USER_KEY);
+    } catch (error) {
+        console.warn("로그인 정보를 지우지 못했습니다.", error);
+    }
+}
+
+/* POST 요청 보내기. 실패하면 화면에 보여 줄 메시지를 담아 오류를 던진다 */
+async function postJson(path, body, extraHeaders) {
+    let response;
+
+    try {
+        response = await fetch(API_BASE_URL + path, {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json" }, extraHeaders || {}),
+            body: JSON.stringify(body)
+        });
+    } catch (error) {
+        throw new Error("서버에 연결할 수 없습니다. 서버가 켜져 있는지 확인해 주세요.");
+    }
+
+    let data = null;
+    try {
+        data = await response.json();
+    } catch (error) {
+        data = null;
+    }
+
+    if (!response.ok) {
+        const message = data && data.message
+            ? data.message
+            : "요청을 처리하지 못했습니다. (오류 코드 " + response.status + ")";
+        throw new Error(message);
+    }
+
+    return data;
+}
+
+/* ========================================
+   로그인 (POST /api/auth/login)
+   - 요청: { loginId, password }
+   - 응답: { accessToken, user: { userId, loginId, nickname, grade } }
+   - grade가 비어 있으면(아직 집중력 Test 전) 테스트 화면으로 이동
+======================================== */
+
+const diagnosisPage = document.getElementById("diagnosisPage");
+
+/* 로그인 성공 후 이동할 화면 결정 */
+function goAfterLogin(user) {
+    if (user && user.grade) {
+        showMainPage();
+    } else {
+        showDiagnosisPage();
+    }
+}
+
+loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const loginId = document.getElementById("loginId").value.trim();
-    const loginPassword = document.getElementById("loginPassword").value;
+    const password = document.getElementById("loginPassword").value;
+    const submitBtn = loginForm.querySelector(".login-btn");
 
-    if (!loginId || !loginPassword) {
+    if (!loginId || !password) {
         alert("아이디와 비밀번호를 입력해 주세요.");
         return;
     }
 
-    // 실제 계정 인증은 추후 서버와 연결할 예정입니다.
-    showMainPage();
+    submitBtn.disabled = true;
+
+    try {
+        const data = await postJson("/api/auth/login", { loginId, password });
+
+        saveAuth(data.accessToken, data.user);
+
+        loginForm.reset();
+        goAfterLogin(data.user);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        submitBtn.disabled = false;
+    }
 });
 
 /* 회원가입 버튼 클릭 */
@@ -1390,23 +1488,22 @@ showWelcomePage();
    FocusGrow 회원가입 입력값 검사
 ======================================== */
 
-signupForm.addEventListener("submit", function(event) {
+signupForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const nickname = document.getElementById("signupNickname").value.trim();
-    const userId = document.getElementById("signupId").value.trim();
+    const loginId = document.getElementById("signupId").value.trim();
     const password = document.getElementById("signupPassword").value;
     const passwordConfirm = document.getElementById("signupPasswordConfirm").value;
 
     /* 빈칸 검사 */
-    if (!nickname || !userId || !password || !passwordConfirm) {
+    if (!loginId || !password || !passwordConfirm) {
         alert("모든 항목을 입력해 주세요.");
         return;
     }
 
     /* 비밀번호 길이 검사 */
-    if (password.length < 8) {
-        alert("비밀번호는 8자 이상 입력해 주세요.");
+    if (password.length < 8 || password.length > 30) {
+        alert("비밀번호는 8~30자로 입력해 주세요. (특수문자 사용 가능)");
         return;
     }
 
@@ -1416,8 +1513,167 @@ signupForm.addEventListener("submit", function(event) {
         return;
     }
 
-    /* 입력값 검사 완료 */
-    alert("입력하신 정보를 확인했습니다. 실제 회원가입 기능은 추후 연결됩니다.");
+    /* 입력값 검사 완료 → 서버에 회원가입 요청 (POST /api/auth/signup) */
+    const submitBtn = signupForm.querySelector(".signup-submit-btn");
+    submitBtn.disabled = true;
+
+    try {
+        await postJson("/api/auth/signup", { loginId, password });
+    } catch (error) {
+        alert(error.message);
+        submitBtn.disabled = false;
+        return;
+    }
+
+    /* 가입 성공 → 바로 로그인해서 집중력 Test로 이동 */
+    try {
+        const data = await postJson("/api/auth/login", { loginId, password });
+
+        saveAuth(data.accessToken, data.user);
+        signupForm.reset();
+        goAfterLogin(data.user);
+    } catch (error) {
+        alert("회원가입은 완료되었습니다. 로그인해 주세요.");
+        signupForm.reset();
+        showLoginPage();
+        document.getElementById("loginId").value = loginId;
+    } finally {
+        submitBtn.disabled = false;
+    }
+});
+
+/* ========================================
+   집중력 Test (POST /api/users/me/diagnosis)
+   - 요청: { nickname, answers: [1~5 점수 5개] }
+   - 응답: { userId, nickname, score, grade }
+   - 점수 합계로 등급을 정하는 일은 서버가 합니다. (화면은 보내기만)
+   - 인증: JWT 적용 전까지는 X-User-Id 헤더를 임시로 사용
+======================================== */
+
+const DIAGNOSIS_QUESTIONS = [
+    "어떤 일의 일부분은 끝내놓고, 마무리 짓지 못해서 곤란해진 일이 있나요?",
+    "어떤 일을 해야 할 때, 순서대로 진행하기 어려운 경우가 있나요?",
+    "약속이나 해야 할 일을 잊어버려 곤란을 겪은 일이 있나요?",
+    "골치 아픈 일은 피하거나 미루는 경우가 있나요?",
+    "별로 상관 없는 광경이나 소리 때문에 쉽게 산만해지나요?"
+];
+
+const DIAGNOSIS_CHOICES = [
+    "① 매우 그렇다",
+    "② 그렇다",
+    "③ 보통이다",
+    "④ 아니다",
+    "⑤ 매우 아니다"
+];
+
+const GRADE_LABELS = { BABY: "아기", CHILD: "어린이", ADULT: "성인" };
+
+const diagnosisForm = document.getElementById("diagnosisForm");
+
+/* 설문 문항 그리기 */
+function renderDiagnosisQuestions() {
+    const container = document.getElementById("diagnosisQuestions");
+    container.innerHTML = "";
+
+    DIAGNOSIS_QUESTIONS.forEach(function(question, index) {
+        const box = document.createElement("fieldset");
+        box.className = "diagnosis-question";
+
+        const legend = document.createElement("legend");
+        legend.textContent = "Q" + (index + 1) + ". " + question;
+        box.appendChild(legend);
+
+        DIAGNOSIS_CHOICES.forEach(function(choiceText, choiceIndex) {
+            const label = document.createElement("label");
+            label.className = "diagnosis-choice";
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "diagnosisQ" + (index + 1);
+            input.value = String(choiceIndex + 1);
+
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(" " + choiceText));
+            box.appendChild(label);
+        });
+
+        container.appendChild(box);
+    });
+}
+
+/* 집중력 Test 화면 표시 */
+function showDiagnosisPage() {
+    document.querySelectorAll(".app > :not(#diagnosisPage)").forEach(function(element) {
+        element.hidden = true;
+    });
+
+    renderDiagnosisQuestions();
+    diagnosisPage.hidden = false;
+}
+
+diagnosisForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const nickname = document.getElementById("characterNickname").value.trim();
+    const submitBtn = diagnosisForm.querySelector(".login-btn");
+
+    if (!nickname) {
+        alert("캐릭터 닉네임을 입력해 주세요.");
+        return;
+    }
+
+    /* 5문항 모두 답했는지 확인하고 점수 모으기 */
+    const answers = [];
+    for (let i = 1; i <= DIAGNOSIS_QUESTIONS.length; i++) {
+        const checked = diagnosisForm.querySelector('input[name="diagnosisQ' + i + '"]:checked');
+
+        if (!checked) {
+            alert(i + "번 문항에 답해 주세요.");
+            return;
+        }
+
+        answers.push(Number(checked.value));
+    }
+
+    const savedUser = getSavedUser();
+    if (!savedUser || !savedUser.userId) {
+        alert("로그인 정보가 없습니다. 다시 로그인해 주세요.");
+        showLoginPage();
+        return;
+    }
+
+    submitBtn.disabled = true;
+
+    try {
+        const result = await postJson(
+            "/api/users/me/diagnosis",
+            { nickname, answers },
+            { "X-User-Id": String(savedUser.userId) }
+        );
+
+        /* 서버가 정한 등급과 닉네임을 저장 */
+        const updatedUser = Object.assign({}, savedUser, {
+            nickname: result.nickname,
+            grade: result.grade
+        });
+        let savedToken = "";
+        try {
+            savedToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+        } catch (error) {
+            savedToken = "";
+        }
+        saveAuth(savedToken, updatedUser);
+
+        const gradeLabel = GRADE_LABELS[result.grade] || result.grade;
+        alert("'" + result.nickname + "'의 등급은 [" + gradeLabel + "]입니다. 함께 성장해 봐요!");
+
+        diagnosisForm.reset();
+        showMainPage();
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        submitBtn.disabled = false;
+    }
 });
 
 /* ========================================
@@ -1449,9 +1705,10 @@ function updateMyPage() {
     document.getElementById("mypageExpProgress").style.width =
         `${Math.min(100, Math.max(0, progress))}%`;
 
-    // 닉네임은 추후 실제 계정 정보와 연결
+    // 닉네임: 로그인할 때 저장한 사용자 정보 사용
+    const savedUser = getSavedUser();
     document.getElementById("mypageNickname").textContent =
-        "FocusGrow 사용자";
+        savedUser && savedUser.nickname ? savedUser.nickname : "FocusGrow 사용자";
 
     // 공부 시간과 완료 목표는 기존 기록 데이터 연결 전까지 임시 표시
     document.getElementById("mypageTotalTime").textContent = "0분";
@@ -1481,6 +1738,7 @@ editProfileBtn.addEventListener("click", function() {
 /* 로그아웃 버튼 */
 logoutBtn.addEventListener("click", function() {
 
+    clearAuth();
     myPage.hidden = true;
 
     // 시작 화면 표시

@@ -146,22 +146,12 @@
         <form id="signupForm">
 
             <div class="signup-input-group">
-                <label for="signupNickname">닉네임</label>
-                <input
-                    type="text"
-                    id="signupNickname"
-                    placeholder="사용하실 닉네임을 입력해 주세요."
-                    maxlength="20"
-                    required
-                >
-            </div>
-
-            <div class="signup-input-group">
                 <label for="signupId">아이디</label>
                 <input
                     type="text"
                     id="signupId"
                     placeholder="사용하실 아이디를 입력해 주세요."
+                    maxlength="20"
                     autocomplete="username"
                     required
                 >
@@ -201,6 +191,49 @@
                 로그인하기
             </button>
         </div>
+    </div>
+
+</section>
+
+<!-- ========================================
+     FocusGrow 집중력 Test (가입 직후 1회)
+     캐릭터 닉네임 입력 + 5문항 설문 → 등급 결정
+======================================== -->
+<section id="diagnosisPage" class="login-page diagnosis-page" hidden>
+
+    <div class="login-logo">
+        <h1>집중력 Test</h1>
+        <p>나에게 맞는 단계를 찾고, 함께 성장할 캐릭터의 이름을 정해 주세요.</p>
+    </div>
+
+    <div class="login-box">
+        <form id="diagnosisForm">
+
+            <div class="login-input-group">
+                <label for="characterNickname">내 캐릭터 닉네임</label>
+                <input
+                    type="text"
+                    id="characterNickname"
+                    placeholder="키울 캐릭터의 이름을 입력해 주세요."
+                    maxlength="20"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <p class="diagnosis-guide">
+                아래 5문항에 가장 가까운 답을 골라 주세요.
+                (① 매우 그렇다 1점 ~ ⑤ 매우 아니다 5점)
+            </p>
+
+            <!-- 문항은 script.js에서 생성 -->
+            <div id="diagnosisQuestions"></div>
+
+            <button type="submit" class="login-btn">
+                결과 확인하기
+            </button>
+
+        </form>
     </div>
 
 </section>

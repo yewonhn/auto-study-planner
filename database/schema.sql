@@ -1,6 +1,8 @@
 -- FocusGrow Database Schema
 -- Target DBMS: MySQL 8.x
--- Reference: docs/API_DB_SPEC.md
+-- Reference: docs/DB_API_SPEC.md
+-- 참고: 서버는 ddl-auto=update 로 테이블을 자동 생성한다. 이 파일은 수동 초기화·참고용이며,
+--       서버 엔티티(User 등)와 맞춰서 관리한다. CHARACTER 는 MySQL 예약어라 백틱으로 감싼다.
 
 CREATE DATABASE IF NOT EXISTS focusgrow
     CHARACTER SET utf8mb4
@@ -11,20 +13,31 @@ USE focusgrow;
 -- 기존 테이블과의 의존성을 고려하여 삭제 순서 지정
 DROP TABLE IF EXISTS RECORD;
 DROP TABLE IF EXISTS SCHEDULE;
-DROP TABLE IF EXISTS CHARACTER;
+DROP TABLE IF EXISTS `CHARACTER`;
 DROP TABLE IF EXISTS GOAL;
 DROP TABLE IF EXISTS USER;
 
 -- 사용자
 CREATE TABLE USER (
     user_id BIGINT NOT NULL AUTO_INCREMENT,
-    email VARCHAR(255) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    nickname VARCHAR(50) NOT NULL,
+    login_id VARCHAR(20) NOT NULL,            -- 로그인 아이디 (영문+숫자 4~20자, 중복 불가)
+    password VARCHAR(255) NOT NULL,           -- BCrypt 해시
+    nickname VARCHAR(50) NULL,                -- 캐릭터 닉네임 (집중력 Test에서 입력)
+    email VARCHAR(255) NULL,                  -- 추후 비밀번호 찾기·이메일 인증용 (현재 미사용)
+    grade VARCHAR(10) NULL,                   -- BABY / CHILD / ADULT (Test 전에는 NULL)
+    diagnosis_score INT NULL,                 -- 집중력 Test 합계 5~25
+    diagnosed_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (user_id),
-    UNIQUE KEY uk_user_email (email)
+    UNIQUE KEY uk_user_login_id (login_id),
+    UNIQUE KEY uk_user_email (email),
+
+    CONSTRAINT chk_user_grade
+        CHECK (grade IS NULL OR grade IN ('BABY', 'CHILD', 'ADULT')),
+
+    CONSTRAINT chk_user_diagnosis_score
+        CHECK (diagnosis_score IS NULL OR diagnosis_score BETWEEN 5 AND 25)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 목표
@@ -119,10 +132,9 @@ CREATE TABLE RECORD (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 캐릭터
-CREATE TABLE CHARACTER (
+CREATE TABLE `CHARACTER` (
     character_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
-    name VARCHAR(50) NOT NULL DEFAULT 'FocusGrow',
     level INT NOT NULL DEFAULT 1,
     experience INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -148,4 +160,4 @@ CREATE TABLE CHARACTER (
 -- SELECT * FROM GOAL;
 -- SELECT * FROM SCHEDULE;
 -- SELECT * FROM RECORD;
--- SELECT * FROM CHARACTER;
+-- SELECT * FROM `CHARACTER`;
