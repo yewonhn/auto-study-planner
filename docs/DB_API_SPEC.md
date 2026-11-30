@@ -1,5 +1,160 @@
 # FocusGrow DB & API Specification
 
+## 로그인(JWT)·집중력 Test·등급별 기능 연동
+
+이 절은 아래 초기 명세 중 인증, 회원가입·로그인, 집중력 Test, 목표·일정 API에 대한 **최신 규격**이다(제안서 v1.4 기준). 아래 초기 명세와 다르면 이 절이 우선한다. 요청과 응답은 JSON이다.
+
+### 인증 방식 (JWT)
+
+- 가입·로그인 성공 시 서버가 JWT `accessToken`(HS256, 기본 유효시간 24시간)을 발급한다. 페이로드는 사용자 ID(`sub`), 발급 시각, 만료 시각뿐이다.
+- 보호된 모든 API는 `Authorization: Bearer <accessToken>` 헤더가 필요하다. 사용자 ID는 요청으로 받지 않고 토큰에서 꺼낸다. 예전 개발용 `X-User-Id` 헤더는 **더 이상 인증으로 인정하지 않는다.**
+- 토큰이 없거나, 위조·만료·형식 오류이면 `401 UNAUTHORIZED`다. 프론트는 401을 받으면 저장한 토큰을 지우고 로그인 화면으로 보낸다.
+- 다른 사용자의 목표·일정은 서버가 소유자를 확인하므로 접근할 수 없다(목표·일정 조회는 `404`, 쓰기는 `404`).
+- 서명 키는 설정 `focusgrow.jwt.secret`(환경변수 `FOCUSGROW_JWT_SECRET`, 32바이트 이상)이다. 비어 있으면 서버가 켜질 때마다 임시 키를 만들어 재시작하면 로그인이 풀린다. **EC2 Auto Scaling처럼 서버가 여러 대인 배포에서는 모든 서버에 같은 값을 환경변수로 지정해야 한다.** 유효시간은 `focusgrow.jwt.access-ttl-minutes`(분)로 바꾼다.
+- Swagger(`/swagger-ui/index.html`) 오른쪽 위 Authorize에 `accessToken` 값만 붙여 넣으면 모든 API를 시험할 수 있다.
+
+### 회원가입과 로그인
+
+| API | 요청 필드 | 성공 응답 |
+| --- | --- | --- |
+| `POST /api/auth/signup` | `loginId`, `password` | `201`. `userId`, `loginId`, `accessToken`, `diagnosisRequired`(항상 `true`)를 반환한다. |
+| `POST /api/auth/login` | `loginId`, `password` | `200`. `accessToken`, `user`(`userId`, `loginId`, `grade`, `characterNickname`), `diagnosisRequired`를 반환한다. |
+
+| 항목 | 규칙 |
+| --- | --- |
+| `loginId` | 영문+숫자 4~20자, 영문과 숫자를 각각 1개 이상 포함, 중복 불가. 한글·특수문자·공백 불가. |
+| `password` | 8~30자. 특수문자는 선택이며 BCrypt로 암호화해 저장한다. 응답에는 절대 포함되지 않는다. |
+| 닉네임 | 가입에서는 받지 않는다. 캐릭터 닉네임을 집중력 Test에서 받는다(한글 가능). |
+
+- 규칙 위반·아이디 중복은 `400 BAD_REQUEST`다. 로그인 실패(없는 아이디, 틀린 비밀번호)는 같은 문구의 `401`이다.
+- `diagnosisRequired: true`(집중력 Test 미완료)이면 프론트는 Test 화면으로 이동한다. 가입하면 바로 로그인된 상태로 Test 화면으로 간다. 답안은 서버에 임시 저장하지 않으므로, 제출 전에 앱을 닫으면 다음 로그인에서 Test를 처음부터 다시 연다.
+- `diagnosisRequired: false`이면 홈 화면으로 이동한다. 저장된 `grade`와 `characterNickname`이 `user`에 들어 있다.
+
+### 내 정보
+
+`GET /api/users/me` (인증 필요)
+
+```json
+{
+  "userId": 42,
+  "loginId": "focus123",
+  "characterNickname": "새싹",
+  "grade": "CHILD",
+  "diagnosisScore": 60,
+  "diagnosisRequired": false,
+  "createdAt": "2026-11-30T13:00:00"
+}
+```
+
+### 집중력 Test 제출 (가입 직후 1회)
+
+`POST /api/users/me/diagnosis`
+
+```http
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+```
+
+```json
+{
+  "answers": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  "characterNickname": "새싹"
+}
+```
+
+| 필드 | 규칙 |
+| --- | --- |
+| `answers` | v1.4 제안서 7-1-1의 `Q1`~`Q20` 순서로 정확히 20개. 각 값은 1~5 사이의 정수다. 매우 그렇다는 1, 전혀 아니다는 5이며 총점이 높을수록 집중력이 높다. |
+| `characterNickname` | 앞뒤 공백 제거 후 1~50자(화면은 20자). 채점에서 제외한다. |
+
+성공 응답은 `200 OK`다.
+
+```json
+{
+  "score": 60,
+  "grade": "CHILD",
+  "characterNickname": "새싹"
+}
+```
+
+| 합계 | `grade` | 화면 표시 |
+| --- | --- | --- |
+| 20~46 | `BABY` | 아기 |
+| 47~73 | `CHILD` | 어린이 |
+| 74~100 | `ADULT` | 성인 |
+
+- 점수·등급·캐릭터 닉네임을 함께 저장한다. DB에 등급이 저장됐는지로 Test 완료를 판단한다. 등급 계산은 서버에서만 한다.
+- **재진단은 없다.** 이미 완료한 계정이 다시 제출하면 `409 CONFLICT`이고 저장된 결과는 바뀌지 않는다.
+- `400 BAD_REQUEST`는 문항 수, 점수 범위 또는 닉네임 오류이며 수정 후 다시 제출할 수 있다. `401`은 토큰 문제다.
+- 공통 오류 응답은 `{ "status": 400, "error": "BAD_REQUEST", "message": "..." }` 형태다.
+
+### 등급별 목표·일정 API
+
+아래 API에는 `Authorization: Bearer <accessToken>`을 보낸다. 서버가 토큰에서 계정을 찾고 저장된 등급을 확인한다. 요청에 등급이나 사용자 ID를 따로 보낼 필요가 없다.
+
+| API | 서버 규칙 |
+| --- | --- |
+| `POST /api/goals` | 기존 목표 필드를 유지한다. `subjectId`, `categoryId`를 추가할 수 있다. Test 완료 및 등급별 제한을 확인한 후 일정과 목표를 저장한다. |
+| `PATCH /api/goals/{goalId}` | 일정 재생성이 필요한 변경에도 동일한 제한을 적용한다. `subjectId`, `categoryId`를 생략하면 기존 값이 유지된다. 완료 기록이 있는 목표의 과목 변경은 `409`다. |
+| `DELETE /api/goals/{goalId}` | 로그인한 계정의 목표만 삭제할 수 있다. |
+| `POST /api/schedules/replan/{goalId}` | 완료 기록을 유지하며 남은 분량을 다시 배정하고, 저장 전에 일별 한도를 확인한다. |
+| `GET /api/goals/categories/{categoryId}/today` | 성인만 본인의 카테고리를 조회할 수 있다. 오늘 할 일을 전부 끝냈으면 `completed: true`다. 오늘 카테고리 일정이 없으면 `404`다. |
+
+`subjectId`와 `categoryId`는 1~64자의 영문·숫자·하이픈·밑줄로 이루어진 식별자다. 입력 앞뒤 공백을 제거하고 소문자로 저장한다. 같은 과목에는 프론트에서 항상 같은 식별자(예: `english`)를 보낸다.
+
+| 등급 | 서버 제한 |
+| --- | --- |
+| `BABY` | 하루 일정 최대 1건. |
+| `CHILD` | 하루 일정 최대 3건, 같은 과목은 하루 최대 1건. 일정 배정에는 `subjectId`가 필요하다. |
+| `ADULT` | 등급에 따른 일일 건수 제한 없이 목표별로 분량을 나눈다. 목표의 `categoryId`를 설정하고 오늘 카테고리의 완료 상태를 볼 수 있다. |
+
+일정 건수는 기간 내 날짜별로 판단하며 완료한 일정도 포함한다. 이미 취소된 목표의 미완료 일정은 제외한다. 한도를 넘으면 `409 CONFLICT`가 반환되고 이번 목표·일정 변경은 저장되지 않는다. 토큰이 없거나 유효하지 않으면 `401 UNAUTHORIZED`다. Test 미완료 상태의 목표 등록·수정·재계산 또는 허용되지 않은 등급의 카테고리 요청은 `403 FORBIDDEN`이다. 소유한 목표가 없으면 `404 NOT_FOUND`다.
+
+성인 카테고리 응답 예시
+
+```json
+{
+  "categoryId": "exam",
+  "totalCount": 2,
+  "completedCount": 1,
+  "completed": false
+}
+```
+
+`GET /api/goals`, `GET /api/goals/{goalId}`, `GET /api/schedules/today` 응답에도 `subjectId`와 `categoryId`가 포함된다.
+
+### 쪽지바 API (`/api/messages`, Bearer 필수)
+
+서버가 등급 규칙을 강제한다. 설문 미완료 403, 아기 열람·작성 403, 어린이는 어린이 쪽지만, 성인은 어린이+성인 쪽지를 본다(어린이·성인 모두 작성 가능, 작성 시 자신의 등급으로 저장).
+
+- `GET /api/messages?limit=30&beforeId=123` — 최신순. `limit` 1~100(기본 30), `beforeId`는 이전 응답의 `nextBeforeId`(더 불러오기).
+  응답: `{ "messages": [{ "messageId", "authorGrade", "authorNickname", "content", "createdAt", "mine" }], "hasMore": true, "nextBeforeId": 98 }`
+  `authorNickname`은 캐릭터 이름(없으면 "익명")이며 loginId·userId는 내려주지 않는다.
+- `POST /api/messages` — `{ "content": "..." }`, 앞뒤 공백 제거 후 1~200자. 성공 201과 쪽지 1건을 돌려준다.
+- 오류: 토큰 없음 401, 등급 불가 403, 입력 오류 400.
+- 프론트(유진): `content`는 사용자가 쓴 글이므로 `innerHTML`이 아니라 `textContent`로 그린다.
+- DB: 기존 DB는 `database/message_addition.sql`(데이터 유지), 새로 만들 땐 `schema.sql`.
+
+### 실시간 공부 현황 API (`/api/study-sessions`, Bearer 필수)
+
+타이머는 앱에서 그대로 돌리고, 서버는 "누가 몇 시에 시작했는지"와 "아직 하고 있는지"만 기억한다. 앱은 `현재 시각 - startedAt`을 1초마다 계산해 경과 시간을 그린다(기기 시계 차이는 응답의 `serverTime`으로 보정). 모든 등급(아기 포함)이 시작할 수 있고 모든 등급의 목록을 본다. 설문 미완료 계정만 403이다.
+
+- `POST /api/study-sessions/start` — 본문 `{ "pledge": "한줄 각오" }`는 선택(앞뒤 공백 제거, 30자 이하, 초과 400). 새로 시작하면 201, 이미 공부 중이면 기존 세션을 200으로 돌려준다.
+  응답: `{ sessionId, characterNickname, grade, pledge, startedAt, serverTime }`
+- `POST /api/study-sessions/heartbeat` — 공부 중 30초마다 호출, 204. 90초 동안 신호가 없으면 목록에서 사라지고, 진행 중인 공부가 없으면 404(앱은 `start`를 다시 호출).
+- `POST /api/study-sessions/stop` — 응답: `{ sessionId, startedAt, endedAt, studySeconds }`. 진행 중인 공부가 없으면 404.
+- `GET /api/study-sessions/live?limit=50&cursor=...` — 오래 공부한 사람부터 정렬. `limit` 1~100(기본 50), `cursor`는 이전 응답의 `nextCursor`.
+  응답: `{ serverTime, totalCount, items: [{ sessionId, characterNickname, pledge, startedAt, mine }], nextCursor }`
+  `totalCount`는 전체 공부 중 인원, `loginId`·`userId`는 내려주지 않는다.
+- 오류: 토큰 없음 401, 설문 미완료 403, 입력 오류 400, 진행 중인 공부 없음 404.
+- 프론트(유진): `pledge`는 사용자가 쓴 글이므로 `textContent`로 그린다. 목록 화면이 열려 있는 동안 `GET /live`를 몇 초마다 다시 부르면 지금 구현만으로도 목록이 갱신된다.
+- 현재 한계: 목록은 서버 메모리에 있어 서버가 한 대일 때만 모두 같은 목록을 본다. 서버를 늘릴 때는 `StudyPresenceStore`를 ElastiCache(Redis)로 구현해 바꿔 끼우고(서비스 코드는 그대로), WebSocket 알림(`STARTED`/`STOPPED`)과 티켓 발급은 그다음 단계에서 붙인다. 공부 기록(RECORD) 저장과 경험치 계산은 `stop`에서 이어 붙일 자리만 남겨 두었고 규칙이 정해지면 구현한다.
+- 설정: `focusgrow.study.session-ttl-seconds`(기본 90).
+
+### DB 적용
+
+테이블 구조가 바뀔 때마다 `database/schema.sql`을 MySQL에서 전체 실행해 다시 만든다(같은 이름의 테이블을 지우고 새로 만들므로 기존 데이터는 사라진다). 서버는 `ddl-auto=validate`라서 테이블이 이 파일과 다르면 켜지지 않는다. `USER` 테이블은 `login_id`(UNIQUE), `password`, `diagnosis_score`, `grade`, `character_nickname`을 가진다.
+
 > ADHD 스터디 플래너 앱의 초기 DB 설계 및 REST API 명세서  
 > 대상 화면: 로그인/회원가입 → 목표 설정/기록 조회/MY
 
@@ -48,9 +203,9 @@
 │     USER      │
 ├───────────────┤
 │ PK user_id    │
-│ email         │
+│ login_id      │
 │ password      │
-│ nickname      │
+│ character_nickname │
 │ created_at    │
 └───────┬───────┘
         │ 1:N
@@ -126,9 +281,9 @@
 | 컬럼 | 타입 | 제약조건 | 설명 |
 |---|---|---|---|
 | user_id | BIGINT | PK, AUTO_INCREMENT | 사용자 ID |
-| email | VARCHAR(255) | UNIQUE, NOT NULL | 로그인 이메일 |
+| login_id | VARCHAR(20) | UNIQUE, NOT NULL | 로그인 아이디 (영문+숫자 4~20자) |
 | password | VARCHAR(255) | NOT NULL | 암호화된 비밀번호 |
-| nickname | VARCHAR(50) | NOT NULL | 사용자 닉네임 |
+| character_nickname | VARCHAR(50) | NULL | 캐릭터 닉네임 (집중력 Test에서 입력) |
 | created_at | DATETIME | NOT NULL | 가입일 |
 
 ## 3.2 GOAL
@@ -188,7 +343,7 @@
 개발 환경 예시:
 
 ```text
-http://localhost:8080
+http://localhost:8081
 ```
 
 운영 환경에서는 AWS 배포 후 실제 도메인으로 변경한다.
@@ -229,9 +384,8 @@ Authorization: Bearer {accessToken}
 
 ```json
 {
-  "email": "test@example.com",
-  "password": "12345678",
-  "nickname": "홍길동"
+  "loginId": "focus123",
+  "password": "12345678"
 }
 ```
 
@@ -240,8 +394,7 @@ Authorization: Bearer {accessToken}
 ```json
 {
   "userId": 1,
-  "email": "test@example.com",
-  "nickname": "홍길동"
+  "loginId": "focus123"
 }
 ```
 
@@ -257,7 +410,7 @@ Authorization: Bearer {accessToken}
 
 ```json
 {
-  "email": "test@example.com",
+  "loginId": "focus123",
   "password": "12345678"
 }
 ```
@@ -266,11 +419,14 @@ Authorization: Bearer {accessToken}
 
 ```json
 {
-  "accessToken": "JWT_ACCESS_TOKEN",
+  "accessToken": "ACCESS_TOKEN",
   "user": {
     "userId": 1,
-    "nickname": "홍길동"
-  }
+    "loginId": "focus123",
+    "grade": "CHILD",
+    "characterNickname": "새싹"
+  },
+  "diagnosisRequired": false
 }
 ```
 
@@ -289,8 +445,9 @@ Authorization: Bearer {accessToken}
 ```json
 {
   "userId": 1,
-  "email": "test@example.com",
-  "nickname": "홍길동",
+  "loginId": "focus123",
+  "characterNickname": "새싹",
+  "grade": "CHILD",
   "createdAt": "2026-09-23T10:00:00"
 }
 ```
@@ -459,6 +616,18 @@ Authorization: Bearer {accessToken}
 
 사용자가 오늘의 일정을 완료 처리한다.
 
+### Request (선택)
+
+```json
+{
+  "studyTime": 30
+}
+```
+
+`studyTime`은 해당 일정에 대해 실제 측정한 누적 정수 분이다. 일시정지를 제외한 시간을 합산한 뒤 1분 미만을 내림하며, 허용 범위는 0~525600이다. 음수·소수·범위 초과는 400을 반환한다. 본문 또는 필드를 생략하면 측정하지 않은 시간으로 취급하여 `RECORD.study_time`을 NULL로 저장한다. 기존 NULL 기록은 수정하지 않는다.
+
+프론트엔드는 중지한 시간을 사용자·일정별로 임시 보관하고 사용자가 완료 체크를 눌렀을 때 전송한다. 타이머 종료만으로 일정 분량을 완료 처리하지 않는다. 중복 완료는 409이며 기록과 시간은 중복 가산하지 않는다.
+
 ### Response `200 OK`
 
 ```json
@@ -492,6 +661,8 @@ CHARACTER 경험치 증가
 ### GET `/api/records`
 
 사용자의 공부/목표 수행 기록을 조회한다.
+
+`totalStudyTime`과 날짜별 `studyTime`의 단위는 분이다. NULL은 합산에서만 0으로 취급하며, 시간은 기록의 `completed_at` 날짜에 귀속한다. 예정된 일정이 없는 완료 날짜도 응답에 포함한다. 여러 날의 임시 학습 시간을 완료 시 한 번 전송한 경우 최종 완료 날짜로 합산한다.
 
 ### Response `200 OK`
 

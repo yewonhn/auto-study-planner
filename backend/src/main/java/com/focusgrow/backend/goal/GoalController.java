@@ -5,6 +5,8 @@ import com.focusgrow.backend.goal.dto.GoalDetailResponse;
 import com.focusgrow.backend.goal.dto.GoalListResponse;
 import com.focusgrow.backend.goal.dto.GoalResponse;
 import com.focusgrow.backend.goal.dto.GoalUpdateRequest;
+import com.focusgrow.backend.common.AuthUserId;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,12 +24,11 @@ public class GoalController {
         this.goalService = goalService;
     }
 
-    // 임시: JWT 적용 전까지 X-User-Id 헤더로 사용자 구분 (없으면 1)
-    // TODO: JWT 적용 시 토큰에서 userId를 꺼내도록 교체
+    // 로그인한 사용자 ID는 Authorization: Bearer JWT 에서 @AuthUserId 로 받는다.
 
     @PostMapping
     public ResponseEntity<GoalResponse> createGoal(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @RequestBody GoalCreateRequest request
     ) {
         Goal goal = goalService.createGoal(
@@ -37,44 +38,54 @@ public class GoalController {
                 request.getStartDate(),
                 request.getEndDate(),
                 request.getTotalAmount(),
-                request.getUnit()
+                request.getUnit(),
+                request.getSubjectId(),
+                request.getCategoryId()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new GoalResponse(goal));
     }
 
     @GetMapping
     public ResponseEntity<List<GoalListResponse>> getGoals(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId
+            @Parameter(hidden = true) @AuthUserId Long userId
     ) {
         List<GoalListResponse> goals = goalService.getGoals(userId).stream()
-                .map(GoalListResponse::new)
+                .map(g -> new GoalListResponse(g, goalService.completedAmount(g.getGoalId())))
                 .toList();
         return ResponseEntity.ok(goals);
     }
 
     @GetMapping("/{goalId}")
     public ResponseEntity<GoalDetailResponse> getGoal(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long goalId
     ) {
-        return ResponseEntity.ok(new GoalDetailResponse(goalService.getGoal(userId, goalId)));
+        return ResponseEntity.ok(new GoalDetailResponse(goalService.getGoal(userId, goalId), goalService.completedAmount(goalId)));
     }
 
     @PatchMapping("/{goalId}")
     public ResponseEntity<GoalDetailResponse> updateGoal(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long goalId,
             @RequestBody GoalUpdateRequest request
     ) {
-        return ResponseEntity.ok(new GoalDetailResponse(goalService.updateGoal(userId, goalId, request)));
+        return ResponseEntity.ok(new GoalDetailResponse(goalService.updateGoal(userId, goalId, request), goalService.completedAmount(goalId)));
     }
 
     @DeleteMapping("/{goalId}")
     public ResponseEntity<Map<String, String>> deleteGoal(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
+            @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long goalId
     ) {
         goalService.deleteGoal(userId, goalId);
         return ResponseEntity.ok(Map.of("message", "목표가 삭제되었습니다."));
+    }
+
+    @GetMapping("/categories/{categoryId}/today")
+    public GoalService.CategoryProgress todayCategory(
+            @Parameter(hidden = true) @AuthUserId Long userId,
+            @PathVariable String categoryId
+    ) {
+        return goalService.todayCategory(userId, categoryId);
     }
 }

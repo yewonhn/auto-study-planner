@@ -3,6 +3,8 @@ package com.focusgrow.backend.user;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 
@@ -17,22 +19,43 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(nullable = false, unique = true, length = 255)
-    private String email;
+    @Column(name = "login_id", nullable = false, unique = true, length = 20)
+    private String loginId;
 
     @Column(nullable = false, length = 255)
     private String password;
 
-    @Column(nullable = false, length = 50)
-    private String nickname;
+    @Column(name = "diagnosis_score")
+    private Integer diagnosisScore;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 5)
+    private Grade grade;
+
+    @Column(name = "character_nickname", length = 50)
+    private String characterNickname;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    public User(String email, String password, String nickname) {
-        this.email = email;
+    public User(String loginId, String password) {
+        this.loginId = loginId;
         this.password = password;
-        this.nickname = nickname;
+    }
+
+    public boolean isDiagnosisCompleted() {
+        return grade != null;
+    }
+
+    void completeDiagnosis(int score, Grade grade, String characterNickname) {
+        this.diagnosisScore = score;
+        this.grade = grade;
+        this.characterNickname = characterNickname;
+    }
+
+    public enum Grade {
+        BABY, CHILD, ADULT
     }
 
     @PrePersist

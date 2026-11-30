@@ -16,4 +16,6 @@ public class GoalUpdateRequest {
     private Integer totalAmount;
     private String unit;
     private String status;
+    private String subjectId;
+    private String categoryId;
 }

@@ -1,5 +1,7 @@
 package com.focusgrow.backend.user;
 
+import com.focusgrow.backend.common.AuthUserId;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,22 +17,22 @@ public class UserController {
         this.userService = userService;
     }
 
-    // 임시: JWT 적용 전까지 X-User-Id 헤더로 사용자 구분 (없으면 1)
-    // TODO: JWT 적용 시 토큰에서 userId를 꺼내도록 교체
     @GetMapping("/me")
-    public ResponseEntity<UserMeResponse> me(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId
-    ) {
+    public ResponseEntity<UserMeResponse> me(@Parameter(hidden = true) @AuthUserId Long userId) {
         User user = userService.getUser(userId);
         return ResponseEntity.ok(new UserMeResponse(
-                user.getUserId(), user.getEmail(), user.getNickname(), user.getCreatedAt()
+                user.getUserId(), user.getLoginId(), user.getCharacterNickname(), user.getGrade(),
+                user.getDiagnosisScore(), !user.isDiagnosisCompleted(), user.getCreatedAt()
         ));
     }
 
     public record UserMeResponse(
             Long userId,
-            String email,
-            String nickname,
+            String loginId,
+            String characterNickname,
+            User.Grade grade,
+            Integer diagnosisScore,
+            boolean diagnosisRequired,
             LocalDateTime createdAt
     ) {}
 }
