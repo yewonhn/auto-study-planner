@@ -1,3 +1,5 @@
+let toastTimeout = null;
+
 // ========================================
 // FocusGrow
 // 목표 관리 및 화면 전환
@@ -284,8 +286,7 @@ function editTask(taskId) {
     // 저장 및 화면 갱신
     saveTasks();
     renderTasks();
-
-    alert("목표가 수정되었습니다.");
+    showToast("✅ 목표 수정 완료");
 }
 
 
@@ -318,8 +319,8 @@ function deleteTask(taskId) {
 
     // 화면 갱신
     renderTasks();
+    showToast("🗑️ 목표 삭제완료");
 
-    alert("목표가 삭제되었습니다.");
 }
 
 
@@ -420,14 +421,10 @@ function showLevelUpModal(level, unlockedItems) {
 
 function updateExperience() {
 
-    // 완료한 목표 개수
-    const completedCount = tasks.filter(
-        task => task.completed
-    ).length;
+    const completedCount = getCompletedPlanCount();
 
     // 목표 완료로 획득한 경험치
     const taskExp = completedCount * EXP_PER_TASK;
-
     // 목표 경험치 + 타이머 경험치 합산
     const totalExp = taskExp + studyExp;
 
@@ -466,7 +463,7 @@ function updateExperience() {
             message += `\n\n아이템 획득\n${unlockedItems.join(", ")}`;
         }
 
-        alert(message);
+        showToast(message, "reward");
     }
 
     // 현재 레벨 저장
@@ -625,11 +622,12 @@ function showPage(pageName) {
 
     // 홈 화면
     if (pageName === "home") {
-
         homeSections.forEach((section) => {
             section.hidden = false;
         });
 
+        // 오늘 날짜의 학습 목표 표시
+        renderTodayPlans();
     }
 
     // 목표 설정 화면
@@ -682,67 +680,429 @@ menuItems.forEach((menu) => {
 
 // ========================================
 // 10. 목표 추가 기능
+// ========================================// ========================================
+// 10. 학습 계획 설정 기능
 // ========================================
 
 const goalForm = document.getElementById("goalForm");
 
-goalForm.addEventListener("submit", (event) => {
+const goalNameInput = document.getElementById("goalName");
+const goalAmountInput = document.getElementById("goalAmount");
+const goalUnitInput = document.getElementById("goalUnit");
 
-    // 폼 제출 시 페이지 새로고침 방지
-    event.preventDefault();
+const goalStartDate = document.getElementById("goalStartDate");
+const goalEndDate = document.getElementById("goalEndDate");
 
-    // 사용자가 입력한 값 가져오기
-    const goalName = document
-        .getElementById("goalName")
-        .value.trim();
+const planCalendar = document.getElementById("planCalendar");
+const calendarMonth = document.getElementById("calendarMonth");
 
-    const goalTime = Number(
-        document.getElementById("goalTime").value
+const prevMonthBtn = document.getElementById("prevMonthBtn");
+const nextMonthBtn = document.getElementById("nextMonthBtn");
+
+// 현재 달력의 연도와 월
+let planYear = new Date().getFullYear();
+let planMonth = new Date().getMonth();
+
+// 공부에서 제외할 날짜
+let excludedDates = new Set();
+
+// 자동 생성된 날짜별 학습 계획
+let dailyPlans = [];
+
+// 시작일과 종료일 초기 설정
+goalStartDate.value = getLocalDateKey(new Date());
+goalEndDate.value = getLocalDateKey(new Date());
+
+// ========================================
+// 공부 기간에 포함되는 날짜 구하기
+// ========================================
+
+function getPlanDates() {
+
+    const start = goalStartDate.value;
+    const end = goalEndDate.value;
+
+    if (!start || !end || start > end) {
+        return [];
+    }
+
+    const dates = [];
+
+    const currentDate = new Date(start + "T12:00:00");
+    const endDate = new Date(end + "T12:00:00");
+
+    while (currentDate <= endDate) {
+
+        dates.push(getLocalDateKey(currentDate));
+
+        currentDate.setDate(
+            currentDate.getDate() + 1
+        );
+    }
+
+    return dates;
+}
+
+
+// ========================================
+// 학습 계획 달력 생성
+// ========================================
+
+function renderPlanCalendar() {
+
+    planCalendar.innerHTML = "";
+
+    calendarMonth.textContent =
+        `${planYear}년 ${planMonth + 1}월`;
+
+    // 선택한 공부 기간
+    const validDates = new Set(getPlanDates());
+
+    // 해당 월의 첫 번째 요일
+    const firstDay = new Date(
+        planYear, planMonth, 1
+    ).getDay();
+
+    // 해당 월의 마지막 날짜
+    const lastDate = new Date(
+        planYear, planMonth + 1, 0
+    ).getDate();
+
+    // 달력 앞부분 빈칸 생성
+    for (let i = 0; i < firstDay; i++) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "calendar-empty";
+
+        planCalendar.appendChild(empty);
+    }
+
+    // 날짜 버튼 생성
+    for (let day = 1; day <= lastDate; day++) {
+
+        const date = new Date(
+            planYear, planMonth, day
+        );
+
+        const dateKey = getLocalDateKey(date);
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        // 공부 기간에 포함되는 날짜
+        if (validDates.has(dateKey)) {
+
+            button.classList.add("in-range");
+
+        } else {
+
+            button.disabled = true;
+        }
+
+        // 제외한 날짜 디자인 적용
+        if (excludedDates.has(dateKey)) {
+
+            button.classList.add("excluded");
+        }
+
+        // 날짜 클릭 시 제외 또는 다시 선택
+        button.addEventListener("click", () => {
+
+            if (excludedDates.has(dateKey)) {
+
+                excludedDates.delete(dateKey);
+
+            } else {
+
+                excludedDates.add(dateKey);
+            }
+
+            renderPlanCalendar();
+            calculateDailyPlan();
+
+        });
+
+        planCalendar.appendChild(button);
+    }
+}
+
+
+// ========================================
+// 날짜별 학습량 자동 배분
+// ========================================
+
+function calculateDailyPlan() {
+
+    const subject = goalNameInput.value.trim();
+
+    const totalAmount = Number(
+        goalAmountInput.value
     );
 
-    const goalCategory = document
-        .getElementById("goalCategory")
-        .value;
+    const unit = goalUnitInput.value;
+
+    // 전체 공부 기간
+    const allDates = getPlanDates();
+
+    // 제외한 날짜를 제거
+    const availableDates = allDates.filter(date =>
+        !excludedDates.has(date)
+    );
+
+    const totalDays = allDates.length;
+    const studyDays = availableDates.length;
+
+    const excludedCount = totalDays - studyDays;
+
+    // 화면에 날짜 수 표시
+    document.getElementById("totalDays")
+        .textContent = totalDays + "일";
+
+    document.getElementById("excludedDays")
+        .textContent = excludedCount + "일";
+
+    document.getElementById("studyDays")
+        .textContent = studyDays + "일";
+
+    // 기존 계획 초기화
+    dailyPlans = [];
+
+    const dailyAmount =
+        document.getElementById("dailyAmount");
+
+    const dailyPlanList =
+        document.getElementById("dailyPlanList");
+
+    dailyPlanList.innerHTML = "";
 
     // 입력값 검사
-    if (goalName === "") {
-        alert("목표 입력");
+    if (
+        studyDays === 0 ||
+        !Number.isSafeInteger(totalAmount) ||
+        totalAmount <= 0
+    ) {
+
+        dailyAmount.textContent =
+            "학습량과 날짜를 입력해 주세요.";
+
         return;
     }
 
-    if (!Number.isInteger(goalTime) || goalTime < 1 || goalTime > 600) {
-        alert("공부 시간 입력 (1분부터 600분까지 입력 가능합니다.)");
+    // 하루 평균 학습량
+    const average = totalAmount / studyDays;
+
+    dailyAmount.textContent =
+        `하루 평균 ${Number(average.toFixed(2))}${unit}`;
+
+    // 기본 학습량
+    const baseAmount = Math.floor(
+        totalAmount / studyDays
+    );
+
+    // 나머지 학습량
+    const remainder = totalAmount % studyDays;
+
+    // 날짜별 학습량 생성
+    availableDates.forEach((date, index) => {
+
+        const amount = baseAmount +
+            (index < remainder ? 1 : 0);
+
+        const plan = {
+            date: date,
+            subject: subject,
+            amount: amount,
+            unit: unit,
+            completed: false
+        };
+
+        dailyPlans.push(plan);
+
+        // 날짜별 계획 화면 생성
+        const item = document.createElement("div");
+
+        item.className = "daily-plan-item";
+
+        const dateText = document.createElement("span");
+        dateText.textContent = date;
+
+        const amountText = document.createElement("strong");
+
+        amountText.textContent =
+            `${subject || "학습"} ${amount}${unit}`;
+
+        item.appendChild(dateText);
+        item.appendChild(amountText);
+
+        dailyPlanList.appendChild(item);
+
+    });
+}
+
+
+// ========================================
+// 달력 및 입력창 이벤트
+// ========================================
+
+// 이전 달
+prevMonthBtn.addEventListener("click", () => {
+
+    const date = new Date(planYear, planMonth - 1, 1);
+
+    planYear = date.getFullYear();
+    planMonth = date.getMonth();
+
+    renderPlanCalendar();
+});
+
+// 다음 달
+nextMonthBtn.addEventListener("click", () => {
+
+    const date = new Date(planYear, planMonth + 1, 1);
+
+    planYear = date.getFullYear();
+    planMonth = date.getMonth();
+
+    renderPlanCalendar();
+});
+
+// 공부 기간 변경
+function updatePlanPeriod() {
+
+    const validDates = new Set(getPlanDates());
+
+    // 기존 공부 기간을 벗어난 제외 날짜 제거
+    excludedDates = new Set(
+        [...excludedDates].filter(date =>
+            validDates.has(date)
+        )
+    );
+
+    renderPlanCalendar();
+    calculateDailyPlan();
+}
+
+// 시작일 변경
+goalStartDate.addEventListener("change", () => {
+
+    if (goalStartDate.value) {
+
+        const date = new Date(
+            goalStartDate.value + "T12:00:00"
+        );
+
+        planYear = date.getFullYear();
+        planMonth = date.getMonth();
+
+        goalEndDate.min = goalStartDate.value;
+
+        if (goalEndDate.value < goalStartDate.value) {
+            goalEndDate.value = goalStartDate.value;
+        }
+    }
+
+    updatePlanPeriod();
+});
+
+// 종료일 변경
+goalEndDate.addEventListener(
+    "change", updatePlanPeriod
+);
+
+// 전체 학습량 변경
+goalAmountInput.addEventListener(
+    "input", calculateDailyPlan
+);
+
+// 과목 변경
+goalNameInput.addEventListener(
+    "input", calculateDailyPlan
+);
+
+// 단위 변경
+goalUnitInput.addEventListener(
+    "change", calculateDailyPlan
+);
+
+
+// ========================================
+// 학습 계획 저장 기능
+// ========================================
+
+goalForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const subject = goalNameInput.value.trim();
+
+    if (!subject) {
+        showToast("과목을 입력해 주세요.", "error");
         return;
     }
 
-    // 새로운 목표 만들기
-    const newTask = {
+    // 최신 학습량 계산
+    calculateDailyPlan();
+
+    if (dailyPlans.length === 0) {
+        showToast("학습량과 공부 기간을 확인해 주세요.", "error");
+        return;
+    }
+
+    // 기존에 저장한 학습 계획 불러오기
+    const savedPlans = JSON.parse(
+        localStorage.getItem("focusGrowPlans") || "[]"
+    );
+
+    // 새로운 학습 계획 생성
+    const newPlan = {
         id: Date.now(),
-        name: goalName,
-        time: goalTime + "분",
-        category: goalCategory,
-        completed: false
+        subject: subject,
+        totalAmount: Number(goalAmountInput.value),
+        unit: goalUnitInput.value,
+        startDate: goalStartDate.value,
+        endDate: goalEndDate.value,
+        excludedDates: [...excludedDates],
+        dailyPlans: dailyPlans.map(plan => ({ ...plan }))
     };
 
-    // 목표 배열에 추가
-    tasks.push(newTask);
+    // 기존 계획에 추가
+    savedPlans.push(newPlan);
 
     // 브라우저에 저장
-    saveTasks();
+    localStorage.setItem(
+        "focusGrowPlans",
+        JSON.stringify(savedPlans)
+    );
 
-    // 홈 화면 목표 목록 갱신
-    renderTasks();
+    showToast("✅ 학습 계획이 저장되었어요!");
 
     // 입력창 초기화
     goalForm.reset();
 
-    // 홈 화면으로 이동 
-    // (목표 등록이 끝나면 홈화면으로 돌아가도록 하는 명령어)
+    excludedDates.clear();
+
+    goalStartDate.value = getLocalDateKey(new Date());
+    goalEndDate.value = getLocalDateKey(new Date());
+    goalEndDate.min = goalStartDate.value;
+
+    planYear = new Date().getFullYear();
+    planMonth = new Date().getMonth();
+
+    renderPlanCalendar();
+    calculateDailyPlan();
+
+    // 홈 화면 이동
     showPage("home");
-
-    alert("새로운 목표가 추가되었습니다.");
-
 });
+
+
+// 최초 달력 및 계획 표시
+renderPlanCalendar();
+calculateDailyPlan();
 
 
 // ========================================
@@ -1047,8 +1407,7 @@ function finishStudy(isCompleted) {
 
         timerPage.hidden = true;
         showPage("home");
-
-        alert("🎉 집중 공부 완료");
+        showToast("🎉 집중 공부 완료! +20 EXP", "reward");
 
     }, 3000);
 
@@ -1059,8 +1418,7 @@ function finishStudy(isCompleted) {
 
         timerPage.hidden = true;
         showPage("home");
-
-        alert("🌱 공부 시간 저장완료");
+        showToast("🌱 공부 시간 저장완료");
     }
 
 }
@@ -1141,8 +1499,8 @@ function renderStudyRecords() {
         formatStudyDuration(todaySeconds);
 
     // 완료한 목표 개수
-    const completedCount = tasks.filter(
-        task => task.completed
+    const completedCount = getTodayPlans().filter(
+    plan => plan.completed
     ).length;
 
     document.getElementById("recordCompletedTasks").textContent =
@@ -1303,26 +1661,27 @@ function showLoginPage() {
    FocusGrow 메인 화면 표시
 ======================================== */
 
+    
 
 function showMainPage() {
 
-    // 모든 화면 숨기기
     document.querySelectorAll(".app > *")
         .forEach(element => {
             element.hidden = true;
         });
 
-    // 메인 화면의 상단 영역 표시
     document.querySelector(".header").hidden = false;
 
-    // 하단 메뉴 표시
     document.querySelector(".top-menu").hidden = false;
 
-    // 기존 홈 화면 표시
     showPage("home");
+
+    updateStudyRankDisplay();
 
     window.scrollTo(0, 0);
 }
+
+
 
 
 /* ========================================
@@ -1336,7 +1695,7 @@ loginForm.addEventListener("submit", function(event) {
     const loginPassword = document.getElementById("loginPassword").value;
 
     if (!loginId || !loginPassword) {
-        alert("아이디와 비밀번호를 입력해 주세요.");
+        showToast("아이디와 비밀번호를 입력해 주세요.", "error");
         return;
     }
 
@@ -1418,19 +1777,19 @@ signupForm.addEventListener("submit", function(event) {
 
     /* 빈칸 검사 */
     if (!userId || !password || !passwordConfirm) {
-    alert("모든 항목을 입력해 주세요.");
+    showToast("모든 항목을 입력해 주세요.", "error");
     return;
 }
 
     /* 비밀번호 길이 검사 */
     if (password.length < 8) {
-        alert("비밀번호는 8자 이상 입력해 주세요.");
+        showToast("비밀번호는 8자 이상 입력해 주세요.", "error");
         return;
     }
 
     /* 비밀번호 일치 검사 */
     if (password !== passwordConfirm) {
-        alert("비밀번호가 일치하지 않습니다. 다시 확인해 주세요.");
+        showToast("비밀번호가 일치하지 않습니다. 다시 확인해 주세요.", "error");
         return;
     }
 
@@ -1601,8 +1960,10 @@ const rankSettings = [
     }
 ];
 
-// 현재 사용자의 학습 지원 계급
-let currentStudyRank = null;
+// 브라우저에 저장된 계급 불러오기
+let currentStudyRank = rankSettings.find(rank =>
+    rank.rank === localStorage.getItem("focusGrowStudyRank")
+) || null;
 
 
 // ========================================
@@ -1709,7 +2070,7 @@ assessmentForm.addEventListener("submit", function(event) {
         const answer = formData.get(`question${i}`);
 
         if (answer === null) {
-            alert("모든 질문에 답변해 주세요.");
+            showToast("모든 질문에 답변해 주세요.", "error");
             return;
         }
 
@@ -1723,7 +2084,7 @@ assessmentForm.addEventListener("submit", function(event) {
     );
 
     if (!currentStudyRank) {
-        alert("점수를 다시 확인해 주세요.");
+        showToast("점수를 다시 확인해 주세요.", "error");
         return;
     }
 
@@ -1780,13 +2141,19 @@ assessmentCompleteBtn.addEventListener("click", function() {
 
     // 닉네임 빈칸 검사
     if (nickname === "") {
-        alert("닉네임을 입력해 주세요.");
+        showToast("닉네임을 입력해 주세요.", "error");
         document.getElementById("assessmentNickname").focus();
         return;
     }
 
     // 닉네임 임시 저장
     localStorage.setItem("focusGrowNickname", nickname);
+
+    // 사용자 학습 계급 저장
+    localStorage.setItem(
+        "focusGrowStudyRank",
+        currentStudyRank.rank
+    );
 
     // 체크리스트 화면 및 결과 화면 숨기기
     assessmentPage.hidden = true;
@@ -1803,4 +2170,302 @@ assessmentCompleteBtn.addEventListener("click", function() {
 });
 
 
+// ========================================
+// FocusGrow 앱 내부 알림 기능
+// ========================================
+
+
+function showToast(message, type = "success") {
+
+    const toast = document.getElementById("toastMessage");
+
+    if (!toast) {
+        return;
+    }
+
+    // 이전 알림 타이머 제거
+    clearTimeout(toastTimeout);
+
+    // 알림 문구 설정
+    toast.textContent = message;
+
+    // 기존 알림 스타일 초기화
+    toast.className = "toast-message";
+
+    // 알림 유형에 따른 색상 변경
+    if (type === "error") {
+        toast.classList.add("error");
+    }
+
+    if (type === "reward") {
+        toast.classList.add("reward");
+    }
+
+    // 알림 표시
+    toast.classList.add("show");
+
+    // 3초 뒤 자동으로 숨기기
+    toastTimeout = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 3000);
+
+}
+
+// ========================================
+// 사용자 학습 계급 화면 표시
+// ========================================
+
+function updateStudyRankDisplay() {
+
+    const rankBadge = document.getElementById("homeStudyRank");
+
+    if (!rankBadge) {
+        return;
+    }
+
+    if (!currentStudyRank) {
+        rankBadge.textContent = "미분류";
+        return;
+    }
+
+    rankBadge.textContent =
+        currentStudyRank.character + " " +
+        currentStudyRank.name;
+
+    rankBadge.dataset.rank = currentStudyRank.rank;
+}
+
+
+// ========================================
+// 오늘 날짜에 해당하는 학습 목표 불러오기
+// ========================================
+
+function getTodayPlans() {
+
+    // 오늘 날짜
+    const todayKey = getLocalDateKey(new Date());
+
+    // 저장된 학습 계획 불러오기
+    const savedPlans = JSON.parse(
+        localStorage.getItem("focusGrowPlans") || "[]"
+    );
+
+    const todayPlans = [];
+
+    savedPlans.forEach(plan => {
+
+        plan.dailyPlans.forEach(dailyPlan => {
+
+            // 오늘 날짜이고 공부량이 있는 경우
+            if (
+                dailyPlan.date === todayKey &&
+                dailyPlan.amount > 0
+            ) {
+
+                todayPlans.push({
+                    planId: plan.id,
+                    date: dailyPlan.date,
+                    subject: plan.subject,
+                    amount: dailyPlan.amount,
+                    unit: plan.unit,
+                    completed: dailyPlan.completed
+                });
+
+            }
+
+        });
+
+    });
+
+    return todayPlans;
+}
+
+
+// ========================================
+// 홈 화면 오늘의 학습 목표 표시
+// ========================================
+
+function renderTodayPlans() {
+
+    const taskList = document.getElementById("taskList");
+
+    const todayPlans = getTodayPlans();
+
+    // 기존 화면의 목표 목록 지우기
+    taskList.innerHTML = "";
+
+    // 오늘 공부할 목표가 없는 경우
+    if (todayPlans.length === 0) {
+
+        const empty = document.createElement("p");
+
+        empty.className = "plan-empty";
+
+        empty.textContent =
+            "오늘 등록된 학습 목표가 없어요.";
+
+        taskList.appendChild(empty);
+    }
+
+    // 오늘의 학습 목표 생성
+    todayPlans.forEach(plan => {
+
+        const taskElement = document.createElement("div");
+
+        taskElement.className = "task";
+
+        // 완료 체크박스
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = plan.completed;
+
+        checkbox.addEventListener("change", () => {
+
+            updateDailyPlanCompletion(
+                plan.planId,
+                plan.date,
+                checkbox.checked
+            );
+
+        });
+
+        // 과목 정보
+        const taskInfo = document.createElement("div");
+
+        taskInfo.className = "task-info";
+
+        const taskName = document.createElement("div");
+
+        taskName.className = "task-name";
+        taskName.textContent = plan.subject;
+
+        const taskTime = document.createElement("div");
+
+        taskTime.className = "task-time";
+        taskTime.textContent = "오늘의 학습량";
+
+        // 학습량 표시
+        const tag = document.createElement("span");
+
+        tag.className = "tag";
+
+        tag.textContent =
+            `${plan.amount}${plan.unit}`;
+
+        // 화면에 요소 배치
+        taskInfo.appendChild(taskName);
+        taskInfo.appendChild(taskTime);
+
+        taskElement.appendChild(checkbox);
+        taskElement.appendChild(taskInfo);
+        taskElement.appendChild(tag);
+
+        taskList.appendChild(taskElement);
+
+    });
+
+    // 오늘 완료한 목표 개수
+    const completedCount = todayPlans.filter(
+        plan => plan.completed
+    ).length;
+
+    document.getElementById("completedCount")
+        .textContent = completedCount;
+
+    document.getElementById("totalCount")
+        .textContent = todayPlans.length;
+
+}
+
+
+// ========================================
+// 날짜별 학습 목표 완료 상태 저장
+// ========================================
+
+function updateDailyPlanCompletion(
+    planId,
+    date,
+    completed
+) {
+
+    const savedPlans = JSON.parse(
+        localStorage.getItem("focusGrowPlans") || "[]"
+    );
+
+    // 해당 학습 계획 찾기
+    const targetPlan = savedPlans.find(
+        plan => plan.id === planId
+    );
+
+    if (!targetPlan) {
+        return;
+    }
+
+    // 해당 날짜의 목표 찾기
+    const dailyPlan = targetPlan.dailyPlans.find(
+        plan => plan.date === date
+    );
+
+    if (!dailyPlan) {
+        return;
+    }
+
+    // 체크박스 완료 상태 저장
+    dailyPlan.completed = completed;
+
+    localStorage.setItem(
+        "focusGrowPlans",
+        JSON.stringify(savedPlans)
+    );
+
+    // 홈 화면 갱신
+    renderTodayPlans();
+
+    // 완료 여부에 따른 알림
+    if (completed) {
+
+        showToast("🎉 학습 목표 달성! +20 EXP", "reward");
+
+    } else {
+
+        showToast("학습 목표 완료 취소");
+
+    }
+
+    // 경험치 및 레벨 갱신
+    updateExperience();
+}
+
+// ========================================
+// 전체 학습 계획의 누적 완료 개수
+// ========================================
+
+function getCompletedPlanCount() {
+
+    const savedPlans = JSON.parse(
+        localStorage.getItem("focusGrowPlans") || "[]"
+    );
+
+    let completedCount = 0;
+
+    savedPlans.forEach(plan => {
+
+        plan.dailyPlans.forEach(dailyPlan => {
+
+            if (
+                dailyPlan.completed &&
+                dailyPlan.amount > 0
+            ) {
+                completedCount++;
+            }
+
+        });
+
+    });
+
+    return completedCount;
+}
 

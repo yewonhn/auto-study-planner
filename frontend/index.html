@@ -318,7 +318,9 @@
     <!-- 픽셀아트 공부방 -->
     <section class="room-section">
         <div class="room-header">
-            <span>🏡 나의 공부방</span>
+            <span id="homeStudyRank" class="study-rank-badge">
+                미분류
+            </span>
             <span class="room-level" id="roomLevel">Lv.1</span>
         </div>
 
@@ -433,53 +435,188 @@
         오늘 달성하고 싶은 공부 목표를 등록해 보세요.
     </p>
 
-    <form id="goalForm">
+<!-- 학습 계획 메뉴 -->
+<div class="plan-tabs">
 
-        <!-- 목표 이름 -->
+    <button type="button"
+            id="newPlanTab"
+            class="plan-tab active">
+        새 학습 계획
+    </button>
+
+    <button type="button"
+            id="myPlansTab"
+            class="plan-tab">
+        나의 학습 계획
+    </button>
+
+</div>
+
+<form id="goalForm">
+
+    <!-- 과목 입력 -->
+    <div class="form-group">
+        <label for="goalName">과목</label>
+        <input type="text"
+               id="goalName"
+               placeholder="예: 영어, 한국사"
+               required>
+    </div>
+
+    <!-- 전체 학습량 및 단위 -->
+    <div class="plan-input-row">
+
         <div class="form-group">
-            <label for="goalName">목표 이름</label>
-
-            <input
-                type="text"
-                id="goalName"
-                placeholder="예: 자료구조 공부하기"
-                maxlength="50"
-                required
-            >
+            <label for="goalAmount">전체 학습량</label>
+            <input type="number"
+                   id="goalAmount"
+                   min="1"
+                   step="1"
+                   placeholder="100"
+                   required>
         </div>
 
-        <!-- 공부 시간 -->
         <div class="form-group">
-            <label for="goalTime">공부 시간 (분)</label>
+            <label for="goalUnit">단위</label>
 
-            <input
-                type="number"
-                id="goalTime"
-                placeholder="예: 30"
-                min="1"
-                max="600"
-                required
-            >
-        </div>
-
-        <!-- 목표 분류 -->
-        <div class="form-group">
-            <label for="goalCategory">목표 분류</label>
-
-            <select id="goalCategory">
-                <option value="전공">전공</option>
-                <option value="영어">영어</option>
-                <option value="코딩">코딩</option>
-                <option value="기타">기타</option>
+            <select id="goalUnit">
+                <option value="강">강</option>
+                <option value="페이지">페이지</option>
+                <option value="문제">문제</option>
+                <option value="단어">단어</option>
+                <option value="시간">시간</option>
             </select>
+
         </div>
 
-        <!-- 목표 추가 버튼 -->
-        <button type="submit" class="start-btn">
-            + 목표 추가하기
-        </button>
+    </div>
 
-    </form>
+    <!-- 공부 기간 선택 -->
+    <div class="plan-date-box">
+
+        <h3>공부 기간 선택</h3>
+
+        <p>시작일과 종료일을 선택해 주세요.</p>
+
+        <div class="plan-input-row">
+
+            <div class="form-group">
+                <label for="goalStartDate">시작일</label>
+                <input type="date"
+                       id="goalStartDate"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="goalEndDate">종료일</label>
+                <input type="date"
+                       id="goalEndDate"
+                       required>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 공부하지 않는 날짜 선택 -->
+    <div class="plan-calendar-box">
+
+        <h3>제외할 날짜</h3>
+        <p>공부하지 않을 날짜를 눌러 주세요.</p>
+
+        <div class="plan-calendar-header">
+
+            <button type="button" id="prevMonthBtn">
+                ❮
+            </button>
+
+            <strong id="calendarMonth"></strong>
+
+            <button type="button" id="nextMonthBtn">
+                ❯
+            </button>
+
+        </div>
+
+        <div class="calendar-weekdays">
+            <span>일</span>
+            <span>월</span>
+            <span>화</span>
+            <span>수</span>
+            <span>목</span>
+            <span>금</span>
+            <span>토</span>
+        </div>
+
+        <div id="planCalendar"
+             class="plan-calendar">
+        </div>
+
+    </div>
+
+    <!-- 자동 배분 결과 -->
+    <div class="plan-summary">
+
+        <h3>🌱 학습량 자동 배분</h3>
+
+        <strong id="dailyAmount">
+            날짜를 선택해 주세요.
+        </strong>
+
+        <div class="plan-summary-row">
+            <span>전체 기간</span>
+            <span id="totalDays">0일</span>
+        </div>
+
+        <div class="plan-summary-row">
+            <span>제외 날짜</span>
+            <span id="excludedDays">0일</span>
+        </div>
+
+        <div class="plan-summary-row">
+            <span>실제 공부 날짜</span>
+            <span id="studyDays">0일</span>
+        </div>
+
+    </div>
+
+    <!-- 날짜별 학습 계획 -->
+    <div class="plan-preview">
+
+        <h3>날짜별 학습 계획</h3>
+
+        <div id="dailyPlanList"></div>
+
+    </div>
+
+    <button type="submit" class="start-btn">
+        학습 계획 저장
+    </button>
+
+</form>
+
+
+<!-- ========================================
+     등록한 학습 계획 관리 화면
+======================================== -->
+
+<div id="myPlansSection" hidden>
+
+    <div class="my-plans-header">
+
+        <h3>등록한 학습 계획</h3>
+
+        <span id="savedPlanCount">
+            총 0개
+        </span>
+
+    </div>
+
+    <!-- JavaScript에서 학습 계획 생성 -->
+    <div id="savedPlanList"></div>
+
+</div>
+
 
 </section>
 
@@ -798,6 +935,13 @@
 
     </div>
 
+</div>
+
+<!-- FocusGrow 앱 내부 알림 -->
+<div id="toastMessage"
+     class="toast-message"
+     role="status"
+     aria-live="polite">
 </div>
 
 <script src="script.js"></script>
