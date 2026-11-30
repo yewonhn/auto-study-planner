@@ -1,25 +1,19 @@
+
 -- FocusGrow Database Schema
 -- Target DBMS: MySQL 8.x
 -- Reference: docs/DB_API_SPEC.md
 -- 참고: CHARACTER 는 MySQL 예약어라 백틱으로 감싼다.
 
-CREATE DATABASE IF NOT EXISTS focusgrow
+-- AWS RDS 데이터베이스
+CREATE DATABASE IF NOT EXISTS focusgrow_rds
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE focusgrow;
+USE focusgrow_rds;
 
--- 기존 테이블과의 의존성을 고려하여 삭제 순서 지정
-DROP TABLE IF EXISTS MESSAGE;
-DROP TABLE IF EXISTS RECORD;
-DROP TABLE IF EXISTS SCHEDULE;
-DROP TABLE IF EXISTS GOAL_EXCLUDED_DATE;
-DROP TABLE IF EXISTS `CHARACTER`;
-DROP TABLE IF EXISTS GOAL;
-DROP TABLE IF EXISTS USER;
 
 -- 사용자
-CREATE TABLE USER (
+CREATE TABLE IF NOT EXISTS `user` (
     user_id BIGINT NOT NULL AUTO_INCREMENT,
     login_id VARCHAR(20) NOT NULL,
     password VARCHAR(255) NOT NULL,
@@ -32,8 +26,9 @@ CREATE TABLE USER (
     UNIQUE KEY uk_user_login_id (login_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 -- 목표
-CREATE TABLE GOAL (
+CREATE TABLE IF NOT EXISTS `goal` (
     goal_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     title VARCHAR(255) NOT NULL,
@@ -52,7 +47,7 @@ CREATE TABLE GOAL (
 
     CONSTRAINT fk_goal_user
         FOREIGN KEY (user_id)
-        REFERENCES USER (user_id)
+        REFERENCES `user` (user_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
@@ -63,15 +58,9 @@ CREATE TABLE GOAL (
         CHECK (end_date >= start_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 일일 일정
-CREATE TABLE GOAL_EXCLUDED_DATE (
-    goal_id BIGINT NOT NULL,
-    excluded_date DATE NOT NULL,
-    PRIMARY KEY (goal_id, excluded_date),
-    CONSTRAINT fk_goal_excluded_date_goal FOREIGN KEY (goal_id) REFERENCES GOAL(goal_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE SCHEDULE (
+-- 일일 일정
+CREATE TABLE IF NOT EXISTS `schedule` (
     schedule_id BIGINT NOT NULL AUTO_INCREMENT,
     goal_id BIGINT NOT NULL,
     date DATE NOT NULL,
@@ -89,7 +78,7 @@ CREATE TABLE SCHEDULE (
 
     CONSTRAINT fk_schedule_goal
         FOREIGN KEY (goal_id)
-        REFERENCES GOAL (goal_id)
+        REFERENCES `goal` (goal_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
@@ -104,8 +93,9 @@ CREATE TABLE SCHEDULE (
         )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 -- 학습 기록
-CREATE TABLE RECORD (
+CREATE TABLE IF NOT EXISTS `record` (
     record_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     schedule_id BIGINT NOT NULL,
@@ -118,13 +108,13 @@ CREATE TABLE RECORD (
 
     CONSTRAINT fk_record_user
         FOREIGN KEY (user_id)
-        REFERENCES USER (user_id)
+        REFERENCES `user` (user_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
     CONSTRAINT fk_record_schedule
         FOREIGN KEY (schedule_id)
-        REFERENCES SCHEDULE (schedule_id)
+        REFERENCES `schedule` (schedule_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
@@ -132,13 +122,17 @@ CREATE TABLE RECORD (
         CHECK (study_time IS NULL OR study_time >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 -- 캐릭터
-CREATE TABLE `CHARACTER` (
+CREATE TABLE IF NOT EXISTS `character` (
     character_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     name VARCHAR(50) NOT NULL DEFAULT 'FocusGrow',
     level INT NOT NULL DEFAULT 1,
     experience INT NOT NULL DEFAULT 0,
+    exp_carry INT NOT NULL DEFAULT 0,
+    total_study_seconds BIGINT NOT NULL DEFAULT 0,
+    last_session_id VARCHAR(40) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (character_id),
@@ -146,7 +140,7 @@ CREATE TABLE `CHARACTER` (
 
     CONSTRAINT fk_character_user
         FOREIGN KEY (user_id)
-        REFERENCES USER (user_id)
+        REFERENCES `user` (user_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
@@ -157,15 +151,17 @@ CREATE TABLE `CHARACTER` (
         CHECK (experience >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 -- 초기 확인용
--- SELECT * FROM USER;
--- SELECT * FROM GOAL;
--- SELECT * FROM SCHEDULE;
--- SELECT * FROM RECORD;
--- SELECT * FROM `CHARACTER`;
+-- SELECT * FROM `user`;
+-- SELECT * FROM `goal`;
+-- SELECT * FROM `schedule`;
+-- SELECT * FROM `record`;
+-- SELECT * FROM `character`;
+
 
 -- 쪽지 (계급별 하단 쪽지바)
-CREATE TABLE MESSAGE (
+CREATE TABLE IF NOT EXISTS `message` (
     message_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     author_grade VARCHAR(5) NOT NULL,
@@ -178,10 +174,18 @@ CREATE TABLE MESSAGE (
 
     CONSTRAINT fk_message_user
         FOREIGN KEY (user_id)
-        REFERENCES USER (user_id)
+        REFERENCES `user` (user_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 
     CONSTRAINT chk_message_grade
         CHECK (author_grade IN ('CHILD', 'ADULT'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 목표별 제외 날짜
+CREATE TABLE IF NOT EXISTS `goal_excluded_date` (
+    goal_id BIGINT NOT NULL,
+    excluded_date DATE NOT NULL,
+    PRIMARY KEY (goal_id, excluded_date),
+    CONSTRAINT fk_goal_excluded_date_goal FOREIGN KEY (goal_id) REFERENCES `goal` (goal_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

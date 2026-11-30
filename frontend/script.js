@@ -186,11 +186,12 @@ function updateExperience(notify = false) {
     const taskExp = completedScheduleCount * EXP_PER_TASK;
 
     // 목표 경험치 + 타이머 경험치 합산
-    const totalExp = taskExp + FocusGrowTimer.experience();
+    const character = FocusGrowPlanning.character?.();
+    const totalExp = FocusGrowPlanning.character ? (character?.experience ?? 0) : taskExp + FocusGrowTimer.experience();
 
 
     // 현재 레벨 계산
-    const currentLevel = Math.floor(totalExp / maxExp) + 1;
+    const currentLevel = character?.level ?? Math.floor(totalExp / maxExp) + 1;
 
     // ========================================
     // 레벨업 감지 및 축하 알림
@@ -291,7 +292,7 @@ function updateExperience(notify = false) {
         `Lv.${currentLevel} · ${Math.floor(currentExp)} / ${maxExp} EXP`;
 
     // 다음 레벨까지 필요한 경험치
-    const remainingExp = Math.ceil(maxExp - currentExp);
+    const remainingExp = character ? character.nextLevelExperience - totalExp : Math.ceil(maxExp - currentExp);
 
     document.getElementById("nextLevelText").textContent =
         `Lv.${currentLevel} · 다음 레벨까지 ${remainingExp} EXP`;
@@ -884,7 +885,8 @@ editProfileBtn.addEventListener("click", function() {
 });
 
 /* 로그아웃 버튼 */
-logoutBtn.addEventListener("click", function() {
+logoutBtn.addEventListener("click", async function() {
+    if (!await FocusGrowTimer.finishBeforeLogout()) return;
 
     myPage.hidden = true;
 

@@ -11,6 +11,16 @@ const FocusGrowPlanning = (() => {
     let listRequest = 0;
     let detailRequest = 0;
     let previewRequest = 0;
+    let character = null;
+
+    async function refreshCharacter(notify = false) {
+        const owner = user;
+        if (!owner) return;
+        const result = await request("/character");
+        if (owner !== user) return;
+        character = result;
+        updateExperience(notify);
+    }
 
     async function request(path, { method = "GET", body, publicApi = false } = {}) {
         const headers = {};
@@ -212,6 +222,7 @@ const FocusGrowPlanning = (() => {
         completedScheduleCount = summary.records.reduce((sum, day) => sum + day.completedCount, 0);
         renderTasks();
         renderGoals(goals);
+        await refreshCharacter();
     }
 
     function renderSchedule(container, schedules, unit) {
@@ -365,6 +376,7 @@ const FocusGrowPlanning = (() => {
         FocusGrowAdultGoals.reset();
         FocusGrowTimer.resetUser();
         user = null;
+        character = null;
         studySummary = { totalStudyTime: 0, completedGoals: 0, records: [] };
         sessionStorage.removeItem(tokenKey);
         token = null;
@@ -437,6 +449,9 @@ const FocusGrowPlanning = (() => {
         openAdultGoals: () => FocusGrowAdultGoals.open({ request, refresh, showError, userId: user?.userId }),
         nickname: () => user?.characterNickname || "FocusGrow 사용자",
         grade: () => user?.grade || null,
+        character: () => character,
+        refreshCharacter,
+        studySessionRequest: (action, body) => request(`/study-sessions/${action}`, { method: "POST", body }),
         characterNickname: () => user?.characterNickname || ""
     };
 })();

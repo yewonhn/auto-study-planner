@@ -5,6 +5,7 @@ import com.focusgrow.backend.records.StudyRecordRepository;
 import com.focusgrow.backend.schedule.ScheduleRepository;
 import com.focusgrow.backend.study.InMemoryStudyPresenceStore;
 import com.focusgrow.backend.study.StudyFinishedEvent;
+import com.focusgrow.backend.study.FinishedStudySessionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 실시간 공부 현황: 시작·생존 신호·종료·목록. 모든 등급이 서로의 목록을 본다. */
 @ActiveProfiles("demo")
 @SpringBootTest
+@org.springframework.test.context.TestPropertySource(properties = "focusgrow.exp.seconds-per-100-exp=60")
 @RecordApplicationEvents
 @Import(PlanningIntegrationTest.FixedTime.class)
 class StudySessionApiTest {
@@ -58,6 +60,8 @@ class StudySessionApiTest {
     private ApplicationEvents events;
     @Autowired
     private StudyRecordRepository records;
+    @Autowired
+    private FinishedStudySessionRepository sessionRecords;
     @Autowired
     private ScheduleRepository schedules;
     @Autowired
@@ -215,7 +219,34 @@ class StudySessionApiTest {
         assertEquals(1, finished.size());
         assertEquals(scheduleId, finished.getFirst().scheduleId());
         assertEquals(0L, finished.getFirst().studySeconds());
+        assertEquals(scheduleId, sessionRecords.findById(finished.getFirst().sessionId()).orElseThrow().getScheduleId());
         assertTrue(goalId > 0);
+    }
+
+    @Test
+    void finishedSecondsAccumulateAndLegacyCompletionDoesNotCountThemAgain() throws Exception {
+        String adult = accountAtGrade(100, "성인");
+        createGoal(adult, "토익 공부");
+        long scheduleId = todayScheduleId(adult);
+        start(adult, "자유 공부");
+        http.perform(post(BASE + "/stop").header("Authorization", adult)).andExpect(status().isOk());
+        long userId = events.stream(StudyFinishedEvent.class).findFirst().orElseThrow().userId();
+        var end = java.time.OffsetDateTime.now();
+        var first = new StudyFinishedEvent(userId, "s_" + UUID.randomUUID(), scheduleId, end.minusSeconds(30), end, 30);
+        var second = new StudyFinishedEvent(userId, "s_" + UUID.randomUUID(), scheduleId, end.minusSeconds(30), end, 30);
+        context.publishEvent(first);
+        context.publishEvent(first);
+        http.perform(get("/api/character").header("Authorization", adult))
+                .andExpect(jsonPath("$.experience").value(50));
+        http.perform(patch("/api/schedules/" + scheduleId + "/complete").header("Authorization", adult)
+                        .contentType(APPLICATION_JSON).content("{\"studyTime\":1}"))
+                .andExpect(status().isOk());
+        context.publishEvent(second);
+        http.perform(get("/api/records").header("Authorization", adult))
+                .andExpect(jsonPath("$.totalStudyTime").value(1));
+        http.perform(get("/api/character").header("Authorization", adult))
+                .andExpect(jsonPath("$.experience").value(100))
+                .andExpect(jsonPath("$.level").value(2));
     }
 
     @Test
