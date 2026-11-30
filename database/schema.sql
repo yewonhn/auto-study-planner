@@ -10,6 +10,7 @@ CREATE DATABASE IF NOT EXISTS focusgrow
 USE focusgrow;
 
 -- 기존 테이블과의 의존성을 고려하여 삭제 순서 지정
+DROP TABLE IF EXISTS MESSAGE;
 DROP TABLE IF EXISTS RECORD;
 DROP TABLE IF EXISTS SCHEDULE;
 DROP TABLE IF EXISTS `CHARACTER`;
@@ -154,3 +155,25 @@ CREATE TABLE `CHARACTER` (
 -- SELECT * FROM SCHEDULE;
 -- SELECT * FROM RECORD;
 -- SELECT * FROM `CHARACTER`;
+
+-- 쪽지 (계급별 하단 쪽지바)
+CREATE TABLE MESSAGE (
+    message_id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    author_grade VARCHAR(5) NOT NULL,
+    content VARCHAR(200) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (message_id),
+    KEY idx_message_grade_id (author_grade, message_id),
+    KEY idx_message_user_id (user_id),
+
+    CONSTRAINT fk_message_user
+        FOREIGN KEY (user_id)
+        REFERENCES USER (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_message_grade
+        CHECK (author_grade IN ('CHILD', 'ADULT'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
