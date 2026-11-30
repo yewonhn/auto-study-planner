@@ -118,15 +118,16 @@
             !window.ReactDOM ||
             !window.FocusGrowCalendar ||
             !window.FocusGrowGoalManager ||
-            !window.FocusGrowTodayGoals
+            !window.FocusGrowTodayGoals ||
+            !window.FocusGrowStudyLive
         ) {
 
             throw new Error(
-
                 "React 컴포넌트 연결 순서를 확인해 주세요."
-
             );
+
         }
+
     }
 
 
@@ -147,11 +148,14 @@
         window.FocusGrowTodayGoals.mount();
 
 
+        // 실시간 집중 공부 랭킹
+        window.FocusGrowStudyLive.mount();
+
+
         console.log(
-
             "[FocusGrow] React 컴포넌트 실행 요청 완료"
-
         );
+
     }
 
 

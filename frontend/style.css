@@ -1,31 +1,38 @@
-/* FocusGrow - Stylesheet */
 
-/* 공통 디자인 */
-@import url("css/common.css");
+/* ========================================
+   FocusGrow 메인 스타일시트
+   기능별 CSS 파일 연결
+======================================== */
+
+/* 공통 디자인 및 CSS 변수 */
+@import url("./css/common.css");
 
 /* 로그인 및 회원가입 */
-@import url("css/auth.css");
+@import url("./css/auth.css");
 
 /* 학습 습관 체크리스트 */
-@import url("css/assessment.css");
+@import url("./css/assessment.css");
 
-/* 홈 및 공부방 */
-@import url("css/home.css");
+/* 홈 화면 및 공부방 */
+@import url("./css/home.css");
 
-/* 목표 설정 및 달력 */
-@import url("css/goals.css");
+/* 계급별 학습 목표 설정 */
+@import url("./css/goals.css");
 
-/* 스톱워치 */
-@import url("css/timer.css");
+/* 집중 공부 스톱워치 */
+@import url("./css/timer.css");
+
+/* 실시간 집중 공부 랭킹 */
+@import url("./css/live-ranking.css");
 
 /* 학습 기록 */
-@import url("css/records.css");
+@import url("./css/records.css");
 
 /* 마이페이지 */
-@import url("css/mypage.css");
+@import url("./css/mypage.css");
 
 /* 게시판 */
-@import url("css/board.css");
+@import url("./css/board.css");
 
-/* 팝업 및 알림 */
-@import url("css/effects.css");
+/* 팝업 및 알림 효과 */
+@import url("./css/effects.css");

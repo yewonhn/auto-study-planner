@@ -17,12 +17,15 @@
 
     let initialized = false;
 
+    let currentPage = null;
+
 
     // ========================================
     // 1. 화면 ID 관리
     // ========================================
 
     FG.pageIds = [
+
         "welcomePage",
         "loginPage",
         "signupPage",
@@ -35,35 +38,85 @@
         "recordPage",
         "myPage",
         "boardPage"
+
     ];
 
 
     // 학습 단계별 목표 설정 화면
+
     const goalPages = {
+
         BABY: "babyGoalPage",
+
         CHILD: "childGoalPage",
+
         ADULT: "adultGoalPage"
+
     };
 
 
     // ========================================
-    // 2. 모든 화면 숨기기
+    // 2. 현재 화면 확인
+    // ========================================
+
+    FG.getCurrentPage = function () {
+
+        return currentPage;
+
+    };
+
+
+    // ========================================
+    // 3. 실시간 집중 랭킹 연결 관리
+    // ========================================
+
+    function updateLiveRanking(pageName) {
+
+        const studyLive = window.FocusGrowStudyLive;
+
+        if (!studyLive) return;
+
+
+        // 로그인 상태에서 집중 공부 화면에 진입
+
+        if (
+            FG.state.isLoggedIn &&
+            pageName === "timer"
+        ) {
+
+            studyLive.start();
+
+        } else {
+
+            // 다른 화면에서는 랭킹 조회만 중단
+
+            studyLive.stop();
+
+        }
+
+    }
+
+
+    // ========================================
+    // 4. 모든 화면 숨기기
     // ========================================
 
     FG.hideAllPages = function () {
 
         if (!app) return;
 
+
         Array.from(app.children).forEach(element => {
 
             element.hidden = true;
 
         });
+
     };
 
 
     // ========================================
-    // 3. 화면 최상단으로 이동
+    // 5. 화면 최상단으로 이동
     // ========================================
 
     FG.scrollToTop = function () {
@@ -74,33 +127,48 @@
 
 
     // ========================================
-    // 4. 단독 화면 표시
+    // 6. 단독 화면 표시
     // ========================================
 
     FG.showSinglePage = function (id) {
 
         const page = $(id);
 
+
         if (!page) {
 
             console.error(
+
                 "[FocusGrow] 화면을 찾을 수 없음:",
+
                 id
+
             );
 
             return;
+
         }
+
+
+        // 로그인 및 체크리스트 화면에서는
+        // 실시간 랭킹 연결 종료
+
+        updateLiveRanking(null);
+
 
         FG.hideAllPages();
 
         page.hidden = false;
 
+        currentPage = id;
+
         FG.scrollToTop();
+
     };
 
 
     // ========================================
-    // 5. 시작 / 로그인 / 회원가입 화면
+    // 7. 시작 / 로그인 / 회원가입 화면
     // ========================================
 
     FG.showWelcomePage = function () {
@@ -125,7 +193,7 @@
 
 
     // ========================================
-    // 6. 학습 단계 표시
+    // 8. 학습 단계 표시
     // ========================================
 
     FG.updateStudyRankDisplay = function () {
@@ -134,7 +202,9 @@
 
         if (!badge) return;
 
+
         const grade = FG.getCurrentGradeSetting();
+
 
         if (!grade) {
 
@@ -143,17 +213,22 @@
             delete badge.dataset.rank;
 
             return;
+
         }
 
+
         badge.textContent =
+
             `${grade.character} ${grade.name}`;
 
+
         badge.dataset.rank = grade.rank;
+
     };
 
 
     // ========================================
-    // 7. 하단 메뉴 활성화
+    // 9. 하단 메뉴 활성화
     // ========================================
 
     FG.updateActiveMenu = function (pageName) {
@@ -161,32 +236,42 @@
         menuItems.forEach(item => {
 
             item.classList.toggle(
+
                 "active",
+
                 item.dataset.menu === pageName
+
             );
 
         });
+
     };
 
 
     // ========================================
-    // 8. 메인 화면 공통 레이아웃
+    // 10. 메인 화면 공통 레이아웃
     // ========================================
 
     FG.showMainLayout = function () {
 
         if (header) {
+
             header.hidden = false;
+
         }
 
+
         if (menu) {
+
             menu.hidden = false;
+
         }
+
     };
 
 
     // ========================================
-    // 9. 홈 화면
+    // 11. 홈 화면
     // ========================================
 
     function showHomePage() {
@@ -197,18 +282,26 @@
 
         });
 
+
+        // 현재 학습 단계 표시
+
         FG.updateStudyRankDisplay();
 
+
         // React 오늘의 목표 갱신
+
         window.FocusGrowTodayGoals?.refresh();
 
+
         // 경험치 및 레벨 갱신
+
         FG.updateExperience();
+
     }
 
 
     // ========================================
-    // 10. 계급별 목표 설정 화면
+    // 12. 계급별 목표 설정 화면
     // ========================================
 
     function showGoalPage() {
@@ -217,25 +310,30 @@
 
         const pageId = goalPages[grade];
 
+
         if (!pageId) {
 
             FG.showAssessmentPage();
 
             return;
+
         }
 
+
         const page = $(pageId);
+
 
         if (page) {
 
             page.hidden = false;
 
         }
+
     }
 
 
     // ========================================
-    // 11. 학습 기록 화면
+    // 13. 학습 기록 화면
     // ========================================
 
     function showRecordPage() {
@@ -243,23 +341,38 @@
         $("recordPage").hidden = false;
 
         FG.renderStudyRecords();
+
     }
 
 
     // ========================================
-    // 12. 스톱워치 화면
+    // 14. 스톱워치 화면
     // ========================================
 
     function showTimerPage() {
 
-        $("timerPage").hidden = false;
+        const page = $("timerPage");
+
+        if (!page) return;
+
+
+        page.hidden = false;
+
+
+        // 현재 공부 시간 표시
 
         FG.renderTimer();
+
+
+        // 일시정지 및 종료 버튼 상태 갱신
+
+        FG.updateTimerStatus();
+
     }
 
 
     // ========================================
-    // 13. 게시판 화면
+    // 15. 게시판 화면
     // ========================================
 
     function showBoardPage() {
@@ -270,7 +383,7 @@
 
 
     // ========================================
-    // 14. 마이페이지 화면
+    // 16. 마이페이지 화면
     // ========================================
 
     function showMyPage() {
@@ -278,11 +391,12 @@
         $("myPage").hidden = false;
 
         FG.updateMyPage();
+
     }
 
 
     // ========================================
-    // 15. 화면별 실행 함수 연결
+    // 17. 화면별 실행 함수 연결
     // ========================================
 
     const pageHandlers = {
@@ -303,82 +417,115 @@
 
 
     // ========================================
-    // 16. 메인 화면 전환
+    // 18. 메인 화면 전환
     // ========================================
 
     FG.showPage = function (pageName) {
 
         // 로그인 여부 확인
+
         if (!FG.state.isLoggedIn) {
 
             FG.showWelcomePage();
 
             return;
+
         }
 
 
         // 화면 존재 여부 확인
-        const handler = pageHandlers[pageName];
 
         if (
+
             !Object.prototype.hasOwnProperty.call(
+
                 pageHandlers,
+
                 pageName
+
             )
+
         ) {
 
             console.error(
+
                 "[FocusGrow] 잘못된 메뉴:",
+
                 pageName
+
             );
 
             return;
+
         }
 
 
+        const handler = pageHandlers[pageName];
+
+
         // 이전 화면 숨기기
+
         FG.hideAllPages();
 
 
         // 상단 헤더 및 하단 메뉴 표시
+
         FG.showMainLayout();
 
 
         // 선택된 메뉴 활성화
+
         FG.updateActiveMenu(pageName);
 
 
+        // 현재 화면 기록
+
+        currentPage = pageName;
+
+
         // 선택된 화면 실행
+
         handler();
 
 
+        // 실시간 집중 랭킹 연결 관리
+
+        updateLiveRanking(currentPage);
+
+
         // 화면 위치 초기화
+
         FG.scrollToTop();
+
     };
 
 
     // ========================================
-    // 17. 로그인 이후 메인 화면 진입
+    // 19. 로그인 이후 메인 화면 진입
     // ========================================
 
     FG.showMainPage = function () {
 
         // 학습 단계가 없으면 체크리스트 진행
+
         if (!FG.isValidGrade(FG.state.currentGrade)) {
 
             FG.showAssessmentPage();
 
             return;
+
         }
+
 
         FG.state.isLoggedIn = true;
 
         FG.showPage("home");
+
     };
 
 
     // ========================================
-    // 18. 화면 및 메뉴 이벤트 초기화
+    // 20. 화면 및 메뉴 이벤트 초기화
     // ========================================
 
     FG.initNavigation = function () {
@@ -387,6 +534,7 @@
 
 
         // HTML 화면 요소 연결
+
         app = FG.query(".app");
 
         header = FG.query(".header");
@@ -399,30 +547,43 @@
         if (!app) {
 
             throw new Error(
+
                 "[FocusGrow] app 요소를 찾을 수 없습니다."
+
             );
+
         }
 
 
         // 홈 화면 구성요소 가져오기
+
         homeSections = Array.from(app.children)
+
             .filter(element =>
 
                 !FG.pageIds.includes(element.id) &&
 
                 (
+
                     element.classList.contains(
+
                         "room-section"
+
                     ) ||
 
                     element.classList.contains(
+
                         "card"
+
                     )
+
                 )
+
             );
 
 
         // 하단 메뉴 클릭 이벤트
+
         menuItems.forEach(item => {
 
             item.addEventListener("click", event => {
@@ -437,7 +598,9 @@
 
 
         // 프로필 버튼
+
         const profileBtn = $("profileBtn");
+
 
         if (profileBtn) {
 
@@ -451,7 +614,9 @@
 
 
         // 마이페이지 뒤로 가기
+
         const mypageBackBtn = $("mypageBackBtn");
+
 
         if (mypageBackBtn) {
 
@@ -466,9 +631,13 @@
 
         initialized = true;
 
+
         console.log(
+
             "[FocusGrow] navigation.js 초기화 완료"
+
         );
+
     };
 
 })();

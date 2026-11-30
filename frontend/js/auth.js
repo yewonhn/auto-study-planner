@@ -11,6 +11,8 @@
 
     let initialized = false;
 
+    let logoutInProgress = false;
+
 
     // ========================================
     // 1. 로그인
@@ -26,6 +28,7 @@
 
 
         // 입력값 확인
+
         if (!userId || !password) {
 
             FG.showToast(
@@ -34,6 +37,7 @@
             );
 
             return;
+
         }
 
 
@@ -48,13 +52,16 @@
 
         $("loginForm").reset();
 
+
         FG.showToast(
             "로컬 테스트 로그인입니다."
         );
 
 
         // 학습 단계에 따라 화면 이동
+
         FG.showMainPage();
+
     };
 
 
@@ -71,36 +78,54 @@
         if (!userId || !password || !passwordConfirm) {
 
             return {
+
                 valid: false,
+
                 message: "모든 항목을 입력해 주세요."
+
             };
+
         }
 
 
         // 비밀번호 최소 길이 확인
+
         if (password.length < 8) {
 
             return {
+
                 valid: false,
+
                 message: "비밀번호는 8자 이상 입력해 주세요."
+
             };
+
         }
 
 
         // 비밀번호 일치 여부 확인
+
         if (password !== passwordConfirm) {
 
             return {
+
                 valid: false,
+
                 message: "비밀번호가 일치하지 않습니다."
+
             };
+
         }
 
 
         return {
+
             valid: true,
+
             message: ""
+
         };
+
     };
 
 
@@ -111,6 +136,7 @@
     FG.handleSignup = function (event) {
 
         event.preventDefault();
+
 
         const userId =
             $("signupId").value.trim();
@@ -123,21 +149,30 @@
 
 
         // 입력값 검사
+
         const result = FG.validateSignup(
+
             userId,
+
             password,
+
             passwordConfirm
+
         );
 
 
         if (!result.valid) {
 
             FG.showToast(
+
                 result.message,
+
                 "error"
+
             );
 
             return;
+
         }
 
 
@@ -150,59 +185,175 @@
 
         FG.state.pendingAssessment = null;
 
+
         $("signupForm").reset();
 
 
         // 신규 사용자는 체크리스트 진행
+
         FG.showAssessmentPage();
+
     };
 
 
     // ========================================
-    // 4. 로그아웃
+    // 4. 비동기 로그아웃
     // ========================================
 
-    FG.handleLogout = function () {
+    FG.handleLogout = async function () {
 
-        // 공부 중인 경우 확인
-        if (FG.isTimerActive()) {
+        // 중복 로그아웃 방지
 
-            const confirmed = confirm(
-                "공부 중입니다. 공부를 종료하고 기록을 저장할까요?"
-            );
+        if (logoutInProgress) {
 
-            if (!confirmed) return;
+            return;
 
-
-            // 공부 종료 및 기록 저장
-            FG.stopTimer(true);
         }
 
 
-        // 로그인 상태 초기화
-        FG.state.isLoggedIn = false;
-
-        FG.state.pendingAssessment = null;
+        const logoutBtn = $("logoutBtn");
 
 
-        // 입력값 초기화
-        $("loginForm").reset();
+        // 공부 중인 경우 종료 여부 확인
 
-        $("signupForm").reset();
+        if (FG.isTimerActive()) {
+
+            const confirmed = confirm(
+
+                "공부 중입니다. 공부를 종료하고 기록을 저장할까요?"
+
+            );
 
 
-        // 팝업 및 알림 초기화
-        FG.hideLevelUpModal();
+            if (!confirmed) {
 
-        FG.hideToast();
+                return;
+
+            }
+
+        }
 
 
-        // 시작 화면으로 이동
-        FG.showWelcomePage();
+        logoutInProgress = true;
 
-        FG.showToast(
-            "로그아웃되었습니다."
-        );
+
+        if (logoutBtn) {
+
+            logoutBtn.disabled = true;
+
+        }
+
+
+        try {
+
+            // ====================================
+            // 공부 종료 및 기록 저장
+            // ====================================
+
+            // 진행 중인 타이머 요청까지 확인하기 위해
+            // 공부 중이 아니어도 종료 함수 호출
+
+            const result = await FG.stopTimer(true);
+
+
+            // 공부 종료 실패 또는 요청 처리 중
+
+            if (result === false) {
+
+                FG.showToast(
+
+                    "공부 상태를 처리하지 못했어요. 잠시 후 다시 시도해 주세요."
+
+                );
+
+                return;
+
+            }
+
+
+            // ====================================
+            // 실시간 랭킹 연결 종료
+            // ====================================
+
+            window.FocusGrowStudyLive?.stop();
+
+
+            // ====================================
+            // 로그인 상태 초기화
+            // ====================================
+
+            FG.state.isLoggedIn = false;
+
+            FG.state.pendingAssessment = null;
+
+
+            // 실제 서버 인증 정보 삭제는
+            // 서버 인증 연동 시 추가
+
+
+            // ====================================
+            // 입력값 초기화
+            // ====================================
+
+            $("loginForm").reset();
+
+            $("signupForm").reset();
+
+
+            // ====================================
+            // 팝업 및 알림 초기화
+            // ====================================
+
+            FG.hideLevelUpModal();
+
+            FG.hideToast();
+
+
+            // ====================================
+            // 시작 화면으로 이동
+            // ====================================
+
+            FG.showWelcomePage();
+
+
+            FG.showToast(
+
+                "로그아웃되었습니다."
+
+            );
+
+
+        } catch (error) {
+
+            console.error(
+
+                "[FocusGrow] 로그아웃 처리 오류:",
+
+                error
+
+            );
+
+
+            FG.showToast(
+
+                "로그아웃에 실패했어요. 다시 시도해 주세요."
+
+            );
+
+
+        } finally {
+
+            logoutInProgress = false;
+
+
+            if (logoutBtn) {
+
+                logoutBtn.disabled = false;
+
+            }
+
+        }
+
     };
 
 
@@ -213,63 +364,96 @@
     FG.initAuth = function () {
 
         // 중복 이벤트 등록 방지
+
         if (initialized) return;
 
 
         // 시작 화면 → 로그인
+
         $("welcomeLoginBtn").addEventListener(
+
             "click",
+
             FG.showLoginPage
+
         );
 
 
         // 시작 화면 → 회원가입
+
         $("welcomeSignupBtn").addEventListener(
+
             "click",
+
             FG.showSignupPage
+
         );
 
 
         // 로그인 → 회원가입
+
         $("signupMoveBtn").addEventListener(
+
             "click",
+
             FG.showSignupPage
+
         );
 
 
         // 회원가입 → 로그인
+
         $("signupBackLoginBtn").addEventListener(
+
             "click",
+
             FG.showLoginPage
+
         );
 
 
         // 로그인 제출
+
         $("loginForm").addEventListener(
+
             "submit",
+
             FG.handleLogin
+
         );
 
 
         // 회원가입 제출
+
         $("signupForm").addEventListener(
+
             "submit",
+
             FG.handleSignup
+
         );
 
 
         // 로그아웃 버튼
+
         $("logoutBtn").addEventListener(
+
             "click",
+
             FG.handleLogout
+
         );
 
 
         initialized = true;
 
+
         console.log(
+
             "[FocusGrow] auth.js 초기화 완료"
+
         );
+
     };
 
 })();

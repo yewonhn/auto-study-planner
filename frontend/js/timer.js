@@ -1,6 +1,6 @@
 
 // ========================================
-// FocusGrow 스톱워치 및 캐릭터 관리
+// FocusGrow 스톱워치 및 서버 세션 관리
 // ========================================
 
 (function () {
@@ -12,10 +12,50 @@
     let initialized = false;
 
     let timerInterval = null;
+    let heartbeatInterval = null;
+
+    let heartbeatPending = null;
+    let heartbeatController = null;
+
+    let requestInProgress = false;
 
 
     // ========================================
-    // 1. 스톱워치 상태 관리
+    // 1. 서버 연결 설정
+    // ========================================
+
+    const serverConfig = {
+
+        enabled: false,
+
+        apiBaseUrl: "",
+
+        getAccessToken: () => null,
+
+        heartbeatInterval: 30000
+
+    };
+
+
+    // 외부 서버 설정 연결
+
+    FG.configureTimerServer = function (options = {}) {
+
+        if (FG.isTimerActive() || requestInProgress) {
+            return false;
+        }
+
+        Object.assign(serverConfig, options);
+
+        FG.updateTimerStatus();
+
+        return true;
+
+    };
+
+
+    // ========================================
+    // 2. 스톱워치 상태 관리
     // ========================================
 
     FG.timerState = {
@@ -26,13 +66,19 @@
 
         active: false,
 
-        earnedExp: 0
+        earnedExp: 0,
+
+        sessionId: null,
+
+        serverOffset: 0,
+
+        serverConnected: false
 
     };
 
 
     // ========================================
-    // 2. 캐릭터 이미지 설정
+    // 3. 홈 화면 캐릭터 이미지
     // ========================================
 
     const characterImages = {
@@ -48,51 +94,335 @@
     };
 
 
-    // ========================================
-    // 3. 캐릭터 상태 변경
-    // ========================================
-
     FG.changeCharacter = function (state) {
 
-        const imagePath =
-            characterImages[state];
+        const imagePath = characterImages[state];
 
         if (!imagePath) return;
 
 
-        const characterImage =
-            $("characterImage");
+        // 홈 화면 캐릭터만 변경
 
-        const timerCharacterImage =
-            $("timerCharacterImage");
+        const characterImage = $("characterImage");
 
-
-        // 홈 화면 캐릭터
         if (characterImage) {
 
             characterImage.src = imagePath;
 
         }
 
-
-        // 스톱워치 화면 캐릭터
-        if (timerCharacterImage) {
-
-            timerCharacterImage.src = imagePath;
-
-            timerCharacterImage.classList.toggle(
-
-                "studying",
-
-                state === "study"
-
-            );
-        }
     };
 
 
     // ========================================
-    // 4. 스톱워치 실행 여부
+    // 4. 서버 API 요청
+    // ========================================
+
+    async function requestApi(path, options = {}) {
+
+        const token = serverConfig.getAccessToken();
+
+        if (!serverConfig.apiBaseUrl) {
+
+            throw new Error(
+                "서버 주소가 설정되지 않았습니다."
+            );
+
+        }
+
+        if (!token) {
+
+            throw new Error(
+                "서버 인증 토큰이 없습니다."
+            );
+
+        }
+
+
+        const baseUrl =
+            serverConfig.apiBaseUrl.replace(/\/+$/, "");
+
+
+        const response = await fetch(
+
+            baseUrl + path,
+
+            {
+                ...options,
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    ...options.headers,
+
+                    "Authorization": `Bearer ${token}`
+
+                }
+
+            }
+
+        );
+
+
+        if (!response.ok) {
+
+            const error = new Error(
+                `서버 요청 실패: ${response.status}`
+            );
+
+            error.status = response.status;
+
+            throw error;
+
+        }
+
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        return response.json();
+
+    }
+
+
+    // ========================================
+    // 5. 서버 공부 시작
+    // ========================================
+
+    async function startServerSession() {
+
+        const requestedAt = Date.now();
+
+        const data = await requestApi(
+
+            "/api/study-sessions/start",
+
+            {
+                method: "POST",
+
+                body: JSON.stringify({})
+            }
+
+        );
+
+
+        const startedAt =
+            new Date(data?.startedAt).getTime();
+
+        const serverTime =
+            new Date(data?.serverTime).getTime();
+
+
+        if (
+            !data?.sessionId ||
+            !Number.isFinite(startedAt) ||
+            !Number.isFinite(serverTime)
+        ) {
+
+            throw new Error(
+                "서버 시작 응답이 올바르지 않습니다."
+            );
+
+        }
+
+
+        const midpoint =
+            (requestedAt + Date.now()) / 2;
+
+
+        FG.timerState.sessionId =
+            data.sessionId;
+
+        FG.timerState.serverOffset =
+            serverTime - midpoint;
+
+        FG.timerState.startedAt =
+            startedAt;
+
+        FG.timerState.serverConnected = true;
+
+    }
+
+
+    // ========================================
+    // 6. 서버 공부 종료
+    // ========================================
+
+    async function stopServerSession() {
+
+        return requestApi(
+
+            "/api/study-sessions/stop",
+
+            {
+                method: "POST"
+            }
+
+        );
+
+    }
+
+
+    // ========================================
+    // 7. Heartbeat 전송
+    // ========================================
+
+    function sendHeartbeat() {
+
+        const state = FG.timerState;
+
+        if (
+            !serverConfig.enabled ||
+            !state.active ||
+            !state.sessionId ||
+            requestInProgress
+        ) {
+
+            return Promise.resolve();
+
+        }
+
+
+        if (heartbeatPending) {
+            return heartbeatPending;
+        }
+
+
+        const currentSessionId = state.sessionId;
+
+        const controller = new AbortController();
+
+        heartbeatController = controller;
+
+
+        heartbeatPending = (async () => {
+
+            try {
+
+                await requestApi(
+
+                    "/api/study-sessions/heartbeat",
+
+                    {
+                        method: "POST",
+
+                        signal: controller.signal
+                    }
+
+                );
+
+
+                if (
+                    state.active &&
+                    state.sessionId === currentSessionId
+                ) {
+
+                    state.serverConnected = true;
+
+                    FG.updateTimerStatus();
+
+                }
+
+            } catch (error) {
+
+                if (error.name === "AbortError") {
+                    return;
+                }
+
+                if (
+                    !state.active ||
+                    state.sessionId !== currentSessionId
+                ) {
+
+                    return;
+
+                }
+
+
+                state.serverConnected = false;
+
+                FG.updateTimerStatus();
+
+
+                console.error(
+
+                    "[FocusGrow] Heartbeat 실패:",
+
+                    error
+
+                );
+
+
+                // 서버 세션이 만료되었거나
+                // 인증이 실패한 경우
+
+                if (
+                    error.status === 404 ||
+                    error.status === 401 ||
+                    error.status === 403
+                ) {
+
+                    stopHeartbeatInterval();
+
+                    resetTimerState();
+
+                    FG.showToast(
+                        "서버 공부 세션을 유지하지 못했어요. 다시 시작해 주세요."
+                    );
+
+                }
+
+            } finally {
+
+                heartbeatPending = null;
+
+                heartbeatController = null;
+
+            }
+
+        })();
+
+
+        return heartbeatPending;
+
+    }
+
+
+    // ========================================
+    // 8. Heartbeat 주기 관리
+    // ========================================
+
+    function startHeartbeatInterval() {
+
+        stopHeartbeatInterval();
+
+        if (!serverConfig.enabled) return;
+
+
+        heartbeatInterval = setInterval(
+
+            sendHeartbeat,
+
+            serverConfig.heartbeatInterval
+
+        );
+
+    }
+
+
+    function stopHeartbeatInterval() {
+
+        clearInterval(heartbeatInterval);
+
+        heartbeatInterval = null;
+
+    }
+
+
+    // ========================================
+    // 9. 스톱워치 실행 여부
     // ========================================
 
     FG.isTimerActive = function () {
@@ -103,7 +433,7 @@
 
 
     // ========================================
-    // 5. 일시정지 여부
+    // 10. 일시정지 여부
     // ========================================
 
     FG.isTimerPaused = function () {
@@ -115,16 +445,21 @@
             FG.timerState.startedAt === null
 
         );
+
     };
 
 
     // ========================================
-    // 6. 누적 공부 시간 계산
+    // 11. 누적 공부 시간 계산
     // ========================================
 
     FG.getElapsedSeconds = function () {
 
         const state = FG.timerState;
+
+        const currentTime =
+
+            Date.now() + state.serverOffset;
 
 
         const runningTime =
@@ -133,26 +468,26 @@
 
                 ? 0
 
-                : Date.now() - state.startedAt;
-
-
-        const totalTime =
-
-            state.elapsedTime + runningTime;
+                : currentTime - state.startedAt;
 
 
         return Math.max(
 
             0,
 
-            Math.floor(totalTime / 1000)
+            Math.floor(
+
+                (state.elapsedTime + runningTime) / 1000
+
+            )
 
         );
+
     };
 
 
     // ========================================
-    // 7. 추천 집중 시간
+    // 12. 추천 집중 시간
     // ========================================
 
     FG.getRecommendedFocusMinutes = function () {
@@ -160,36 +495,38 @@
         const setting =
             FG.getCurrentGradeSetting();
 
-
         return setting?.focusMinutes || 25;
+
     };
 
 
     // ========================================
-    // 8. 스톱워치 화면 갱신
+    // 13. 스톱워치 화면 갱신
     // ========================================
 
     FG.renderTimer = function () {
 
-        const seconds =
-            FG.getElapsedSeconds();
+        const seconds = FG.getElapsedSeconds();
 
 
-        const timerDisplay =
-            $("timerDisplay");
+        // 공부 경과 시간
 
+        const timerDisplay = $("timerDisplay");
 
         if (timerDisplay) {
 
             timerDisplay.textContent =
+
                 FG.formatTimer(seconds);
+
         }
 
 
-        // 추천 집중 시간 기준 진행률
-        const focusMinutes =
-            FG.getRecommendedFocusMinutes();
+        // 추천 공부 시간 진행률
 
+        const focusMinutes =
+
+            FG.getRecommendedFocusMinutes();
 
         const progress = Math.min(
 
@@ -200,34 +537,34 @@
         );
 
 
-        const progressBar =
-            $("timerProgressBar");
-
+        const progressBar = $("timerProgressBar");
 
         if (progressBar) {
 
             progressBar.style.width =
+
                 `${progress}%`;
 
         }
 
 
-        // 공부 중 획득 경험치 표시
-        const earnedExp =
-            $("timerEarnedExp");
+        // 경험치 표시
 
+        const earnedExp = $("timerEarnedExp");
 
         if (earnedExp) {
 
             earnedExp.textContent =
-                FG.timerState.earnedExp;
+
+                `+${FG.timerState.earnedExp} EXP`;
 
         }
+
     };
 
 
     // ========================================
-    // 9. 스톱워치 상태 문구 변경
+    // 14. 스톱워치 상태 문구 변경
     // ========================================
 
     FG.updateTimerStatus = function () {
@@ -235,67 +572,133 @@
         const state = FG.timerState;
 
         const status = $("timerStatus");
-
         const pauseBtn = $("pauseTimerBtn");
-
         const startBtn = $("startStudyBtn");
-
         const endBtn = $("endTimerBtn");
 
 
-        // 공부 시작 전
-        if (!state.active) {
-
-            status.textContent =
-                "공부를 시작해 보세요!";
-
-            pauseBtn.textContent =
-                "⏸ 일시정지";
-
-            startBtn.textContent =
-                "▶ 공부 시작하기";
-
-            pauseBtn.disabled = true;
-
-            endBtn.disabled = true;
+        if (
+            !status ||
+            !pauseBtn ||
+            !startBtn ||
+            !endBtn
+        ) {
 
             return;
+
         }
 
 
-        pauseBtn.disabled = false;
+        // 서버 요청 처리 중
+
+        if (requestInProgress) {
+
+            status.textContent =
+
+                "공부 상태를 처리하고 있어요.";
+
+            startBtn.disabled = true;
+            pauseBtn.disabled = true;
+            endBtn.disabled = true;
+
+            return;
+
+        }
+
+
+        startBtn.disabled = false;
+
+
+        // 공부 시작 전
+
+        if (!state.active) {
+
+            status.textContent =
+
+                "공부를 시작해 보세요!";
+
+            pauseBtn.textContent =
+
+                "⏸ 일시정지";
+
+            startBtn.textContent =
+
+                "▶ 공부 시작하기";
+
+            pauseBtn.disabled = true;
+            endBtn.disabled = true;
+
+            return;
+
+        }
+
+
+        // 공부 진행 중
+
+        startBtn.textContent =
+
+            "공부 화면으로 돌아가기";
 
         endBtn.disabled = false;
 
 
-        startBtn.textContent =
-            "공부 화면으로 돌아가기";
+        // 서버 연동 모드
+
+        if (serverConfig.enabled) {
+
+            pauseBtn.disabled = true;
+
+            pauseBtn.textContent =
+
+                "⏸ 일시정지 미지원";
 
 
-        // 일시정지 상태
+            status.textContent =
+
+                state.serverConnected
+
+                    ? "집중 공부 중 🌱"
+
+                    : "서버 연결 확인 중";
+
+
+            return;
+
+        }
+
+
+        // 로컬 테스트 모드
+
+        pauseBtn.disabled = false;
+
+
         if (FG.isTimerPaused()) {
 
             status.textContent =
+
                 "잠시 쉬는 중";
 
             pauseBtn.textContent =
+
                 "▶ 계속 공부하기";
 
         } else {
 
-            // 공부 진행 중
             status.textContent =
-                "집중 공부 중 🌱";
+
+                "집중 공부 중 (로컬 테스트)";
 
             pauseBtn.textContent =
+
                 "⏸ 일시정지";
 
         }
+
     };
 
 
     // ========================================
-    // 10. 화면 갱신 인터벌 관리
+    // 15. 화면 갱신 인터벌 관리
     // ========================================
 
     function startTimerInterval() {
@@ -309,6 +712,7 @@
             250
 
         );
+
     }
 
 
@@ -322,23 +726,112 @@
 
 
     // ========================================
-    // 11. 공부 시작
+    // 16. 타이머 상태 초기화
     // ========================================
 
-    FG.startTimer = function () {
+    function resetTimerState() {
 
-        if (!FG.state.isLoggedIn) return;
+        stopTimerInterval();
+
+        stopHeartbeatInterval();
+
+
+        if (heartbeatController) {
+
+            heartbeatController.abort();
+
+        }
+
+
+        Object.assign(
+
+            FG.timerState,
+
+            {
+                startedAt: null,
+
+                elapsedTime: 0,
+
+                active: false,
+
+                earnedExp: 0,
+
+                sessionId: null,
+
+                serverOffset: 0,
+
+                serverConnected: false
+            }
+
+        );
+
+
+        FG.changeCharacter("idle");
+
+        FG.updateTimerStatus();
+
+        FG.renderTimer();
+
+    }
+
+
+    // ========================================
+    // 17. 공부 시작
+    // ========================================
+
+    FG.startTimer = async function () {
+
+        if (
+            !FG.state.isLoggedIn ||
+            requestInProgress
+        ) {
+
+            return false;
+
+        }
 
 
         const state = FG.timerState;
 
 
-        // 이미 공부 중이면 시간 초기화하지 않음
-        if (!state.active) {
+        // 이미 공부 중이면 화면만 이동
+
+        if (state.active) {
+
+            FG.showPage("timer");
+
+            return true;
+
+        }
+
+
+        requestInProgress = true;
+
+        FG.updateTimerStatus();
+
+
+        try {
+
+            // 실제 서버 연동
+
+            if (serverConfig.enabled) {
+
+                await startServerSession();
+
+            } else {
+
+                // 로컬 테스트
+
+                state.startedAt = Date.now();
+
+                state.serverOffset = 0;
+
+                state.serverConnected = false;
+
+            }
+
 
             state.active = true;
-
-            state.startedAt = Date.now();
 
             state.elapsedTime = 0;
 
@@ -348,37 +841,78 @@
             FG.changeCharacter("study");
 
             startTimerInterval();
+
+            startHeartbeatInterval();
+
+
+            FG.renderTimer();
+
+            FG.showPage("timer");
+
+            return true;
+
+
+        } catch (error) {
+
+            console.error(
+
+                "[FocusGrow] 공부 시작 실패:",
+
+                error
+
+            );
+
+
+            resetTimerState();
+
+
+            FG.showToast(
+
+                "공부를 시작하지 못했어요. 서버 연결을 확인해 주세요."
+
+            );
+
+
+            return false;
+
+
+        } finally {
+
+            requestInProgress = false;
+
+            FG.updateTimerStatus();
+
         }
 
-
-        FG.updateTimerStatus();
-
-        FG.renderTimer();
-
-
-        // 스톱워치 화면으로 이동
-        FG.showPage("timer");
     };
 
 
     // ========================================
-    // 12. 공부 일시정지
+    // 18. 공부 일시정지
+    // 로컬 테스트 모드 전용
     // ========================================
 
     FG.pauseTimer = function () {
+
+        if (serverConfig.enabled) {
+            return;
+        }
+
 
         const state = FG.timerState;
 
 
         if (
             !state.active ||
-            state.startedAt === null
+            state.startedAt === null ||
+            requestInProgress
         ) {
+
             return;
+
         }
 
 
-        // 지금까지 공부한 시간 누적
         state.elapsedTime +=
 
             Date.now() - state.startedAt;
@@ -389,50 +923,62 @@
 
         stopTimerInterval();
 
-
         FG.changeCharacter("idle");
 
         FG.updateTimerStatus();
 
         FG.renderTimer();
+
     };
 
 
     // ========================================
-    // 13. 공부 다시 시작
+    // 19. 공부 다시 시작
+    // 로컬 테스트 모드 전용
     // ========================================
 
     FG.resumeTimer = function () {
 
-        const state = FG.timerState;
+        if (
+            serverConfig.enabled ||
+            requestInProgress ||
+            !FG.isTimerPaused()
+        ) {
 
-
-        if (!FG.isTimerPaused()) {
             return;
+
         }
 
 
-        state.startedAt = Date.now();
+        FG.timerState.startedAt = Date.now();
 
 
         startTimerInterval();
-
 
         FG.changeCharacter("study");
 
         FG.updateTimerStatus();
 
         FG.renderTimer();
+
     };
 
 
     // ========================================
-    // 14. 일시정지 / 다시 시작 버튼
+    // 20. 일시정지 버튼
     // ========================================
 
     FG.toggleTimerPause = function () {
 
-        if (!FG.isTimerActive()) return;
+        if (
+            serverConfig.enabled ||
+            !FG.isTimerActive() ||
+            requestInProgress
+        ) {
+
+            return;
+
+        }
 
 
         if (FG.isTimerPaused()) {
@@ -444,68 +990,186 @@
             FG.pauseTimer();
 
         }
+
     };
 
 
     // ========================================
-    // 15. 공부 종료 및 기록 저장
+    // 21. 공부 종료 및 기록 저장
     // ========================================
 
-    FG.stopTimer = function (save = true) {
+    FG.stopTimer = async function (save = true) {
+
+        if (requestInProgress) {
+            return false;
+        }
 
         if (!FG.isTimerActive()) {
             return 0;
         }
 
 
-        const seconds =
-            FG.getElapsedSeconds();
-
-
-        // 학습 기록 저장
-        if (save && seconds > 0) {
-
-            FG.saveStudyRecord(seconds);
-
-        }
-
-
-        stopTimerInterval();
-
-
-        // 스톱워치 상태 초기화
-        FG.timerState.startedAt = null;
-
-        FG.timerState.elapsedTime = 0;
-
-        FG.timerState.active = false;
-
-        FG.timerState.earnedExp = 0;
-
-
-        FG.changeCharacter("idle");
+        requestInProgress = true;
 
         FG.updateTimerStatus();
 
-        FG.renderTimer();
+
+        let seconds = FG.getElapsedSeconds();
+
+        let recordSaved = false;
 
 
-        // 기록 저장 알림
-        if (save && seconds > 0) {
+        try {
+
+            if (serverConfig.enabled) {
+
+                // Heartbeat와 종료 요청의 충돌 방지
+
+                stopHeartbeatInterval();
+
+
+                if (heartbeatPending) {
+
+                    await heartbeatPending;
+
+                }
+
+
+                // Heartbeat 처리 중 세션이 만료된 경우
+
+                if (!FG.isTimerActive()) {
+                    return false;
+                }
+
+
+                // 서버가 공부 시간 확정 및 기록 저장
+
+                const data = await stopServerSession();
+
+
+                if (
+
+                    typeof data?.studySeconds !== "number" ||
+
+                    !Number.isFinite(data.studySeconds) ||
+
+                    data.studySeconds < 0
+
+                ) {
+
+                    throw new Error(
+                        "서버 종료 응답이 올바르지 않습니다."
+                    );
+
+                }
+
+
+                seconds = data.studySeconds;
+
+                recordSaved = true;
+
+
+            } else if (save && seconds > 0) {
+
+                // 로컬 테스트 기록만 로컬 저장소에 저장
+
+                recordSaved =
+
+                    FG.saveStudyRecord(seconds) !== false;
+
+            }
+
+
+            resetTimerState();
+
+
+            if (recordSaved) {
+
+                FG.showToast(
+
+                    serverConfig.enabled
+
+                        ? "🌱 공부 기록을 서버에 저장하도록 요청했어요!"
+
+                        : "🌱 공부 기록을 저장했어요!"
+
+                );
+
+            } else if (save && seconds > 0) {
+
+                FG.showToast(
+
+                    "공부 기록을 저장하지 못했어요."
+
+                );
+
+            }
+
+
+            return seconds;
+
+
+        } catch (error) {
+
+            console.error(
+
+                "[FocusGrow] 공부 종료 실패:",
+
+                error
+
+            );
+
+
+            // 이미 서버 세션이 종료되었거나
+            // 만료된 경우
+
+            if (error.status === 404) {
+
+                resetTimerState();
+
+                FG.showToast(
+
+                    "서버에 진행 중인 공부 세션이 없어요. 기록을 확인해 주세요."
+
+                );
+
+                return false;
+
+            }
+
+
+            // 일시적인 오류이면 기존 타이머 유지
+
+            if (serverConfig.enabled && FG.isTimerActive()) {
+
+                startHeartbeatInterval();
+
+            }
+
 
             FG.showToast(
-                "🌱 공부 기록을 저장했어요!"
+
+                "공부 종료에 실패했어요. 다시 시도해 주세요."
+
             );
+
+
+            return false;
+
+
+        } finally {
+
+            requestInProgress = false;
+
+            FG.updateTimerStatus();
 
         }
 
-
-        return seconds;
     };
 
 
     // ========================================
-    // 16. 스톱워치 이벤트 초기화
+    // 22. 스톱워치 이벤트 초기화
     // ========================================
 
     FG.initTimer = function () {
@@ -514,6 +1178,7 @@
 
 
         // 공부 시작 버튼
+
         $("startStudyBtn").addEventListener(
 
             "click",
@@ -523,7 +1188,8 @@
         );
 
 
-        // 일시정지 및 다시 시작 버튼
+        // 일시정지 버튼
+
         $("pauseTimerBtn").addEventListener(
 
             "click",
@@ -534,21 +1200,31 @@
 
 
         // 공부 종료 버튼
+
         $("endTimerBtn").addEventListener(
 
             "click",
 
-            () => {
+            async () => {
 
-                FG.stopTimer(true);
+                const result = await FG.stopTimer(true);
 
-                FG.showPage("home");
+
+                // 서버 종료 성공 시에만 홈으로 이동
+
+                if (result !== false) {
+
+                    FG.showPage("home");
+
+                }
 
             }
+
         );
 
 
-        // 다른 브라우저 탭에서 돌아올 때 갱신
+        // 브라우저 탭 복귀 시 시간 갱신
+
         document.addEventListener(
 
             "visibilitychange",
@@ -559,8 +1235,23 @@
 
                     FG.renderTimer();
 
+
+                    if (
+
+                        serverConfig.enabled &&
+
+                        FG.isTimerActive()
+
+                    ) {
+
+                        void sendHeartbeat();
+
+                    }
+
                 }
+
             }
+
         );
 
 
@@ -573,8 +1264,11 @@
 
 
         console.log(
+
             "[FocusGrow] timer.js 초기화 완료"
+
         );
+
     };
 
 })();

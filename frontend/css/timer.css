@@ -59,7 +59,48 @@
 
 
 /* ========================================
-   4. 추천 공부 시간 진행률
+   4. 실시간 경험치 표시
+======================================== */
+
+.timer-exp-info,
+.timer-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 14px;
+    padding: 14px 16px;
+
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary-light);
+
+    color: var(--color-primary-dark);
+    font-size: 13px;
+}
+
+.timer-exp-info span {
+    text-align: left;
+    word-break: keep-all;
+}
+
+.timer-summary strong {
+    font-size: 17px;
+}
+
+#timerEarnedExp {
+    color: var(--color-primary-dark);
+
+    font-size: 20px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   5. 추천 공부 시간 진행률
 ======================================== */
 
 .timer-progress {
@@ -68,6 +109,7 @@
     margin-bottom: 28px;
 
     overflow: hidden;
+
     border-radius: 10px;
     background-color: #e7e0d5;
 }
@@ -84,14 +126,15 @@
 
 
 /* ========================================
-   5. 스톱워치 조작 버튼
+   6. 스톱워치 조작 버튼
 ======================================== */
 
 .timer-buttons {
     display: flex;
     gap: 10px;
-    margin-bottom: 30px;
+    margin-bottom: 18px;
 }
+
 
 /* 버튼 공통 디자인 */
 
@@ -107,8 +150,11 @@
     font-weight: bold;
 
     cursor: pointer;
-    transition: background-color var(--transition-fast);
+
+    transition:
+        background-color var(--transition-fast);
 }
+
 
 /* 일시정지 및 계속 공부하기 */
 
@@ -117,9 +163,10 @@
     color: var(--text-white);
 }
 
-.timer-pause-btn:hover {
+.timer-pause-btn:hover:not(:disabled) {
     background-color: var(--color-primary-hover);
 }
+
 
 /* 공부 종료 */
 
@@ -128,9 +175,10 @@
     color: var(--text-label);
 }
 
-.timer-end-btn:hover {
+.timer-end-btn:hover:not(:disabled) {
     background-color: #d9c8ad;
 }
+
 
 /* 비활성화 상태 */
 
@@ -140,117 +188,30 @@
 }
 
 
-/* ========================================
-   6. 함께 공부하는 캐릭터
-======================================== */
+/* 키보드 접근성 */
 
-.timer-character {
-    margin-bottom: 20px;
-    padding: 25px;
-
-    border-radius: 16px;
-    background-color: var(--bg-soft);
-
-    font-size: 55px;
-}
-
-.timer-character img {
-    display: block;
-    width: 120px;
-    height: auto;
-
-    margin: 0 auto;
-
-    image-rendering: pixelated;
-}
-
-.timer-character p {
-    margin-top: 12px;
-
-    color: var(--text-secondary);
-    font-size: 13px;
-    line-height: 1.6;
+.timer-buttons button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
 }
 
 
 /* ========================================
-   7. 캐릭터 애니메이션
+   7. 화면 이동 안내
 ======================================== */
 
-/* 평상시 및 공부 중에는 움직이지 않음 */
-
-#timerCharacterImage,
-#timerCharacterImage.studying {
-    animation: none;
-    transform: none;
-}
-
-/* 공부 완료 시 3번 점프 */
-
-#timerCharacterImage.celebrating {
-    animation: characterCelebrate 0.8s ease-in-out 3;
-}
-
-@keyframes characterCelebrate {
-    0%, 60%, 100% {
-        transform: translateY(0);
-    }
-
-    30% {
-        transform: translateY(-12px);
-    }
-
-    80% {
-        transform: translateY(-6px);
-    }
-}
-
-
-/* ========================================
-   8. 학습 시간 및 경험치 표시
-======================================== */
-
-.timer-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-
-    padding: 16px;
-
-    border-radius: var(--radius-md);
-    background-color: var(--color-primary-light);
-
-    color: var(--color-primary-dark);
-    font-size: 14px;
-}
-
-.timer-summary strong {
-    font-size: 17px;
-}
-
-#timerEarnedExp {
-    color: var(--color-primary-dark);
-    font-size: 20px;
-    font-weight: bold;
-    font-variant-numeric: tabular-nums;
-}
-
-
-/* ========================================
-   9. 화면 이동 안내
-======================================== */
-
+.timer-navigation-notice,
 .timer-notice {
-    margin-top: 20px;
-    padding: 14px;
+    margin: 0 0 10px;
+    padding: 10px 12px;
 
     border-radius: var(--radius-md);
     background-color: var(--bg-soft);
+
+    color: var(--text-muted);
 
     font-size: 12px;
     line-height: 1.8;
-    color: var(--text-muted);
 
     text-align: center;
     word-break: keep-all;
@@ -258,10 +219,29 @@
 
 
 /* ========================================
-   10. 작은 화면 대응
+   8. 실시간 공부 정보 공개 안내
+======================================== */
+
+.timer-privacy-notice {
+    margin: 0 0 24px;
+    padding: 10px 8px;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    line-height: 1.7;
+
+    text-align: center;
+    word-break: keep-all;
+}
+
+
+/* ========================================
+   9. 작은 화면 대응
 ======================================== */
 
 @media (max-width: 360px) {
+
     .timer-page {
         padding: 20px 14px;
     }
@@ -275,27 +255,36 @@
         flex-direction: column;
     }
 
-    .timer-character {
-        padding: 20px;
+    .timer-exp-info,
+    .timer-summary {
+        padding: 12px;
+        font-size: 12px;
     }
 
-    .timer-character img {
-        width: 100px;
+    #timerEarnedExp {
+        font-size: 17px;
     }
+
+    .timer-navigation-notice {
+        font-size: 11px;
+    }
+
+    .timer-privacy-notice {
+        font-size: 10px;
+    }
+
 }
 
 
 /* ========================================
-   11. 접근성
+   10. 접근성
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     .timer-progress-bar,
     .timer-buttons button {
         transition: none;
     }
 
-    #timerCharacterImage.celebrating {
-        animation: none !important;
-    }
 }
