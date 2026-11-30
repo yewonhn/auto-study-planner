@@ -76,6 +76,51 @@ class PlanningApiTest {
  @Test void missingTokenIsUnauthorized() throws Exception {
   http.perform(get("/api/schedules/today")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
  }
+ @Test void selectedCalendarExclusionsAreSavedAndUsedForReplanning() throws Exception {
+  var json=new tools.jackson.databind.json.JsonMapper();
+  var created=http.perform(post("/api/goals").header("Authorization",access).contentType(MediaType.APPLICATION_JSON)
+   .content("""
+    {"title":"English","startDate":"2026-10-31","endDate":"2026-11-29","totalAmount":100,"unit":"lessons",
+     "excludedDates":["2026-11-18","2026-11-19","2026-11-20"]}
+    """))
+   .andExpect(status().isCreated()).andExpect(jsonPath("$.excludedDates.length()").value(3))
+   .andExpect(jsonPath("$.dailyAmount").value(4)).andReturn();
+  long id=json.readTree(created.getResponse().getContentAsString()).get("goalId").asLong();
+  http.perform(get("/api/goals/"+id).header("Authorization",access))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.excludedDates[0]").value("2026-11-18"));
+  http.perform(post("/api/schedules/preview/"+id).header("Authorization",access))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.plan.availableDayCount").value(27));
+  http.perform(post("/api/schedules/replan/"+id).header("Authorization",access)).andExpect(status().isOk());
+  var schedulesResponse=http.perform(get("/api/schedules/goal/"+id).header("Authorization",access))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(27)).andReturn();
+  var scheduled=json.readTree(schedulesResponse.getResponse().getContentAsString());
+  var excluded=java.util.Set.of("2026-11-18","2026-11-19","2026-11-20");
+  int total=0;
+  for(int index=0;index<scheduled.size();index++){
+   var day=scheduled.get(index);
+   Assertions.assertFalse(excluded.contains(day.get("date").asText()));
+   int amount=day.get("amount").asInt();
+   Assertions.assertEquals(index<19?4:3,amount);
+   total+=amount;
+  }
+  Assertions.assertEquals(100,total);
+  http.perform(patch("/api/goals/"+id).header("Authorization",access).contentType(MediaType.APPLICATION_JSON)
+   .content("{\"excludedDates\":[]}")).andExpect(status().isOk()).andExpect(jsonPath("$.excludedDates").isEmpty());
+  http.perform(get("/api/schedules/goal/"+id).header("Authorization",access))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(30));
+ }
+
+ @Test void excludingACompletedDayDoesNotRemoveItsRecord() throws Exception {
+  long id=create();
+  long scheduleId=schedules.findByGoal_GoalIdOrderByDateAsc(id).getFirst().getScheduleId();
+  http.perform(patch("/api/schedules/"+scheduleId+"/complete").header("Authorization",access))
+   .andExpect(status().isOk());
+  http.perform(patch("/api/goals/"+id).header("Authorization",access).contentType(MediaType.APPLICATION_JSON)
+   .content("{\"excludedDates\":[\"2026-10-27\"]}")).andExpect(status().isConflict());
+  http.perform(get("/api/goals/"+id).header("Authorization",access))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.excludedDates").isEmpty());
+  Assertions.assertEquals(1,records.count());
+ }
  @Test void userIdHeaderAloneIsNotAuthentication() throws Exception {
   http.perform(get("/api/schedules/today").header("X-User-Id","1")).andExpect(status().isUnauthorized());
  }

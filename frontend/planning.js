@@ -45,7 +45,7 @@ const FocusGrowPlanning = (() => {
     }
 
     function showError(error) {
-        alert(error.message);
+        showToast(error.message, "error");
     }
 
     function localDate() {
@@ -57,9 +57,29 @@ const FocusGrowPlanning = (() => {
         byId("goalForm").reset();
         byId("goalStart").value = localDate();
         byId("goalEnd").value = localDate();
-        byId("goalUnit").value = "분";
-        byId("goalSaveBtn").textContent = "목표 저장";
+        byId("goalUnit").value = "강";
+        byId("goalSaveBtn").textContent = "학습 계획 저장";
         byId("goalCancelBtn").hidden = true;
+        syncSubjectField();
+        FocusGrowGoalCalendar.setPlan();
+    }
+
+    function syncSubjectField() {
+        const required = user?.grade === "CHILD";
+        byId("goalSubjectGroup").hidden = !required;
+        byId("goalSubject").disabled = !required;
+        byId("goalSubject").required = required;
+    }
+
+    function selectValue(id, value) {
+        const field = byId(id);
+        if (value && ![...field.options].some(option => option.value === value)) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            field.append(option);
+        }
+        field.value = value || "";
     }
 
     async function login(event) {
@@ -146,17 +166,33 @@ const FocusGrowPlanning = (() => {
     function renderGoals(goals) {
         const list = byId("goalList");
         list.replaceChildren();
-        if (goals.length === 0) list.textContent = "등록된 목표가 없습니다.";
+        byId("savedPlanCount").textContent = `총 ${goals.length}개`;
+        if (goals.length === 0) list.textContent = "등록된 학습 계획이 없어요.";
         for (const goal of goals) {
             const row = document.createElement("div");
-            row.className = "task";
-            const title = document.createElement("span");
-            title.className = "task-info";
-            title.textContent = `${goal.title} · ${goal.startDate} ~ ${goal.endDate} · ${goal.progress}%`;
-            row.append(title,
+            row.className = "saved-plan-card";
+            const title = document.createElement("h4");
+            title.className = "saved-plan-title";
+            title.textContent = goal.title;
+            const dates = document.createElement("p");
+            dates.className = "saved-plan-date";
+            dates.textContent = `${goal.startDate} ~ ${goal.endDate}`;
+            const progress = document.createElement("p");
+            progress.className = "saved-plan-row";
+            progress.textContent = `전체 ${goal.totalAmount}${goal.unit} · 제외 ${goal.excludedDayCount}일 · ${goal.progress}% 완료`;
+            const bar = document.createElement("div");
+            bar.className = "saved-plan-progress";
+            const fill = document.createElement("div");
+            fill.className = "saved-plan-progress-fill";
+            fill.style.width = `${goal.progress}%`;
+            bar.append(fill);
+            const actions = document.createElement("div");
+            actions.className = "saved-plan-actions";
+            actions.append(
                 action("일정 보기", () => openGoal(goal.goalId)),
                 action("수정", () => editGoal(goal.goalId)),
                 action("삭제", () => deleteGoal(goal)));
+            row.append(title, dates, progress, bar, actions);
             list.append(row);
         }
     }
@@ -219,7 +255,10 @@ const FocusGrowPlanning = (() => {
         byId("goalStart").value = goal.startDate;
         byId("goalEnd").value = goal.endDate;
         byId("goalAmount").value = goal.totalAmount;
-        byId("goalUnit").value = goal.unit;
+        selectValue("goalUnit", goal.unit);
+        selectValue("goalSubject", goal.subjectId);
+        FocusGrowGoalCalendar.setPlan(goal.excludedDates, true);
+        FocusGrowGoalCalendar.selectTab(false);
         byId("goalSaveBtn").textContent = "변경 저장";
         byId("goalCancelBtn").hidden = false;
         byId("goalName").focus();
@@ -234,8 +273,10 @@ const FocusGrowPlanning = (() => {
             startDate: byId("goalStart").value,
             endDate: byId("goalEnd").value,
             totalAmount: Number(byId("goalAmount").value),
-            unit: byId("goalUnit").value.trim()
+            unit: byId("goalUnit").value.trim(),
+            excludedDates: FocusGrowGoalCalendar.excludedDates()
         };
+        if (user?.grade === "CHILD") body.subjectId = byId("goalSubject").value;
         const id = editingGoalId;
         button.disabled = true;
         try {
@@ -243,6 +284,8 @@ const FocusGrowPlanning = (() => {
                 method: id ? "PATCH" : "POST", body
             });
             resetForm();
+            FocusGrowGoalCalendar.selectTab(true);
+            showToast("학습 계획이 저장됐어요.");
             try {
                 await Promise.all([refresh(), openGoal(result.goalId)]);
             } catch (error) {
@@ -331,11 +374,13 @@ const FocusGrowPlanning = (() => {
         completedScheduleCount = 0;
         FocusGrowTimer.refreshOptions();
         byId("goalList").replaceChildren();
+        byId("savedPlanCount").textContent = "총 0개";
         byId("goalSchedulePanel").hidden = true;
         resetForm();
     }
 
     async function initialize() {
+        FocusGrowGoalCalendar.initialize();
         resetForm();
         byId("goalForm").addEventListener("submit", saveGoal);
         byId("goalCancelBtn").addEventListener("click", resetForm);
@@ -362,6 +407,7 @@ const FocusGrowPlanning = (() => {
     }
 
     function restoreUserState() {
+        syncSubjectField();
         const key = `focusGrowStudyExp-${user.userId}`;
         const ownerKey = "focusGrowLegacyExpOwner";
         if (localStorage.getItem(key) === null && localStorage.getItem(ownerKey) === null) {
@@ -371,7 +417,6 @@ const FocusGrowPlanning = (() => {
                 localStorage.setItem(ownerKey, String(user.userId));
             }
         }
-        studyExp = Number(localStorage.getItem(`focusGrowStudyExp-${user.userId}`) || 0);
         FocusGrowTimer.resetUser();
     }
 
@@ -381,6 +426,7 @@ const FocusGrowPlanning = (() => {
             method: "POST", body: { answers, characterNickname }
         });
         user = { ...user, grade: result.grade, characterNickname: result.characterNickname, diagnosisRequired: false };
+        syncSubjectField();
         return result;
     }
 

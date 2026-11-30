@@ -27,19 +27,6 @@ let completedScheduleCount = 0;
 
 const EXP_PER_TASK = 20; //하나 완료시 경험치 20 획득
 
-// 타이머 완료 시 지급하는 경험치
-const EXP_PER_STUDY = 20;
-
-// 타이머로 획득한 누적 경험치 불러오기
-let studyExp = Number(
-    localStorage.getItem("focusGrowStudyExp") || 0
-);
-
-// 타이머 경험치 저장 함수
-function saveStudyExp() {
-    localStorage.setItem(`focusGrowStudyExp-${FocusGrowPlanning.userId()}`, String(studyExp));
-}
-
 const maxExp = 100; //레벨업에 필요한 경험치 100
 //목표 6개 완료하면 6*20 =120 exp
 //레벨이 올라가도 누적 경험치가 사라지는게 아니라 다음레벨을 계산하는데 사용함
@@ -51,7 +38,10 @@ function renderTasks(notify = false) {
     taskList.replaceChildren();
 
     if (tasks.length === 0) {
-        taskList.textContent = "오늘 배정된 일정이 없습니다.";
+        const empty = document.createElement("p");
+        empty.className = "plan-empty";
+        empty.textContent = "오늘 등록된 학습 목표가 없어요.";
+        taskList.append(empty);
     }
 
     for (const schedule of tasks) {
@@ -72,10 +62,19 @@ function renderTasks(notify = false) {
                 FocusGrowPlanning.showError(error);
             }
         });
-        const title = document.createElement("span");
+        const info = document.createElement("div");
+        info.className = "task-info";
+        const title = document.createElement("div");
         title.className = "task-name";
-        title.textContent = schedule.title + " · 배정량 " + schedule.amount;
-        row.append(checkbox, title);
+        title.textContent = schedule.title;
+        const summary = document.createElement("div");
+        summary.className = "task-time";
+        summary.textContent = "오늘의 학습량";
+        const amount = document.createElement("span");
+        amount.className = "tag";
+        amount.textContent = `${schedule.amount}${schedule.unit || ""}`;
+        info.append(title, summary);
+        row.append(checkbox, info, amount);
         taskList.append(row);
     }
 
@@ -187,7 +186,7 @@ function updateExperience(notify = false) {
     const taskExp = completedScheduleCount * EXP_PER_TASK;
 
     // 목표 경험치 + 타이머 경험치 합산
-    const totalExp = taskExp + studyExp;
+    const totalExp = taskExp + FocusGrowTimer.experience();
 
 
     // 현재 레벨 계산
@@ -198,7 +197,7 @@ function updateExperience(notify = false) {
     // ========================================
 
     // 현재 레벨이 이전 레벨보다 높아졌는지 확인
-    const levelKey = `focusGrowPreviousLevel-${FocusGrowPlanning.userId()}`;
+    const levelKey = `focusGrowPreviousLevel-${FocusGrowPlanning.userId()}${FocusGrowTimer.progressSuffix}`;
     const acknowledged = Number(localStorage.getItem(levelKey) || currentLevel);
     if (notify && currentLevel > acknowledged) {
 
@@ -226,15 +225,19 @@ function updateExperience(notify = false) {
             message += `\n\n아이템 획득\n${unlockedItems.join(", ")}`;
         }
 
-        localStorage.setItem(levelKey, String(currentLevel));
-        alert(message);
+        if (notify === "timer") {
+            document.getElementById("timerLevelNotice").textContent = message;
+        } else {
+            alert(message);
+        }
     }
 
     // 현재 레벨 저장
     previousLevel = currentLevel;
 
     if (FocusGrowPlanning.userId()) {
-        localStorage.setItem(levelKey, String(Math.max(acknowledged, currentLevel)));
+        const latest = String(Math.max(acknowledged, currentLevel));
+        if (localStorage.getItem(levelKey) !== latest) localStorage.setItem(levelKey, latest);
     }
 
     // ========================================
@@ -274,7 +277,7 @@ function updateExperience(notify = false) {
 
     // 경험치 숫자 표시
     document.getElementById("currentExp").textContent =
-        currentExp;
+        Math.floor(currentExp);
 
     document.getElementById("maxExp").textContent =
         maxExp;
@@ -282,9 +285,13 @@ function updateExperience(notify = false) {
     // 경험치 막대 업데이트
     document.getElementById("expProgressBar").style.width =
         expPercentage + "%";
+    document.getElementById("timerProgressBar").style.width =
+        expPercentage + "%";
+    document.getElementById("timerExp").textContent =
+        `Lv.${currentLevel} · ${Math.floor(currentExp)} / ${maxExp} EXP`;
 
     // 다음 레벨까지 필요한 경험치
-    const remainingExp = maxExp - currentExp;
+    const remainingExp = Math.ceil(maxExp - currentExp);
 
     document.getElementById("nextLevelText").textContent =
         `Lv.${currentLevel} · 다음 레벨까지 ${remainingExp} EXP`;
@@ -312,14 +319,14 @@ roomUnlocks.forEach(item => {
     const element = document.getElementById(item.id);
 
     // 아이템 획득 기록을 저장할 이름
-    const storageKey = `focusGrowUnlocked-${item.id}`;
+    const storageKey = `focusGrowUnlocked-${item.id}${FocusGrowTimer.progressSuffix}`;
 
     // 이전에 획득한 적이 있는지 확인
     let unlocked =
         localStorage.getItem(storageKey) === "true";
 
     // 현재 레벨이 해금 레벨 이상이면 획득
-    if (currentLevel >= item.level) {
+    if (!unlocked && currentLevel >= item.level) {
         unlocked = true;
 
         // 획득 기록 저장
@@ -369,6 +376,7 @@ function showPage(pageName) {
     timerPage.hidden = true;
     recordPage.hidden = true;
     boardPage.hidden = true;
+    document.getElementById("myPage").hidden = true;
 
     // 메뉴 선택 표시 초기화
     menuItems.forEach((menu) => {
@@ -400,6 +408,12 @@ function showPage(pageName) {
 
     }
 
+    else if (pageName === "timer") {
+        document.querySelector(".header").hidden = false;
+        document.querySelector(".top-menu").hidden = false;
+        timerPage.hidden = false;
+    }
+
     // 기록 조회 화면
     else if (pageName === "record") {
 
@@ -418,6 +432,7 @@ function showPage(pageName) {
     }
 
 
+    FocusGrowTimer.syncControls();
     window.scrollTo(0, 0);
 }
 
@@ -718,10 +733,26 @@ function showMainPage() {
     // 하단 메뉴 표시
     document.querySelector(".top-menu").hidden = false;
 
+    const badge = document.getElementById("homeStudyRank");
+    const grade = FocusGrowPlanning.grade();
+    const setting = grade ? gradeSettings[grade] : null;
+    badge.textContent = setting ? `${setting.character} ${setting.name}` : "미분류";
+    badge.dataset.rank = grade?.toLowerCase() || "";
+
     // 기존 홈 화면 표시
     showPage("home");
 
     window.scrollTo(0, 0);
+}
+
+let toastTimeout;
+function showToast(message, type = "success") {
+    const toast = document.getElementById("toastMessage");
+    clearTimeout(toastTimeout);
+    toast.textContent = message;
+    toast.className = "toast-message show";
+    if (type === "error") toast.classList.add("error");
+    toastTimeout = setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
 loginForm.addEventListener("submit", FocusGrowPlanning.login);

@@ -63,7 +63,7 @@ public class SchedulePreviewController {
         if (start.isAfter(goal.getEndDate())) {
             throw conflict("마감일이 지났습니다. 목표 기간을 수정해 주세요.");
         }
-        Set<LocalDate> holidays = new HashSet<>();
+        Set<LocalDate> holidays = new HashSet<>(goal.getExcludedDates());
         if (request != null && request.excludedDates() != null) holidays.addAll(request.excludedDates());
         // 완료된 날짜에는 새 일정을 중복 배정하지 않는다.
         schedules.findByGoal_GoalIdOrderByDateAsc(goalId).stream()

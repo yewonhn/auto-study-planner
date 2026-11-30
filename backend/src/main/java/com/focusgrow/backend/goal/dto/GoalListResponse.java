@@ -16,6 +16,9 @@ public class GoalListResponse {
     private final String status;
     private final String subjectId;
     private final String categoryId;
+    private final Integer totalAmount;
+    private final String unit;
+    private final int excludedDayCount;
 
     public GoalListResponse(Goal goal) { this(goal, 0); }
 
@@ -28,5 +31,8 @@ public class GoalListResponse {
         this.status = goal.getStatus();
         this.subjectId = goal.getSubjectId();
         this.categoryId = goal.getCategoryId();
+        this.totalAmount = goal.getTotalAmount();
+        this.unit = goal.getUnit();
+        this.excludedDayCount = goal.getExcludedDates().size();
     }
 }

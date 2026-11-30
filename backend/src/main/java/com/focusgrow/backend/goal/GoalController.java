@@ -40,7 +40,8 @@ public class GoalController {
                 request.getTotalAmount(),
                 request.getUnit(),
                 request.getSubjectId(),
-                request.getCategoryId()
+                request.getCategoryId(),
+                request.getExcludedDates()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new GoalResponse(goal));
     }
