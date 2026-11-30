@@ -139,16 +139,17 @@ Content-Type: application/json
 
 타이머는 앱에서 그대로 돌리고, 서버는 "누가 몇 시에 시작했는지"와 "아직 하고 있는지"만 기억한다. 앱은 `현재 시각 - startedAt`을 1초마다 계산해 경과 시간을 그린다(기기 시계 차이는 응답의 `serverTime`으로 보정). 모든 등급(아기 포함)이 시작할 수 있고 모든 등급의 목록을 본다. 설문 미완료 계정만 403이다.
 
-- `POST /api/study-sessions/start` — 본문 `{ "pledge": "한줄 각오" }`는 선택(앞뒤 공백 제거, 30자 이하, 초과 400). 새로 시작하면 201, 이미 공부 중이면 기존 세션을 200으로 돌려준다.
-  응답: `{ sessionId, characterNickname, grade, pledge, startedAt, serverTime }`
+- `POST /api/study-sessions/start` — 본문 `{ "pledge": "한줄 각오", "scheduleId": 12 }`는 모두 선택. `pledge`는 앞뒤 공백 제거 후 30자 이하(초과 400). `scheduleId`는 사용자가 일정을 골라 시작할 때만 보내며, 서버가 어느 일정인지 기억해 뒀다가 종료할 때 돌려준다. 내 일정이 아니거나 없으면 404, 이미 완료했거나 미래 일정이면 409. 새로 시작하면 201, 이미 공부 중이면 기존 세션을 그대로 200으로 돌려준다(이때 본문 값은 무시).
+  응답: `{ sessionId, characterNickname, grade, pledge, startedAt, serverTime, scheduleId, scheduleTitle }`
 - `POST /api/study-sessions/heartbeat` — 공부 중 30초마다 호출, 204. 90초 동안 신호가 없으면 목록에서 사라지고, 진행 중인 공부가 없으면 404(앱은 `start`를 다시 호출).
-- `POST /api/study-sessions/stop` — 응답: `{ sessionId, startedAt, endedAt, studySeconds }`. 진행 중인 공부가 없으면 404.
+- `POST /api/study-sessions/stop` — 응답: `{ sessionId, startedAt, endedAt, studySeconds, scheduleId, scheduleTitle }`. 일정을 골라 시작했으면 그 일정 정보가 함께 오고, 자유 공부면 `scheduleId`는 null이다. 진행 중인 공부가 없으면 404.
 - `GET /api/study-sessions/live?limit=50&cursor=...` — 오래 공부한 사람부터 정렬. `limit` 1~100(기본 50), `cursor`는 이전 응답의 `nextCursor`.
   응답: `{ serverTime, totalCount, items: [{ sessionId, characterNickname, pledge, startedAt, mine }], nextCursor }`
   `totalCount`는 전체 공부 중 인원, `loginId`·`userId`는 내려주지 않는다.
 - 오류: 토큰 없음 401, 설문 미완료 403, 입력 오류 400, 진행 중인 공부 없음 404.
 - 프론트(유진): `pledge`는 사용자가 쓴 글이므로 `textContent`로 그린다. 목록 화면이 열려 있는 동안 `GET /live`를 몇 초마다 다시 부르면 지금 구현만으로도 목록이 갱신된다.
-- 현재 한계: 목록은 서버 메모리에 있어 서버가 한 대일 때만 모두 같은 목록을 본다. 서버를 늘릴 때는 `StudyPresenceStore`를 ElastiCache(Redis)로 구현해 바꿔 끼우고(서비스 코드는 그대로), WebSocket 알림(`STARTED`/`STOPPED`)과 티켓 발급은 그다음 단계에서 붙인다. 공부 기록(RECORD) 저장과 경험치 계산은 `stop`에서 이어 붙일 자리만 남겨 두었고 규칙이 정해지면 구현한다.
+- 현재 한계: 목록은 서버 메모리에 있어 서버가 한 대일 때만 모두 같은 목록을 본다. 서버를 늘릴 때는 `StudyPresenceStore`를 ElastiCache(Redis)로 구현해 바꿔 끼우고(서비스 코드는 그대로), WebSocket 알림(`STARTED`/`STOPPED`)과 티켓 발급은 그다음 단계에서 붙인다.
+- 일정 기록·경험치 연결(현지): `stop`으로 공부 시간이 확정되면 서버가 `StudyFinishedEvent(userId, sessionId, scheduleId, startedAt, endedAt, studySeconds)`를 한 번 발행한다. 받는 쪽은 `@EventListener public void onStudyFinished(StudyFinishedEvent e)`로 받아 `e.scheduleId()`가 null이 아니면 해당 일정에 공부 시간(초 → 분 변환은 받는 쪽 규칙)을 기록하고 경험치에 반영하면 된다. 받는 쪽에서 예외가 나면 종료가 취소되고 공부 상태가 되살아나므로 사용자가 다시 종료할 수 있다. 목록(`GET /live`)에는 일정 정보가 나가지 않는다.
 - 설정: `focusgrow.study.session-ttl-seconds`(기본 90).
 
 ### DB 적용
@@ -718,16 +719,37 @@ CHARACTER 경험치 증가
 
 ### GET `/api/character`
 
+내 캐릭터를 조회한다. 캐릭터가 아직 없으면 1레벨로 만들어 돌려준다. 경험치는 서버가 계산해 저장하므로 새로고침해도 사라지지 않는다.
+
 ### Response `200 OK`
 
 ```json
 {
   "characterId": 1,
+  "name": "별빛토끼",
   "level": 3,
   "experience": 240,
-  "nextLevelExperience": 300
+  "nextLevelExperience": 300,
+  "totalStudySeconds": 14400
 }
 ```
+
+- `experience`는 지금까지 쌓은 전체 경험치(레벨이 올라도 줄지 않음), `nextLevelExperience`는 다음 레벨이 되는 전체 경험치다. `name`은 집중력 Test에서 정한 캐릭터 닉네임이다.
+
+### 경험치 규칙 (현지 명세 EXP-01)
+
+| 모드 | 분당 EXP | 레벨업 기준 |
+| --- | --- | --- |
+| 일반 모드 | 약 1.67 EXP | 누적 60분 = 100 EXP |
+| 테스트 모드 | 100 EXP | 누적 1분 = 100 EXP |
+
+- 레벨은 1에서 시작해 100 EXP마다 1 오른다(0~99 = Lv.1, 100~199 = Lv.2).
+- `POST /api/study-sessions/stop`으로 공부 시간이 확정되면 서버가 자동으로 경험치에 반영한다(`StudyFinishedEvent`). 같은 공부는 한 번만 반영하고, 36초 같은 자투리 시간은 버리지 않고 이어서 합산한다.
+- 일시정지는 없다(타이머가 서버의 공부 시작·종료를 그대로 쓴다).
+- 테스트 모드는 서버 설정으로만 켠다: `focusgrow.exp.seconds-per-100-exp=60` (기본 3600). 앱이 보낸 값으로는 바꿀 수 없다.
+- 일일 최대 지급량은 아직 없다.
+- DB: 기존 DB는 `database/character_exp_addition.sql`(컬럼 3개 추가, 한 번만 실행), 새로 만들 땐 `schema.sql`.
+- 아래 성장 기록(`/history`)은 아직 임시 응답이다.
 
 ---
 

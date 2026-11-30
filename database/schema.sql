@@ -130,6 +130,9 @@ CREATE TABLE IF NOT EXISTS `character` (
     name VARCHAR(50) NOT NULL DEFAULT 'FocusGrow',
     level INT NOT NULL DEFAULT 1,
     experience INT NOT NULL DEFAULT 0,
+    exp_carry INT NOT NULL DEFAULT 0,
+    total_study_seconds BIGINT NOT NULL DEFAULT 0,
+    last_session_id VARCHAR(40) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (character_id),
