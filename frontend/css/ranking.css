@@ -1,4 +1,3 @@
-
 /* ========================================
    1. 리그 순위 화면
 ======================================== */
@@ -1428,3 +1427,55 @@
 
 }
 
+/* 타이머와 같은 레트로 제목 표시줄: 높이·정렬을 상속된 스타일과 분리 */
+#rankingPage {
+    min-width: 0;
+    padding-top: 46px;
+}
+#rankingPage::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 32px !important;
+    min-height: 0 !important;
+    max-height: 32px !important;
+    padding: 0 76px 0 10px !important;
+    line-height: 29px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#rankingPage::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+#rankingPage .ranking-retro-window::before,
+#rankingPage .ranking-my-card::before,
+#rankingPage .ranking-list-header::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 28px !important;
+    min-height: 0 !important;
+    max-height: 28px !important;
+    padding: 0 55px 0 8px !important;
+    line-height: 26px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#rankingPage .ranking-retro-window::after,
+#rankingPage .ranking-my-card::after,
+#rankingPage .ranking-list-header::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+#rankingPage .ranking-list-header { flex-wrap: wrap; }
+#rankingPage .ranking-league-info strong { overflow-wrap: anywhere; }

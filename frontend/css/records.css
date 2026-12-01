@@ -1,4 +1,3 @@
-
 /* ========================================
    FocusGrow - Retro Study Record
 ======================================== */
@@ -343,221 +342,6 @@
 }
 
 
-/* ========================================
-   6. 학습 기록 영역 제목
-======================================== */
-
-#recordPage .record-section h3 {
-    margin-top: 0;
-    margin-bottom: 18px;
-
-    font-size: 16px;
-    font-weight: bold;
-
-    color: #493449;
-}
-
-
-/* ========================================
-   7. 최근 7일 학습 그래프
-======================================== */
-
-#recordPage .weekly-study-chart {
-    display: flex;
-
-    align-items: flex-end;
-    justify-content: space-around;
-
-    gap: 8px;
-
-    min-height: 220px;
-
-    padding: 20px 10px 14px;
-
-    box-sizing: border-box;
-
-    border: 2px solid #493449;
-    border-radius: 0;
-
-    background-color: var(--record-bg);
-
-    box-shadow:
-        inset 2px 2px 0 #DAC4E3;
-}
-
-
-/* 날짜별 그래프 */
-
-#recordPage .weekly-bar-item {
-    display: flex;
-    flex: 1;
-
-    flex-direction: column;
-
-    align-items: center;
-    justify-content: flex-end;
-
-    gap: 8px;
-
-    min-width: 0;
-}
-
-
-/* 공부 시간 및 날짜 */
-
-#recordPage .weekly-bar-time,
-#recordPage .weekly-bar-date {
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-
-    color: #493449;
-
-    white-space: nowrap;
-}
-
-
-/* 그래프 공부 시간 */
-
-#recordPage .weekly-bar-time {
-    font-weight: bold;
-}
-
-
-/* 막대그래프 배경 */
-
-#recordPage .weekly-bar-track {
-    display: flex;
-
-    align-items: flex-end;
-
-    width: 100%;
-    max-width: 28px;
-
-    height: var(--chart-bar-height);
-
-    overflow: hidden;
-
-    box-sizing: border-box;
-
-    border: 1px solid #B391BD;
-    border-radius: 0;
-
-    background-color: var(--record-track);
-
-    box-shadow:
-        inset 2px 2px 0 #DAC4E3;
-}
-
-
-/* 실제 공부 시간 막대 */
-
-#recordPage .weekly-bar-fill {
-    width: 100%;
-    height: 0;
-
-    box-sizing: border-box;
-
-    border-radius: 0;
-
-    background: linear-gradient(
-        to right,
-        #F8F0FF 0%,
-        #F8F0FF 15%,
-        #C4A7E0 15%,
-        #C4A7E0 85%,
-        #A387C3 85%
-    );
-
-    transition:
-        height var(--transition-normal);
-}
-
-
-/* 마지막 날짜 막대 - 핑크 */
-
-#recordPage .weekly-bar-item:last-child
-.weekly-bar-fill {
-    background: linear-gradient(
-        to right,
-        #FFEAF4 0%,
-        #FFEAF4 15%,
-        #F6B4D1 15%,
-        #F6B4D1 85%,
-        #D785B0 85%
-    );
-}
-
-
-/* 그래프 하단 안내 */
-
-#recordPage .record-chart-caption {
-    margin-top: 16px;
-    margin-bottom: 0;
-
-    font-family: 'Press Start 2P', monospace;
-    font-size: 7px;
-    line-height: 1.8;
-
-    color: #795C79;
-
-    text-align: center;
-}
-
-
-/* ========================================
-   8. 날짜별 학습 기록
-======================================== */
-
-#recordPage .study-history-list {
-    display: flex;
-    flex-direction: column;
-
-    gap: 12px;
-}
-
-
-#recordPage .study-history-item {
-    display: flex;
-
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 10px;
-
-    padding: 15px 12px;
-
-    border: 2px solid #493449;
-    border-radius: 0;
-
-    background-color: #E9F0FE;
-
-    box-shadow:
-        inset 2px 2px 0 #FFFFFF,
-        2px 2px 0 #B391BD;
-}
-
-
-#recordPage .study-history-item:nth-child(even) {
-    background-color: #E9DCF6;
-}
-
-
-#recordPage .study-history-date {
-    font-size: 13px;
-
-    color: #493449;
-}
-
-
-#recordPage .study-history-time {
-    font-size: 14px;
-    font-weight: bold;
-
-    font-variant-numeric: tabular-nums;
-
-    color: #493449;
-}
-
 
 /* ========================================
    9. 학습 기록이 없는 경우
@@ -651,3 +435,53 @@
 #recordPage [hidden] {
     display: none !important;
 }
+
+/* 타이머와 같은 레트로 제목 표시줄: 높이·정렬을 상속된 스타일과 분리 */
+#recordPage {
+    min-width: 0;
+    padding-top: 46px;
+}
+#recordPage::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 32px !important;
+    min-height: 0 !important;
+    max-height: 32px !important;
+    padding: 0 76px 0 10px !important;
+    line-height: 29px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#recordPage::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+#recordPage .record-retro-window::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 28px !important;
+    min-height: 0 !important;
+    max-height: 28px !important;
+    padding: 0 55px 0 8px !important;
+    line-height: 26px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#recordPage .record-retro-window::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* 작은 화면에서도 학습 시간이 길어질 때 줄바꿈 허용 */
+#recordPage .record-summary-item { box-sizing: border-box; min-width: 0; flex-wrap: wrap; }
+#recordPage .record-summary-item strong { white-space: normal; overflow-wrap: anywhere; text-align: right; }

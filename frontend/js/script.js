@@ -24,22 +24,23 @@
 
     const scriptFiles = [
 
-        "js/common.js",
-        "js/api.js",
-        "js/goal-api.js",
-        "js/effects.js",
-        "js/navigation.js",
-        "js/auth.js",
-        "js/assessment.js",
-        "js/growth.js",
-        "js/timer.js",
-        "js/records.js",
-        "js/mypage.js",
-        "js/board.js",
-        "js/ranking.js",
-        "js/server-stats.js"
+    "js/common.js",
+    "js/api.js",
+    "js/goal-api.js",
+    "js/effects.js",
+    "js/navigation.js",
+    "js/auth.js",
+    "js/assessment.js",
+    "js/room-rewards.js", // 신규 추가
+    "js/growth.js",
+    "js/timer.js",
+    "js/records.js",
+    "js/mypage.js",
+    "js/board.js",
+    "js/ranking.js",
+    "js/server-stats.js"
 
-    ];
+];
 
 
     // ========================================

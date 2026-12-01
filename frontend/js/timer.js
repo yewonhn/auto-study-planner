@@ -81,36 +81,9 @@
     // 3. 홈 화면 캐릭터 이미지
     // ========================================
 
-    const characterImages = {
-
-        idle: "assets/pixel/character_idle.png",
-
-        study: "assets/pixel/character_study.png",
-
-        happy: "assets/pixel/character_happy.png",
-
-        tired: "assets/pixel/character_tired.png"
-
-    };
-
-
+    // 획득한 캐릭터의 GIF를 사용한다. 캐릭터 미획득 시 아무 동작도 하지 않는다.
     FG.changeCharacter = function (state) {
-
-        const imagePath = characterImages[state];
-
-        if (!imagePath) return;
-
-
-        // 홈 화면 캐릭터만 변경
-
-        const characterImage = $("characterImage");
-
-        if (characterImage) {
-
-            characterImage.src = imagePath;
-
-        }
-
+        window.setRoomCharacterState?.(state);
     };
 
 
@@ -774,6 +747,110 @@
     }
 
 
+    // 서버 요청 없이 일정 선택 UI만 표시. 취소하면 null 반환.
+    FG.chooseStudySchedule = function (tasks) {
+        const valid = Array.isArray(tasks) ? tasks.filter(task =>
+            task && !task.completed && task.scheduleId != null &&
+            String(task.scheduleId).trim() !== ""
+        ) : [];
+        if (!valid.length) return Promise.resolve(null);
+        if (document.getElementById("fgSchedulePicker") || document.getElementById("fgConfirmDialog")) return Promise.resolve(null);
+
+        return new Promise(resolve => {
+            const previousFocus = document.activeElement;
+            const panel = document.createElement("section");
+            panel.id = "fgSchedulePicker";
+            panel.setAttribute("role", "dialog");
+            panel.setAttribute("aria-labelledby", "fgScheduleTitle");
+            panel.innerHTML = `
+                <div class="fg-picker-header">
+                    <strong id="fgScheduleTitle">오늘 공부할 목표를 선택해 주세요.</strong>
+                    <button type="button" class="fg-picker-close" aria-label="일정 선택 닫기">×</button>
+                </div>
+                <div class="fg-picker-body">
+                    <fieldset class="fg-picker-list" aria-label="오늘의 미완료 학습 일정"></fieldset>
+                </div>
+                <div class="fg-picker-footer">
+                    <button type="button" class="fg-picker-cancel">취소</button>
+                    <button type="button" class="fg-picker-start" disabled>공부 시작</button>
+                </div>`;
+            const list = panel.querySelector(".fg-picker-list");
+            const start = panel.querySelector(".fg-picker-start");
+            let selected = null;
+            let closed = false;
+
+            function position() {
+                const nav = [...document.querySelectorAll(".top-menu:not([hidden])")]
+                    .find(el => el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== "hidden");
+                const rect = nav?.getBoundingClientRect();
+                const offset = rect ? Math.max(0, window.innerHeight - rect.top) : 0;
+                panel.style.setProperty("--fg-picker-bottom", offset > 0 ? `${Math.ceil(offset) + 12}px` : "calc(16px + env(safe-area-inset-bottom, 0px))");
+            }
+            function finish(value) {
+                if (closed) return;
+                closed = true;
+                document.removeEventListener("keydown", onKey, true);
+                document.removeEventListener("click", onNavigation, true);
+                window.removeEventListener("resize", position);
+                panel.remove();
+                if (previousFocus?.isConnected && !previousFocus.disabled) previousFocus.focus();
+                resolve(value);
+            }
+            function onKey(event) {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    finish(null);
+                }
+            }
+            function onNavigation(event) {
+                if (event.target.closest?.(".top-menu .menu-item")) finish(null);
+            }
+            valid.forEach((task, index) => {
+                const row = document.createElement("label");
+                row.className = "fg-picker-option";
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "fg-study-schedule";
+                input.value = String(index);
+                const details = document.createElement("span");
+                details.className = "fg-picker-details";
+                const title = document.createElement("strong");
+                title.textContent = task.title || task.goalName || task.name || task.subject || "학습 일정";
+                details.append(title);
+                const meta = [task.subject, task.date].filter(value => value && value !== title.textContent);
+                if (meta.length) {
+                    const sub = document.createElement("small");
+                    sub.textContent = meta.join(" · ");
+                    details.append(sub);
+                }
+                row.append(input, details);
+                if (task.amount != null) {
+                    const amount = document.createElement("span");
+                    amount.className = "fg-picker-amount";
+                    amount.textContent = `${task.amount}${task.unit ?? ""}`;
+                    row.append(amount);
+                }
+                input.addEventListener("change", () => {
+                    selected = task;
+                    start.disabled = false;
+                    list.querySelectorAll(".fg-picker-option").forEach(el =>
+                        el.classList.toggle("is-selected", el === row));
+                });
+                list.append(row);
+            });
+            panel.querySelector(".fg-picker-close").addEventListener("click", () => finish(null));
+            panel.querySelector(".fg-picker-cancel").addEventListener("click", () => finish(null));
+            start.addEventListener("click", () => { if (selected) finish(selected); });
+            document.body.append(panel);
+            position();
+            window.addEventListener("resize", position);
+            document.addEventListener("keydown", onKey, true);
+            document.addEventListener("click", onNavigation, true);
+            list.querySelector("input")?.focus({preventScroll: true});
+        });
+    };
+
     // ========================================
     // 17. 공부 시작
     // ========================================
@@ -815,40 +892,24 @@
 
             if (serverConfig.enabled) {
 
-            const schedules = await FG.goalApi.getToday();
+                const ownerToken = FG.getAccessToken?.();
+                const schedules = await FG.goalApi.getToday();
+                if (!FG.state.isLoggedIn || ownerToken !== FG.getAccessToken?.()) return false;
 
-            const tasks = (
-                Array.isArray(schedules)
-                    ? schedules
-                    : schedules.schedules || []
-            ).filter(task => !task.completed);
+                const tasks = (Array.isArray(schedules)
+                    ? schedules : schedules?.schedules || []
+                ).filter(task => task && !task.completed && task.scheduleId != null && String(task.scheduleId).trim() !== "");
 
-            if (!tasks.length) {
-                throw new Error(
-                    "오늘 공부할 미완료 일정이 없습니다."
-                );
-            }
+                if (!tasks.length) {
+                    FG.showToast("오늘 공부할 미완료 일정이 없습니다.", "warning");
+                    return false;
+                }
 
-            const choices = tasks.map((task, index) =>
-                `${index + 1}. ${task.subject || task.title || task.goalName || "학습 일정"}`
-            ).join("\n");
+                const selected = await FG.chooseStudySchedule(tasks);
+                if (!selected || !FG.state.isLoggedIn || ownerToken !== FG.getAccessToken?.()) return false;
 
-            const selected = window.prompt(
-                "공부할 일정의 번호를 선택해 주세요.\n\n" + choices
-            );
-
-            if (selected === null) {
-                return false;
-            }
-
-            const index = Number(selected) - 1;
-
-            if (!Number.isInteger(index) || !tasks[index]?.scheduleId) {
-                throw new Error("올바른 일정을 선택해 주세요.");
-            }
-
-            await startServerSession(tasks[index].scheduleId);
-                        } else {
+                await startServerSession(selected.scheduleId);
+            } else {
 
                 // 로컬 테스트
 
@@ -898,7 +959,7 @@
 
             FG.showToast(
 
-                "공부를 시작하지 못했어요. 서버 연결을 확인해 주세요."
+                "공부를 시작하지 못했어요. 서버 연결을 확인해 주세요.", "error"
 
             );
 
@@ -1114,6 +1175,8 @@
 
 
             if (recordSaved) {
+
+                FG.changeCharacter("happy");
 
                 FG.showToast(
 

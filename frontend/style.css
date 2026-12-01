@@ -13,7 +13,7 @@
 /* 학습 습관 체크리스트 */
 @import url("./css/assessment.css");
 
-/* 홈 화면 및 공부방 */
+/* 홈 화면 */
 @import url("./css/home.css");
 
 /* 계급별 학습 목표 설정 */
@@ -31,9 +31,14 @@
 /* 마이페이지 */
 @import url("./css/mypage.css");
 
-/* 게시판 */
+/* 커뮤니티 게시판 */
 @import url("./css/board.css");
+
+/* 공부 리그 랭킹 */
 @import url("./css/ranking.css");
 
-/* 팝업 및 알림 효과 */
+/* 공통 팝업 및 알림 */
 @import url("./css/effects.css");
+
+/* 공부방 보상 및 캐릭터 애니메이션 */
+@import url("./css/room-rewards.css");

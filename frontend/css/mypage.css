@@ -1,4 +1,3 @@
-
 /* ========================================
    FocusGrow - Retro My Profile
 ======================================== */
@@ -748,3 +747,52 @@
 #myPage [hidden] {
     display: none !important;
 }
+
+/* 타이머와 같은 레트로 제목 표시줄: 높이·정렬을 상속된 스타일과 분리 */
+#myPage {
+    min-width: 0;
+    padding-top: 46px;
+}
+#myPage::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 32px !important;
+    min-height: 0 !important;
+    max-height: 32px !important;
+    padding: 0 76px 0 10px !important;
+    line-height: 29px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#myPage::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+#myPage .mypage-retro-window::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 28px !important;
+    min-height: 0 !important;
+    max-height: 28px !important;
+    padding: 0 55px 0 8px !important;
+    line-height: 26px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#myPage .mypage-retro-window::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+#myPage .mypage-avatar-frame, #myPage .mypage-character { max-width: 100%; }
+#myPage .mypage-stat { min-width: 0; box-sizing: border-box; }

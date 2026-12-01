@@ -221,7 +221,7 @@
 
             window.FocusGrow?.showToast(
 
-                "게시글을 저장하지 못했어요."
+                "게시글을 저장하지 못했어요.", "error"
 
             );
 
@@ -560,7 +560,7 @@
 
                 window.FocusGrow?.showToast(
 
-                    "제목과 내용을 입력해 주세요."
+                    "제목과 내용을 입력해 주세요.", "error"
 
                 );
 
@@ -1500,7 +1500,7 @@
 
                 window.FocusGrow?.showToast(
 
-                    "사용자 정보가 연결되지 않았어요."
+                    "사용자 정보가 연결되지 않았어요.", "error"
 
                 );
 
@@ -1643,7 +1643,7 @@
 
                 window.FocusGrow?.showToast(
 
-                    "게시글을 저장했어요!"
+                    editingPost ? "게시글을 수정했어요." : "게시글을 등록했어요."
 
                 );
 
@@ -1656,12 +1656,12 @@
         // 19. 게시글 삭제
         // ========================================
 
-        function handleDeletePost(postId) {
+        async function handleDeletePost(postId) {
 
-            const currentPosts = getPosts();
+            let currentPosts = getPosts();
 
 
-            const post = currentPosts.find(
+            let post = currentPosts.find(
 
                 item => item.id === postId
 
@@ -1683,11 +1683,29 @@
             }
 
 
-            if (!confirm("게시글을 삭제할까요?")) {
-
+            const FG = window.FocusGrow;
+            const userId = getCurrentUser().id;
+            if (typeof FG?.confirmAction !== "function") {
+                FG?.showToast("확인창을 열지 못했어요.", "error");
                 return;
-
             }
+            const confirmed = await FG.confirmAction({
+                message: "게시글을 삭제할까요?",
+                confirmText: "삭제",
+                cancelText: "취소"
+            });
+            if (!confirmed || getCurrentUser().id !== userId ||
+                !window.FocusGrow?.state?.isLoggedIn ||
+                !window.FocusGrow?.boardState ||
+                window.FocusGrow.boardState.currentBoardGrade !== boardGrade ||
+                window.FocusGrow.boardState.currentCategory !== category) return;
+
+            // 확인창이 열린 동안 다른 탭에서 변경된 내용을 덮어쓰지 않도록 재조회
+            currentPosts = getPosts();
+            post = currentPosts.find(item => item.id === postId);
+            if (!post || post.boardGrade !== boardGrade || post.category !== category ||
+                !canAccessBoard(post.boardGrade)) return;
+            if (!isOwner(post)) return;
 
 
             const updatedPosts = currentPosts.filter(
@@ -1799,7 +1817,7 @@
 
                 window.FocusGrow?.showToast(
 
-                    "댓글을 등록했어요!"
+                    "댓글을 등록했어요."
 
                 );
 
@@ -1818,12 +1836,12 @@
         // 21. 댓글 삭제
         // ========================================
 
-        function handleDeleteComment(postId, commentId) {
+        async function handleDeleteComment(postId, commentId) {
 
-            const currentPosts = getPosts();
+            let currentPosts = getPosts();
 
 
-            const post = currentPosts.find(
+            let post = currentPosts.find(
 
                 item => item.id === postId
 
@@ -1857,11 +1875,30 @@
             }
 
 
-            if (!confirm("댓글을 삭제할까요?")) {
-
+            const FG = window.FocusGrow;
+            const userId = getCurrentUser().id;
+            if (typeof FG?.confirmAction !== "function") {
+                FG?.showToast("확인창을 열지 못했어요.", "error");
                 return;
-
             }
+            const confirmed = await FG.confirmAction({
+                message: "댓글을 삭제할까요?",
+                confirmText: "삭제",
+                cancelText: "취소"
+            });
+            if (!confirmed || getCurrentUser().id !== userId ||
+                !window.FocusGrow?.state?.isLoggedIn ||
+                !window.FocusGrow?.boardState ||
+                window.FocusGrow.boardState.currentBoardGrade !== boardGrade ||
+                window.FocusGrow.boardState.currentCategory !== category) return;
+
+            // 확인창이 열린 동안 다른 탭에서 변경된 내용을 덮어쓰지 않도록 재조회
+            currentPosts = getPosts();
+            post = currentPosts.find(item => item.id === postId);
+            if (!post || post.boardGrade !== boardGrade || post.category !== category ||
+                !canAccessBoard(post.boardGrade)) return;
+            const latestComment = (post.comments || []).find(item => item.id === commentId);
+            if (!latestComment || !isOwner(latestComment)) return;
 
 
             const updatedPosts = currentPosts.map(item =>
@@ -1890,6 +1927,7 @@
             if (savePosts(updatedPosts)) {
 
                 setPosts(updatedPosts);
+                FG.showToast("댓글을 삭제했어요.");
 
             }
 

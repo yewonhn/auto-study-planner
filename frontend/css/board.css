@@ -1,4 +1,3 @@
-
 /* ========================================
    1. 게시판 화면
 ======================================== */
@@ -394,6 +393,7 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
 
     margin-bottom: 12px;
     overflow: hidden;
@@ -1955,3 +1955,55 @@
     display: none !important;
 }
 
+/* 타이머와 같은 레트로 제목 표시줄: 높이·정렬을 상속된 스타일과 분리 */
+#boardPage {
+    min-width: 0;
+    padding-top: 46px;
+}
+#boardPage::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 32px !important;
+    min-height: 0 !important;
+    max-height: 32px !important;
+    padding: 0 76px 0 10px !important;
+    line-height: 29px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#boardPage::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+#boardPage .board-retro-window::before {
+    display: block;
+    box-sizing: border-box;
+    top: 0; left: 0; right: 0; bottom: auto;
+    width: auto;
+    height: 28px !important;
+    min-height: 0 !important;
+    max-height: 28px !important;
+    padding: 0 55px 0 8px !important;
+    line-height: 26px !important;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#boardPage .board-retro-window::after {
+    box-sizing: border-box;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* 긴 글 및 좁은 화면에서도 카드가 페이지 밖으로 넘치지 않도록 유지 */
+#boardPage .board-post-item, #boardPage .board-write-form,
+#boardPage .board-post-detail, #boardPage .board-comment-item,
+#boardPage .board-category-btn, #boardPage .board-grade-tab {
+    box-sizing: border-box; min-width: 0;
+}

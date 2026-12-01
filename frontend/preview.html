@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FocusGrow 디자인 미리보기</title>
+
+    <!-- 기존 프로젝트 CSS 사용 -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        #previewToolbar {
+            position: sticky;
+            top: 0;
+            z-index: 99999;
+
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+
+            padding: 14px;
+
+            background: #f6c8d9;
+            border-bottom: 3px solid #493449;
+
+            font-family: sans-serif;
+        }
+
+        #previewToolbar strong {
+            width: 100%;
+            text-align: center;
+            color: #493449;
+            font-size: 14px;
+        }
+
+        #previewToolbar button {
+            padding: 8px 12px;
+
+            background: #fff4fa;
+            color: #493449;
+
+            border: 2px solid #493449;
+            border-radius: 0;
+
+            box-shadow: 2px 2px 0 #493449;
+            cursor: pointer;
+
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        #previewToolbar button:hover {
+            background: #d8c5f0;
+        }
+
+        #previewToolbar button:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        #previewToolbar button.selected {
+            background: #d8c5f0;
+        }
+
+        #previewContent {
+            margin: 0 auto;
+        }
+
+        #previewError {
+            padding: 30px;
+            text-align: center;
+            color: #493449;
+        }
+        /* 로그인 전 하단 메뉴 숨기기 */
+        #previewBottomMenu[hidden] {
+            display: none !important;
+        }
+
+        /* 보상 테스트 버튼 비활성화 */
+        #previewToolbar button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 보상 진행도 */
+        #previewRewardStatus {
+            color: #493449;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="previewToolbar">
+
+        <strong>
+            ♡ FocusGrow 디자인 미리보기
+            (서버 연결 없음)
+        </strong>
+
+        <button data-page="page/welcome.html">웰컴</button>
+        <button data-page="page/login.html">로그인</button>
+        <button data-page="page/signup.html">회원가입</button>
+        <button data-page="page/assessment.html">설문</button>
+        <button data-page="page/home.html">홈</button>
+
+        <button data-page="goals/baby.html">아기 목표</button>
+        <button data-page="goals/child.html">어린이 목표</button>
+        <button data-page="goals/adult.html">어른 목표</button>
+
+        <button data-page="page/timer.html">타이머</button>
+        <button data-page="page/records.html">학습 기록</button>
+        <button data-page="page/board.html">게시판</button>
+        <button data-page="page/ranking.html">랭킹</button>
+        <button data-page="page/mypage.html">마이페이지</button>
+
+        <!-- 공부방 보상 테스트 -->
+        <button id="testRewardBtn" type="button">
+            🎁 목표 달성 테스트
+        </button>
+
+        <button id="resetRewardBtn" type="button">
+            🔄 보상 초기화
+        </button>
+
+        <!-- 하단 알림 디자인 테스트 (실제 저장/지급 없음) -->
+        <button id="testGoalToastBtn" type="button">
+            목표 설정 알림 테스트
+        </button>
+        <button id="testLevelToastBtn" type="button">
+            레벨업 알림 테스트
+        </button>
+        <button id="testItemToastBtn" type="button">
+            아이템 알림 테스트
+        </button>
+        <button id="testErrorToastBtn" type="button">
+            오류 알림 테스트
+        </button>
+
+        <strong id="previewRewardStatus">
+            보상 해금: 0 / 6
+        </strong>
+
+    </div>
+
+    <div class="app" id="previewContent"></div>
+
+<!-- 미리보기 전용 하단 메뉴 -->
+<nav class="top-menu" id="previewBottomMenu" hidden>
+
+    <a href="#" class="menu-item active"
+       data-menu="home"
+       data-page="page/home.html">
+
+        <span class="menu-icon">🏠</span>
+        <span>홈</span>
+
+    </a>
+
+    <a href="#" class="menu-item"
+       data-menu="goal"
+       data-page="goals/baby.html">
+
+        <span class="menu-icon">🎯</span>
+        <span>목표 설정</span>
+
+    </a>
+
+    <a href="#" class="menu-item"
+       data-menu="record"
+       data-page="page/records.html">
+
+        <span class="menu-icon">📊</span>
+        <span>기록 조회</span>
+
+    </a>
+
+    <a href="#" class="menu-item"
+       data-menu="board"
+       data-page="page/board.html">
+
+        <span class="menu-icon">💬</span>
+        <span>게시판</span>
+
+    </a>
+
+    <a href="#" class="menu-item"
+       data-menu="ranking"
+       data-page="page/ranking.html">
+
+        <span class="menu-icon">🏆</span>
+        <span>랭킹</span>
+
+    </a>
+
+</nav>
+
+
+    
+<!-- 공통 알림 시스템 (서버 연결 없음) -->
+<script src="js/effects.js"></script>
+<script src="js/room-rewards.js"></script>
+
+<script>
+
+    const content =
+        document.getElementById("previewContent");
+
+    const buttons =
+        document.querySelectorAll(
+            "#previewToolbar button[data-page]"
+        );
+
+    const bottomMenu =
+        document.getElementById("previewBottomMenu");
+
+    const bottomMenuItems =
+        bottomMenu.querySelectorAll(".menu-item");
+
+    // 미리보기 전용 사용자
+    const PREVIEW_USER = "preview-user";
+
+    let currentPreviewPage = "";
+    let selectedGoalPage = "goals/baby.html";
+    let requestNumber = 0;
+
+
+    // ========================================
+    // 1. 보상 진행 상태 표시
+    // ========================================
+
+    function updateRewardStatus() {
+
+        const rewards = getRoomRewards(PREVIEW_USER);
+
+        document.getElementById(
+            "previewRewardStatus"
+        ).textContent =
+            `보상 해금: ${rewards.length} / 6`;
+
+    }
+
+
+    // ========================================
+    // 2. 화면 미리보기
+    // ========================================
+
+    async function previewPage(path) {
+
+        const request = ++requestNumber;
+
+        try {
+
+            let response = await fetch(path);
+
+            if (!response.ok) {
+                response = await fetch("/frontend/" + path);
+            }
+
+            if (!response.ok) {
+                throw new Error("파일 불러오기 실패");
+            }
+
+            const html = await response.text();
+
+            // 이전 화면 요청 결과 무시
+            if (request !== requestNumber) {
+                return false;
+            }
+
+            content.innerHTML = html;
+
+            // 실제 서버 연결 스크립트 제거
+            content.querySelectorAll("script")
+                .forEach(script => script.remove());
+
+            // 중복 하단 메뉴 제거
+            content.querySelectorAll(".top-menu")
+                .forEach(menu => menu.remove());
+
+
+            // 화면 표시
+            Array.from(content.children)
+                .forEach((element, index) => {
+
+                    element.hidden =
+                        path === "page/home.html"
+                            ? false
+                            : index !== 0;
+
+                    if (!element.hidden) {
+                        element.classList.remove("hidden");
+                    }
+
+                });
+
+
+            currentPreviewPage = path;
+
+
+            // ====================================
+            // 3. 상단 메뉴 선택 표시
+            // ====================================
+
+            buttons.forEach(button => {
+
+                button.classList.toggle(
+                    "selected",
+                    button.dataset.page === path
+                );
+
+            });
+
+
+            // ====================================
+            // 4. 하단 메뉴 표시
+            // ====================================
+
+            const authPages = [
+                "page/welcome.html",
+                "page/login.html",
+                "page/signup.html",
+                "page/assessment.html"
+            ];
+
+            bottomMenu.hidden = authPages.includes(path);
+
+
+            // 현재 선택한 학습 계급 목표 화면 기억
+            if (path.startsWith("goals/")) {
+
+                selectedGoalPage = path;
+
+                bottomMenu.querySelector(
+                    '[data-menu="goal"]'
+                ).dataset.page = path;
+
+            }
+
+
+            bottomMenuItems.forEach(item => {
+
+                item.classList.toggle(
+                    "active",
+                    item.dataset.page === path
+                );
+
+            });
+
+
+            // ====================================
+            // 5. 공부방 보상 이미지 표시
+            // ====================================
+
+            if (path === "page/home.html") {
+
+                renderRoomRewards(PREVIEW_USER);
+
+            }
+
+            updateRewardStatus();
+
+            window.scrollTo(0, 0);
+
+            return true;
+
+        } catch (error) {
+
+            if (request !== requestNumber) {
+                return false;
+            }
+
+            content.textContent =
+                "화면을 불러오지 못했습니다. " +
+                error.message;
+
+            bottomMenu.hidden = true;
+
+            currentPreviewPage = "";
+
+            console.error(error);
+
+            return false;
+
+        }
+
+    }
+
+
+    // ========================================
+    // 6. 실제 서버 요청 방지
+    // ========================================
+
+    content.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+    });
+
+    content.addEventListener("click", event => {
+
+        const link = event.target.closest("a");
+
+        if (link) {
+            event.preventDefault();
+        }
+
+    });
+
+
+    // ========================================
+    // 7. 상단 메뉴 화면 이동
+    // ========================================
+
+    buttons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            previewPage(button.dataset.page);
+
+        });
+
+    });
+
+
+    // ========================================
+    // 8. 하단 메뉴 화면 이동
+    // ========================================
+
+    bottomMenuItems.forEach(item => {
+
+        item.addEventListener("click", event => {
+
+            event.preventDefault();
+
+            const path =
+                item.dataset.menu === "goal"
+                    ? selectedGoalPage
+                    : item.dataset.page;
+
+            previewPage(path);
+
+        });
+
+    });
+
+
+    // ========================================
+    // 9. 목표 달성 보상 테스트
+    // ========================================
+
+    document.getElementById("testRewardBtn")
+        .addEventListener("click", async event => {
+
+            const button = event.currentTarget;
+
+            button.disabled = true;
+
+            try {
+
+                if (currentPreviewPage !== "page/home.html") {
+
+                    const loaded =
+                        await previewPage("page/home.html");
+
+                    if (!loaded) return;
+
+                }
+
+                if (!document.getElementById("rewardRoom")) {
+                    return;
+                }
+
+                const goalId =
+                    Date.now() + "-" + Math.random();
+
+                const reward = unlockNextReward(
+                    PREVIEW_USER,
+                    goalId
+                );
+
+                if (reward) {
+
+                    console.log("보상 획득:", reward);
+
+                } else {
+
+                    window.showFocusGrowToast({
+                        type: "reward",
+                        message: "COLLECTION COMPLETE!",
+                        description: "모든 카테고리를 해금했어요. · 6/6"
+                    });
+
+                }
+
+                updateRewardStatus();
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+
+
+    // ========================================
+    // 10. 보상 초기화
+    // ========================================
+
+    document.getElementById("resetRewardBtn")
+        .addEventListener("click", async () => {
+
+            localStorage.removeItem(
+                `focusGrowRewards-${PREVIEW_USER}`
+            );
+
+            await previewPage("page/home.html");
+
+            updateRewardStatus();
+
+        });
+
+
+    // ========================================
+    // 11. 공통 하단 알림 테스트
+    // ========================================
+
+    document.getElementById("testGoalToastBtn")
+        .addEventListener("click", () => {
+            const grade = selectedGoalPage.split("/").pop().replace(".html", "");
+            window.FocusGrow.showGoalSaved(grade);
+        });
+
+    document.getElementById("testLevelToastBtn")
+        .addEventListener("click", () => {
+            window.FocusGrow.showLevelUpModal(2);
+        });
+
+    document.getElementById("testItemToastBtn")
+        .addEventListener("click", () => {
+            window.showFocusGrowToast({
+                type: "reward",
+                message: "NEW ITEM UNLOCKED!",
+                description: "캐릭터 획득! · 알림 테스트",
+                image: "assets/pixel/characters/character-01.png"
+            });
+        });
+
+    document.getElementById("testErrorToastBtn")
+        .addEventListener("click", () => {
+            window.FocusGrow.showToast("학습량을 확인해 주세요.", "error");
+        });
+
+    // ========================================
+    // 12. 최초 화면 표시
+    // ========================================
+
+    updateRewardStatus();
+
+    previewPage("page/welcome.html");
+
+</script>
+
+
+</body>
+</html>

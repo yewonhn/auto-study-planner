@@ -799,7 +799,14 @@
                 button.disabled = true;
                 try {
                     await persistPlan(newPlan, original);
-                    showToast("✅ 학습 계획 저장 완료!");
+                    // 신규 목표는 계급별 QUEST 알림, 수정은 저장 완료 알림
+                    if (original) {
+                        FG().showToast("학습 계획 수정 완료!");
+                    } else if (typeof FG().showGoalSaved === "function") {
+                        FG().showGoalSaved(grade.toLowerCase());
+                    } else {
+                        FG().showToast("학습 계획 저장 완료!");
+                    }
                     resetForm(); changeTab(true);
                     await refreshServer();
                 } catch(e) { showToast(e.message, "error"); }
@@ -903,12 +910,19 @@
         // 학습 계획 삭제
         async function deletePlan(id) {
 
-            if (!confirm(
-                "이 학습 계획을 삭제하시겠습니까?"
-            )) return;
-
+            const token = account();
+            if (!token) return;
             const plan = getPlans().find(p=>p.id===id);
             if (!plan || plan.serverIds.length !== 1) { showToast("복수 목표 삭제는 아직 지원하지 않습니다.","error"); return; }
+
+            const approved = await FG().confirmAction({
+                title: "DELETE.EXE",
+                message: "이 학습 계획을 삭제하시겠습니까?",
+                description: "삭제한 계획은 되돌릴 수 없어요.",
+                confirmText: "삭제"
+            });
+            if (!approved || token !== account()) return;
+            if (!getPlans().some(p => p.id === id && p.serverIds.length === 1)) return;
             try { await FG().goalApi.remove(id); showToast("학습 계획이 삭제되었어요."); await refreshServer(); }
             catch(e) { showToast(e.message,"error"); }
 

@@ -1,276 +1,97 @@
-
-/* ========================================
-   1. 효과 전용 디자인 변수
-======================================== */
-
+/* FocusGrow — simple translucent notifications and dialogs */
 :root {
-    --effect-modal-bg: rgba(40, 55, 35, 0.6);
-    --effect-reward-bg: #fffaf0;
-    --effect-reward-border: #8caf80;
-    --effect-reward-text: #345734;
-    --effect-toast-reward: #a98343;
-
+    --effect-modal-bg: transparent;
+    --effect-reward-bg: rgba(235, 222, 249, .94);
+    --effect-reward-border: rgba(117, 85, 145, .35);
+    --effect-reward-text: #493449;
+    --effect-toast-reward: rgba(220, 201, 243, .92);
+    --effect-title-bg: transparent;
+    --effect-soft-bg: rgba(255, 255, 255, .45);
+    --effect-error-bg: rgba(250, 221, 230, .94);
+    --effect-error-text: #813c54;
+    --effect-toast-bottom: 110px;
     --z-modal: 1000;
     --z-toast: 2000;
-
-    --shadow-modal: 0 12px 35px rgba(0, 0, 0, 0.2);
-    --shadow-toast: 0 5px 20px rgba(0, 0, 0, 0.18);
+    --shadow-modal: 0 4px 16px rgba(66, 40, 87, .12);
+    --shadow-toast: 0 2px 8px rgba(66, 40, 87, .10);
 }
-
-
-/* ========================================
-   2. 레벨업 팝업
-======================================== */
-
+/* Legacy elements remain compatible. Hidden means hidden. */
+.levelup-modal[hidden], .toast-message[hidden] { display: none !important; }
 .levelup-modal {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-modal);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 20px;
-    background-color: var(--effect-modal-bg);
+    position: fixed; left: 50%; bottom: var(--effect-toast-bottom);
+    transform: translateX(-50%); width: min(398px, calc(100% - 32px));
+    z-index: var(--z-modal); background: transparent;
 }
-
-.levelup-box {
-    width: 100%;
-    max-width: 340px;
-    max-height: calc(100dvh - 40px);
-    padding: 30px 24px;
-    overflow-y: auto;
-
-    border: 3px solid var(--effect-reward-border);
-    border-radius: var(--radius-xl);
-    background-color: var(--effect-reward-bg);
-
-    text-align: center;
-    box-shadow: var(--shadow-modal);
-
-    animation: levelUpAppear 0.4s ease-out;
+.levelup-box { padding: 16px; border-radius: 8px; background: var(--effect-reward-bg); color: #493449; text-align: center; }
+.levelup-item-image { display: block; width: 48px; height: 48px; object-fit: contain; margin: 0 auto; }
+.levelup-close-btn { padding: 8px 16px; border: 1px solid var(--effect-reward-border); border-radius: 4px; background: #F6EAF8; color: #493449; cursor: pointer; }
+.toast-message, #focusGrowToastArea {
+    position: fixed; left: 50%; bottom: calc(var(--effect-toast-bottom) + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%); z-index: 9999; width: max-content;
+    max-width: min(398px, calc(100% - 32px)); pointer-events: none; box-sizing: border-box;
 }
-
-.levelup-box h2 {
-    margin-bottom: 20px;
-    font-size: 26px;
-    color: var(--color-primary);
+.fg-toast, .toast-message {
+    box-sizing: border-box; padding: 12px 18px; border: 1px solid var(--effect-reward-border);
+    border-radius: 8px; background: var(--effect-toast-reward); color: #493449;
+    box-shadow: var(--shadow-toast); font: inherit; font-size: 13px; font-weight: 600;
+    line-height: 1.55; text-align: center; white-space: pre-line; overflow-wrap: anywhere;
 }
-
-
-/* ========================================
-   3. 레벨 및 성장 정보
-======================================== */
-
-.levelup-number,
-.levelup-name {
-    font-weight: bold;
+.fg-toast[data-type="error"], .fg-toast[data-type="warning"], .toast-message.error { background: var(--effect-error-bg); color: var(--effect-error-text); }
+.toast-message { opacity: 0; visibility: hidden; }
+.toast-message.show { opacity: 1; visibility: visible; }
+.toast-message::before { content: none; }
+/* No decorative header, icon panel or countdown bar. */
+.fg-toast-header, .fg-toast-icon, .fg-toast-progress { display: none; }
+/* Shared popup appearance. Keep text opaque by using alpha only on backgrounds. */
+#fgConfirmDialog, #fgSchedulePicker {
+    position: fixed; inset: auto; left: 50%; transform: translateX(-50%);
+    margin: 0; padding: 0; width: min(398px, calc(100% - 32px));
+    box-sizing: border-box; border: 1px solid var(--effect-reward-border); border-radius: 8px;
+    background: var(--effect-reward-bg); color: #493449; box-shadow: var(--shadow-modal);
+    font: inherit; text-align: left; overflow: hidden;
 }
-
-.levelup-number {
-    margin-bottom: 10px;
-    font-size: 32px;
-    color: var(--color-reward);
+#fgConfirmDialog { bottom: var(--fg-confirm-bottom, 110px); max-height: calc(100dvh - var(--fg-confirm-bottom, 110px) - 16px); overflow: auto; }
+#fgConfirmDialog::backdrop { background: transparent; }
+#fgSchedulePicker { bottom: var(--fg-picker-bottom, 110px); max-height: calc(100dvh - var(--fg-picker-bottom, 110px) - 16px); display: flex; flex-direction: column; z-index: 10010; }
+#fgConfirmDialog *, #fgSchedulePicker * { box-sizing: border-box; }
+#fgConfirmDialog button, #fgSchedulePicker button {
+    margin: 0; border: 1px solid var(--effect-reward-border); border-radius: 4px;
+    background: rgba(255,255,255,.55); color: #493449; font: inherit; font-size: 12px;
+    font-weight: 600; cursor: pointer; box-shadow: none;
 }
-
-.levelup-name {
-    margin-bottom: 25px;
-    font-size: 18px;
-    color: var(--color-primary-dark);
+#fgConfirmDialog .fg-confirm-close, #fgSchedulePicker .fg-picker-close {
+    display: grid; place-items: center; width: 28px; min-width: 28px; height: 28px;
+    padding: 0; font-size: 18px; line-height: 1; border: 0; background: transparent; color: #795C79;
 }
-
-
-/* ========================================
-   4. 아이템 획득 보상
-======================================== */
-
-.levelup-reward {
-    margin-bottom: 25px;
-    padding: 20px 15px;
-
-    border-radius: 16px;
-    background-color: var(--color-primary-light);
+#fgConfirmDialog .fg-confirm-close { position: absolute; top: 6px; right: 6px; }
+#fgConfirmDialog .fg-confirm-body { padding: 20px 36px 8px; text-align: center; }
+#fgConfirmDialog .fg-confirm-copy { overflow-wrap: anywhere; }
+#fgConfirmDialog .fg-confirm-copy strong { display: block; font-size: 14px; line-height: 1.5; }
+#fgConfirmDialog .fg-confirm-copy p { margin: 6px 0 0; color: #67516e; font-size: 12px; line-height: 1.5; }
+#fgConfirmDialog .fg-confirm-copy p[hidden] { display: none; }
+#fgSchedulePicker .fg-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 4px; font-size: 13px; flex-shrink: 0; background: transparent; }
+#fgSchedulePicker .fg-picker-body { padding: 8px 12px; min-height: 0; overflow: auto; }
+#fgSchedulePicker .fg-picker-list { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 6px; }
+#fgSchedulePicker .fg-picker-option { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px; margin: 0; border: 1px solid rgba(117,85,145,.28); border-radius: 4px; background: rgba(255,255,255,.4); cursor: pointer; }
+#fgSchedulePicker .fg-picker-option:hover, #fgSchedulePicker .fg-picker-option.is-selected { background: rgba(208,183,237,.65); border-color: #9878A5; }
+/* Preserve square checkbox appearance and single-choice radio behavior. */
+#fgSchedulePicker .fg-picker-option input[type="radio"] {
+    -webkit-appearance: none; appearance: none; flex: 0 0 18px; width: 18px; min-width: 18px; height: 18px;
+    margin: 0; padding: 0; border: 2px solid #76518C; border-radius: 0;
+    background: #FFF4FA; box-shadow: none; cursor: pointer;
 }
-
-.levelup-reward p {
-    margin-bottom: 12px;
-    font-size: 14px;
-    color: var(--color-primary);
+#fgSchedulePicker .fg-picker-option input[type="radio"]:checked {
+    background: #76518C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7 L5 10 L12 3' fill='none' stroke='%23FFF4FA' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
 }
-
-.levelup-reward strong {
-    font-size: 22px;
-    color: var(--effect-reward-text);
-}
-
-/* 픽셀 아이템 이미지 */
-
-.levelup-item-image {
-    display: block;
-    width: 90px;
-    height: 90px;
-    margin: 0 auto 15px;
-
-    object-fit: contain;
-    image-rendering: pixelated;
-
-    animation: itemUnlock 1.2s ease-in-out infinite;
-}
-
-
-/* ========================================
-   5. 레벨업 팝업 확인 버튼
-======================================== */
-
-.levelup-close-btn {
-    width: 100%;
-    padding: 14px;
-
-    border: none;
-    border-radius: var(--radius-md);
-    background-color: var(--color-primary);
-
-    color: var(--text-white);
-    font-size: 15px;
-    font-weight: bold;
-
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-}
-
-.levelup-close-btn:hover {
-    background-color: var(--color-primary-hover);
-}
-
-
-/* ========================================
-   6. 토스트 알림
-======================================== */
-
-.toast-message {
-    position: fixed;
-    bottom: calc(115px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    z-index: var(--z-toast);
-
-    width: max-content;
-    max-width: min(390px, calc(100% - 40px));
-
-    padding: 16px 20px;
-
-    border-radius: 14px;
-    background-color: var(--color-primary-dark);
-    color: var(--text-white);
-
-    font-size: 14px;
-    font-weight: bold;
-    line-height: 1.6;
-    text-align: center;
-    overflow-wrap: anywhere;
-
-    box-shadow: var(--shadow-toast);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transform: translate(-50%, 20px);
-
-    transition:
-        opacity var(--transition-normal),
-        transform var(--transition-normal),
-        visibility var(--transition-normal);
-}
-
-/* 알림 표시 */
-
-.toast-message.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, 0);
-}
-
-/* 오류 알림 */
-
-.toast-message.error {
-    background-color: var(--color-danger);
-}
-
-/* 보상 및 레벨업 알림 */
-
-.toast-message.reward {
-    background-color: var(--effect-toast-reward);
-}
-
-
-/* ========================================
-   7. 애니메이션
-======================================== */
-
-/* 레벨업 팝업 등장 */
-
-@keyframes levelUpAppear {
-    from {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-/* 획득 아이템 확대 및 축소 */
-
-@keyframes itemUnlock {
-    0%, 100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.12);
-    }
-}
-
-
-/* ========================================
-   8. 작은 화면 대응
-======================================== */
-
-@media (max-width: 360px) {
-    .levelup-box {
-        padding: 24px 18px;
-    }
-
-    .levelup-box h2 {
-        font-size: 23px;
-    }
-
-    .levelup-number {
-        font-size: 28px;
-    }
-
-    .toast-message {
-        padding: 12px 16px;
-        font-size: 12px;
-    }
-}
-
-
-/* ========================================
-   9. 접근성
-======================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    .levelup-box,
-    .levelup-item-image {
-        animation: none;
-    }
-
-    .toast-message,
-    .levelup-close-btn {
-        transition: none;
-    }
-}
+@media (forced-colors: active) { #fgSchedulePicker .fg-picker-option input[type="radio"] { appearance: auto; -webkit-appearance: auto; } }
+#fgSchedulePicker .fg-picker-details { display: grid; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#fgSchedulePicker .fg-picker-details strong { font-size: 12px; line-height: 1.4; }
+#fgSchedulePicker .fg-picker-details small { font-size: 11px; color: #67516e; }
+#fgSchedulePicker .fg-picker-amount { flex-shrink: 0; max-width: 34%; overflow-wrap: anywhere; font-size: 11px; color: #67516e; }
+#fgConfirmDialog .fg-confirm-footer, #fgSchedulePicker .fg-picker-footer { display: flex; gap: 8px; padding: 12px; flex-shrink: 0; background: transparent; }
+#fgConfirmDialog .fg-confirm-footer button, #fgSchedulePicker .fg-picker-footer button { flex: 1; min-height: 36px; padding: 8px; }
+#fgConfirmDialog .fg-confirm-ok, #fgSchedulePicker .fg-picker-start { background: rgba(201, 175, 229, .85); }
+#fgSchedulePicker .fg-picker-start { flex: 2; }
+#fgConfirmDialog button:hover, #fgSchedulePicker button:not(:disabled):hover { background-color: rgba(202,177,230,.65); }
+#fgSchedulePicker button:disabled { opacity: .5; cursor: not-allowed; }
+#fgConfirmDialog :focus-visible, #fgSchedulePicker :focus-visible { outline: 2px solid #76518C; outline-offset: 2px; }

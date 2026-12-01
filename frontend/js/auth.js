@@ -20,8 +20,12 @@
 
     function setCurrentUser(userId) {
 
-        // 이전 게시판 상태 초기화
+        // 이전 계정의 알림과 공부방 화면을 정리
+        FG.clearAllToasts();
+        window.setRoomCharacterState?.("idle");
+        window.renderRoomRewards?.(null);
 
+        // 이전 게시판 상태 초기화
         FG.resetBoardState?.();
 
 
@@ -87,6 +91,12 @@
             $("loginForm").reset();
             if (result.diagnosisRequired || !FG.isValidGrade(FG.state.currentGrade)) FG.showAssessmentPage();
             else FG.showMainPage();
+            FG.showFocusGrowToast({
+                title: "LOGIN.EXE",
+                message: "LOGIN SUCCESS!",
+                description: "FocusGrow에 오신 것을 환영해요.",
+                icon: "✓"
+            });
         } catch (error) {
             FG.showToast(error.message, "error");
         } finally { button.disabled = false; }
@@ -226,6 +236,12 @@
             setCurrentUser(result.userId);
             $("signupForm").reset();
             FG.showAssessmentPage();
+            FG.showFocusGrowToast({
+                title: "SIGNUP.EXE",
+                message: "WELCOME!",
+                description: "회원가입이 완료되었어요. 집중력 테스트를 시작해 주세요.",
+                icon: "✓"
+            });
         } catch (error) {
             FG.showToast(error.message, "error");
         } finally { button.disabled = false; }
@@ -251,37 +267,24 @@
         const logoutBtn = $("logoutBtn");
 
 
-        // 공부 중인 경우 종료 여부 확인
-
-        if (FG.isTimerActive()) {
-
-            const confirmed = confirm(
-
-                "공부 중입니다. 공부를 종료하고 기록을 저장할까요?"
-
-            );
-
-
-            if (!confirmed) {
-
-                return;
-
-            }
-
-        }
-
-
+        // 확인창을 기다리는 동안에도 중복 로그아웃 방지
         logoutInProgress = true;
-
-
-        if (logoutBtn) {
-
-            logoutBtn.disabled = true;
-
-        }
-
+        if (logoutBtn) logoutBtn.disabled = true;
 
         try {
+            const studying = FG.isTimerActive();
+            const confirmed = await FG.confirmAction({
+                title: "LOGOUT.EXE",
+                message: studying
+                    ? "공부를 종료하고 로그아웃할까요?"
+                    : "로그아웃 하시겠습니까?",
+                description: studying
+                    ? "진행 중인 공부 기록을 저장한 후 시작 화면으로 이동해요."
+                    : "시작 화면으로 이동합니다.",
+                confirmText: studying ? "저장 후 로그아웃" : "로그아웃",
+                cancelText: "취소"
+            });
+            if (!confirmed) return;
 
             // ====================================
             // 공부 종료 및 기록 저장
@@ -296,7 +299,8 @@
 
                 FG.showToast(
 
-                    "공부 상태를 처리하지 못했어요. 잠시 후 다시 시도해 주세요."
+                    "공부 상태를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
+                    "error"
 
                 );
 
@@ -358,9 +362,16 @@
             // 팝업 및 알림 초기화
             // ====================================
 
-            FG.hideLevelUpModal();
+            // 이전 계정의 대기 중인 보상/레벨업/일반 알림을 모두 정리
+            FG.clearAllToasts();
 
-            FG.hideToast();
+            // 표시 및 애니메이션만 초기화. 획득한 보상은 삭제하지 않음.
+            window.setRoomCharacterState?.("idle");
+            if (typeof FG.updateRoomItems === "function") {
+                FG.updateRoomItems(true);
+            } else {
+                window.renderRoomRewards?.(null);
+            }
 
 
             // ====================================
@@ -370,11 +381,12 @@
             FG.showWelcomePage();
 
 
-            FG.showToast(
-
-                "로그아웃되었습니다."
-
-            );
+            FG.showFocusGrowToast({
+                title: "LOGOUT.EXE",
+                message: "LOGOUT SUCCESS!",
+                description: "로그아웃되었습니다.",
+                icon: "✓"
+            });
 
 
         } catch (error) {
@@ -390,7 +402,8 @@
 
             FG.showToast(
 
-                "로그아웃에 실패했어요. 다시 시도해 주세요."
+                "로그아웃에 실패했어요. 다시 시도해 주세요.",
+                "error"
 
             );
 

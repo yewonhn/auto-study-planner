@@ -994,3 +994,8 @@
     padding-top: 20px;
     border-top: 2px solid #493449;
 }
+
+/* 하트와 로그인 창 사이 여백 */
+#loginPage .login-logo {
+    margin-bottom: 24px;
+}

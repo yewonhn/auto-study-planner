@@ -1,3 +1,4 @@
+
 <!-- 메인 공부방 화면 -->
 
 <!-- ========================================
@@ -8,18 +9,19 @@
 
     <div class="room-header">
 
-        <!-- 사용자 학습 계급 -->
+        <!-- 사용자 학습 계급 및 닉네임 -->
         <div class="home-user-label">
-            <div class="home-user-label">
 
-                <span id="homeStudyRank" class="study-rank-badge">
-                    미분류
-                </span>
+            <span id="homeStudyRank"
+                  class="study-rank-badge">
+                미분류
+            </span>
 
-                <span id="homeNickname" class="home-nickname" hidden></span>
+            <span id="homeNickname"
+                  class="home-nickname"
+                  hidden>
+            </span>
 
-            </div>
-            <span id="homeNickname" class="home-nickname" hidden></span>
         </div>
 
         <!-- 캐릭터 성장 레벨 -->
@@ -29,64 +31,196 @@
 
     </div>
 
-    <div class="pixel-room" id="pixelRoom">
 
-        <div class="room-container">
+    
+<!-- ========================================
+     공부방 이미지 영역
+======================================== -->
 
-            <!-- 기본 공부방 -->
-            <img
-                src="assets/pixel/study-room-base.png"
-                class="room-image"
-                alt="공부방 배경"
-            >
+<div class="pixel-room" id="pixelRoom">
 
-            <!-- Lv.2 창문 -->
-            <img
-                src="assets/pixel/window.png"
-                class="room-layer"
-                id="windowItem"
-                alt="창문"
-                hidden
-            >
+    <div class="room-container" id="rewardRoom">
 
-            <!-- Lv.3 조명 -->
-            <img
-                src="assets/pixel/lamp1.png"
-                class="room-layer"
-                id="lampItem"
-                alt="조명"
-                hidden
-            >
+        <!-- 공부방 잠금 화면 -->
+        <div id="lockedRoom">
 
-            <!-- 캐릭터 + 책상 -->
-            <img
-                src="assets/pixel/character_desk.png"
-                class="room-layer"
-                id="characterDesk"
-                alt="공부하는 캐릭터"
-            >
+            <div class="room-lock-window">
 
-            <!-- Lv.4 고양이 -->
-            <img
-                src="assets/pixel/cat1.png"
-                class="room-layer"
-                id="catItem"
-                alt="고양이"
-                hidden
-            >
+                <div class="room-lock-title">
+                    ROOM_LOCKED.EXE
+                    <span>− □ ×</span>
+                </div>
 
-            <!-- Lv.5 화분 -->
-            <img
-                src="assets/pixel/plant1.png"
-                class="room-layer"
-                id="plantItem"
-                alt="화분"
-                hidden
-            >
+                <div class="room-lock-content">
+
+                    <span class="room-lock-icon"
+                          aria-hidden="true"></span>
+
+                    <p>나만의 공부방이 잠겨 있어요!</p>
+
+                    <span class="room-lock-description">
+                        첫 번째 목표를 달성하면<br>
+                        공부방을 획득할 수 있어요.
+                    </span>
+
+                    <div class="room-lock-status">
+                        LOCKED
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 1번째 보상: 공부방 -->
+        <img id="roomBackground"
+             class="room-image"
+             alt="공부방 배경"
+             hidden>
+
+
+        <!-- 6번째 보상: 벽꾸미기 -->
+        <img id="wallReward"
+             class="reward-layer wall-reward"
+             alt="벽꾸미기"
+             hidden>
+
+
+        <!-- 4번째 보상: 조명 -->
+        <img id="lightReward"
+             class="reward-layer light-reward"
+             alt="조명"
+             hidden>
+
+
+        <!-- 5번째 보상: 장식품 -->
+        <img id="propReward"
+             class="reward-layer prop-reward"
+             alt="장식품"
+             hidden>
+
+
+        <!-- 2번째 보상: 캐릭터 -->
+        <img id="characterReward"
+             class="reward-layer character-reward"
+             alt="캐릭터"
+             hidden>
+
+
+        <!-- 3번째 보상: 고양이 -->
+        <img id="catReward"
+             class="reward-layer cat-reward"
+             alt="고양이"
+             hidden>
+
+    </div>
+
+</div>
+
+
+    
+    <!-- ========================================
+        캐릭터 액션 패널
+    ======================================== -->
+
+    <div class="character-action-panel">
+
+        
+        <div class="character-action-title">
+
+            <span>ACTION.EXE</span>
+
+            <div class="action-window-controls"
+                aria-hidden="true">
+
+                <span>−</span>
+                <span>□</span>
+                <span>×</span>
+
+            </div>
+
+        </div>
+
+
+        <div class="character-action-body">
+
+            <div class="character-actions"
+                id="characterActions">
+
+                <button type="button"
+                        data-motion="wave"
+                        disabled>
+
+                    <span class="action-icon"></span>
+                    <span>WAVE</span>
+
+                </button>
+
+                <button type="button"
+                        data-motion="study"
+                        disabled>
+
+                    <span class="action-icon"></span>
+                    <span>STUDY</span>
+
+                </button>
+
+                <button type="button"
+                        data-motion="walk"
+                        disabled>
+
+                    <span class="action-icon"></span>
+                    <span>WALK</span>
+
+                </button>
+
+                <button type="button"
+                        data-motion="happy"
+                        disabled>
+
+                    <span class="action-icon"></span>
+                    <span>HAPPY</span>
+
+                </button>
+
+            </div>
+
+            <!-- 캐릭터 액션 전체 잠금 화면 -->
+
+            <div id="characterActionLock"
+                class="character-action-lock">
+
+                <div class="action-lock-box">
+
+                    <span class="action-lock-icon"
+                        aria-hidden="true"></span>
+
+                    <div>
+                        <strong>ACTIONS LOCKED</strong>
+                        <small>캐릭터 획득 후 사용 가능</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 캐릭터 액션 상태 표시줄 -->
+        <div class="action-status-bar">
+
+            <span id="actionStatusText">
+                STATUS: LOCKED
+            </span>
+
+            <span>04 ACTIONS</span>
 
         </div>
 
     </div>
+
 
 </section>
 
@@ -145,7 +279,6 @@
     <div class="card-title goals-title">
         TODAY'S QUESTS
     </div>
-     
 
     <!-- 완료한 목표 개수 -->
     <p class="task-summary">
