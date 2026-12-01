@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `user` (
     UNIQUE KEY uk_user_login_id (login_id),
 
     CONSTRAINT chk_user_diagnosis_score
-        CHECK (diagnosis_score IS NULL OR diagnosis_score BETWEEN 5 AND 25),
+        CHECK (diagnosis_score IS NULL OR diagnosis_score BETWEEN 20 AND 100),
 
     CONSTRAINT chk_user_grade
         CHECK (grade IS NULL OR grade IN ('BABY', 'CHILD', 'ADULT'))
