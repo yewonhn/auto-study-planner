@@ -1,18 +1,17 @@
-
+cat > database/schema.sql <<'SQL'
 -- FocusGrow Database Schema
 -- Target DBMS: MySQL 8.x
--- Reference: docs/DB_API_SPEC.md
--- 참고: CHARACTER 는 MySQL 예약어라 백틱으로 감싼다.
+-- Reference: Current Java JPA Entities
+-- Database: focusgrow
 
--- AWS RDS 데이터베이스
-CREATE DATABASE IF NOT EXISTS focusgrow_rds
+CREATE DATABASE IF NOT EXISTS focusgrow
     CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
+    COLLATE utf8mb4_0900_ai_ci;
 
-USE focusgrow_rds;
+USE focusgrow;
 
 
--- 사용자
+-- 1. 사용자
 CREATE TABLE IF NOT EXISTS `user` (
     user_id BIGINT NOT NULL AUTO_INCREMENT,
     login_id VARCHAR(20) NOT NULL,
@@ -23,11 +22,17 @@ CREATE TABLE IF NOT EXISTS `user` (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (user_id),
-    UNIQUE KEY uk_user_login_id (login_id)
+    UNIQUE KEY uk_user_login_id (login_id),
+
+    CONSTRAINT chk_user_diagnosis_score
+        CHECK (diagnosis_score IS NULL OR diagnosis_score BETWEEN 5 AND 25),
+
+    CONSTRAINT chk_user_grade
+        CHECK (grade IS NULL OR grade IN ('BABY', 'CHILD', 'ADULT'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 목표
+-- 2. 목표
 CREATE TABLE IF NOT EXISTS `goal` (
     goal_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
@@ -59,22 +64,22 @@ CREATE TABLE IF NOT EXISTS `goal` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 일일 일정
+-- 3. 일일 일정
 CREATE TABLE IF NOT EXISTS `schedule` (
     schedule_id BIGINT NOT NULL AUTO_INCREMENT,
     goal_id BIGINT NOT NULL,
     date DATE NOT NULL,
     title VARCHAR(255) NOT NULL,
-    amount INT NULL,
+    amount INT NOT NULL,
     start_time TIME NULL,
     end_time TIME NULL,
     completed BOOLEAN NOT NULL DEFAULT FALSE,
     completed_at DATETIME NULL,
 
     PRIMARY KEY (schedule_id),
+    UNIQUE KEY uk_schedule_goal_date (goal_id, date),
     KEY idx_schedule_goal_id (goal_id),
     KEY idx_schedule_date (date),
-    UNIQUE KEY uk_schedule_goal_date (goal_id, date),
 
     CONSTRAINT fk_schedule_goal
         FOREIGN KEY (goal_id)
@@ -83,7 +88,7 @@ CREATE TABLE IF NOT EXISTS `schedule` (
         ON UPDATE CASCADE,
 
     CONSTRAINT chk_schedule_amount
-        CHECK (amount IS NULL OR amount >= 0),
+        CHECK (amount >= 0),
 
     CONSTRAINT chk_schedule_time
         CHECK (
@@ -94,7 +99,7 @@ CREATE TABLE IF NOT EXISTS `schedule` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 학습 기록
+-- 4. 학습 기록
 CREATE TABLE IF NOT EXISTS `record` (
     record_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
@@ -123,11 +128,11 @@ CREATE TABLE IF NOT EXISTS `record` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 캐릭터
+-- 5. 캐릭터
 CREATE TABLE IF NOT EXISTS `character` (
     character_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
-    name VARCHAR(50) NOT NULL DEFAULT 'FocusGrow',
+    name VARCHAR(50) NOT NULL,
     level INT NOT NULL DEFAULT 1,
     experience INT NOT NULL DEFAULT 0,
     exp_carry INT NOT NULL DEFAULT 0,
@@ -152,21 +157,13 @@ CREATE TABLE IF NOT EXISTS `character` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 초기 확인용
--- SELECT * FROM `user`;
--- SELECT * FROM `goal`;
--- SELECT * FROM `schedule`;
--- SELECT * FROM `record`;
--- SELECT * FROM `character`;
-
-
--- 쪽지 (계급별 하단 쪽지바)
+-- 6. 쪽지
 CREATE TABLE IF NOT EXISTS `message` (
     message_id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     author_grade VARCHAR(5) NOT NULL,
     content VARCHAR(200) NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME NOT NULL,
 
     PRIMARY KEY (message_id),
     KEY idx_message_grade_id (author_grade, message_id),
@@ -182,10 +179,34 @@ CREATE TABLE IF NOT EXISTS `message` (
         CHECK (author_grade IN ('CHILD', 'ADULT'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 목표별 제외 날짜
+
+-- 7. 목표별 제외 날짜
 CREATE TABLE IF NOT EXISTS `goal_excluded_date` (
     goal_id BIGINT NOT NULL,
     excluded_date DATE NOT NULL,
+
     PRIMARY KEY (goal_id, excluded_date),
-    CONSTRAINT fk_goal_excluded_date_goal FOREIGN KEY (goal_id) REFERENCES `goal` (goal_id) ON DELETE CASCADE
+
+    CONSTRAINT fk_goal_excluded_date_goal
+        FOREIGN KEY (goal_id)
+        REFERENCES `goal` (goal_id)
+        ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 8. 학습 세션 기록
+CREATE TABLE IF NOT EXISTS `study_session_record` (
+    session_id VARCHAR(40) NOT NULL,
+    user_id BIGINT NOT NULL,
+    schedule_id BIGINT NULL,
+    study_date DATE NOT NULL,
+    study_seconds BIGINT NOT NULL,
+
+    PRIMARY KEY (session_id),
+    KEY idx_study_session_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 테이블 목록 확인
+SHOW TABLES;
+SQL
