@@ -275,12 +275,12 @@
         }
 
 
-        // 모든 문항에 응답하면 활성화
+        // 제출 중에만 비활성화: 미응답 시 안내 팝업 표시
         if (submitBtn) {
 
             submitBtn.hidden = false;
 
-            submitBtn.disabled = !completed || submitting;
+            submitBtn.disabled = submitting;
         }
 
 
@@ -312,7 +312,15 @@
 
     FG.calculateAssessment = async function () {
         const button = $("assessmentSubmitBtn");
-        if (button.disabled || !FG.updateAssessmentProgress()) return;
+        if (submitting) return;
+        if (!FG.updateAssessmentProgress()) {
+            window.alert("모든 질문에 대답해 주세요.");
+            const answers = FG.getAssessmentAnswers();
+            const missing = answers.findIndex(answer => !Number.isInteger(answer) || answer < 1 || answer > 5);
+            const first = $("assessmentQuestions").querySelector(`input[name="question${missing}"]`);
+            if (first) first.focus();
+            return;
+        }
         const nickname = $("assessmentNickname").value.trim();
         if (!nickname || nickname.length > 20) {
             FG.showToast("닉네임을 1~20자로 입력해 주세요.", "error");

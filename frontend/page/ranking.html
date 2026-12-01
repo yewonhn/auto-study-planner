@@ -7,11 +7,19 @@
          id="rankingPage"
          hidden>
 
+    <!-- 주소 표시줄 -->
+    <div class="ranking-addressbar">
+        ▣ focusgrow / ranking
+    </div>
+
+
     <!-- 1. 순위 화면 상단 -->
 
     <div class="ranking-header">
 
-        <h2>🏆 리그별 순위</h2>
+        <h2 class="ranking-pixel-trophy">
+            리그별 순위
+        </h2>
 
         <p>
             꾸준히 공부하며 함께 성장해 보세요.
@@ -20,71 +28,84 @@
     </div>
 
 
-    <!-- 2. 통합 리그 안내 -->
+    <!-- ========================================
+         2. 통합 리그 안내
+    ======================================== -->
 
-    <div class="ranking-my-league">
+    <div class="ranking-retro-window ranking-retro-pink"
+         data-window-title="LEAGUE INFO.EXE">
 
-        <span class="ranking-league-icon">
-            🏆
-        </span>
+        <div class="ranking-my-league">
 
-        <div class="ranking-league-info">
+            <span class="ranking-league-icon"
+                  aria-hidden="true">
+            </span>
 
-            <small>FocusGrow League</small>
+            <div class="ranking-league-info">
 
-            <strong>통합 공부 리그</strong>
+                <small>FocusGrow League</small>
+
+                <strong>통합 공부 리그</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- 참여 계급 -->
+
+        <div class="ranking-grade-group">
+
+            <span class="ranking-grade"
+                  data-grade="BABY">
+
+                BABY · 아기
+
+            </span>
+
+            <span class="ranking-grade"
+                  data-grade="CHILD">
+
+                CHILD · 어린이
+
+            </span>
+
+            <span class="ranking-grade"
+                  data-grade="ADULT">
+
+                ADULT · 성인
+
+            </span>
+
+        </div>
+
+
+        <!-- 순위 산정 기준 -->
+
+        <div class="ranking-notice">
+
+            모든 학습 단계의 사용자가 함께 참여하며,
+            타이머 누적 공부 시간을 기준으로
+            순위를 산정해요.
 
         </div>
 
     </div>
 
 
-    <!-- 3. 참여 계급 -->
+    <!-- ========================================
+         3. React 컴포넌트 연결
+    ======================================== -->
 
-    <div class="ranking-grade-group">
+    <div class="ranking-results">
 
-        <span class="ranking-grade"
-              data-grade="BABY">
+        <div id="leagueRankingMount">
 
-            👶 아기
+            <div class="ranking-loading">
 
-        </span>
+                순위 정보를 불러오는 중이에요.
 
-        <span class="ranking-grade"
-              data-grade="CHILD">
-
-            🧒 어린이
-
-        </span>
-
-        <span class="ranking-grade"
-              data-grade="ADULT">
-
-            🧑 성인
-
-        </span>
-
-    </div>
-
-
-    <!-- 4. 순위 산정 기준 -->
-
-    <div class="ranking-notice">
-
-        ⏱️ 모든 학습 단계의 사용자가 함께 참여하며,
-        타이머 누적 공부 시간을 기준으로
-        순위를 산정해요.
-
-    </div>
-
-
-    <!-- 5. React 컴포넌트 연결 -->
-
-    <div id="leagueRankingMount">
-
-        <div class="ranking-loading">
-
-            순위 정보를 불러오는 중이에요.
+            </div>
 
         </div>
 

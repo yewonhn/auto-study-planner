@@ -1,143 +1,4 @@
-
-/* ========================================
-   1. 시작 화면 (Welcome)
-======================================== */
-
-.welcome-page {
-    position: relative;
-    width: 100%;
-    min-height: 100vh;
-    background: url("../assets/pixel/welcome-background.png")
-                center / cover no-repeat;
-    overflow: hidden;
-}
-
-.welcome-background {
-    position: relative;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12vh 20px 35px;
-}
-
-/* 시작 화면 로고 */
-
-.welcome-logo {
-    text-align: center;
-    z-index: 2;
-}
-
-.welcome-sprout {
-    font-size: 45px;
-    margin-bottom: 8px;
-}
-
-.welcome-logo h1 {
-    font-size: clamp(32px, 8vw, 48px);
-    font-weight: 900;
-    letter-spacing: -1px;
-    color: #fff2cc;
-    -webkit-text-stroke: 1.5px #302015;
-
-    text-shadow:
-        3px 3px 0 #302015,
-        -1px -1px 0 #302015,
-        0 4px 5px rgba(0, 0, 0, 0.4);
-}
-
-/* 시작 화면 버튼 */
-
-.welcome-bottom {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: 340px;
-    z-index: 2;
-}
-
-.welcome-login-btn,
-.welcome-signup-btn {
-    width: 100%;
-    padding: 16px;
-    border: 2px solid;
-    border-radius: var(--radius-md);
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.welcome-login-btn {
-    border-color: #1d593b;
-    background-color: #238052;
-    color: var(--text-white);
-}
-
-.welcome-signup-btn {
-    border-color: #ead4b2;
-    background-color: #fff2d8;
-    color: #38251e;
-}
-
-/* 또는 구분선 */
-
-.welcome-divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 8px 0;
-    color: #fff2d8;
-    font-size: 15px;
-}
-
-.welcome-divider::before,
-.welcome-divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background-color: #fff2d8;
-}
-
-/* 소셜 로그인 */
-
-.welcome-social {
-    display: flex;
-    justify-content: center;
-    gap: 18px;
-}
-
-.welcome-social button {
-    width: 58px;
-    height: 58px;
-    border: none;
-    border-radius: 14px;
-    background-color: var(--text-white);
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.welcome-social .social-google {
-    color: #4285f4;
-    font-size: 30px;
-}
-
-.welcome-social .social-apple {
-    color: #222;
-    font-size: 13px;
-}
-
-.welcome-social .social-kakao {
-    background-color: #fee500;
-    color: #3c1e1e;
-    font-size: 14px;
-}
-
-
-/* ========================================
-   2. 로그인 및 회원가입 공통 레이아웃
-======================================== */
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
 
 .login-page,
 .signup-page {
@@ -145,8 +6,6 @@
     padding: 45px 20px;
     background-color: var(--bg-app);
 }
-
-/* 공통 로고 */
 
 .login-logo,
 .signup-logo {
@@ -164,8 +23,6 @@
     font-size: 13px;
     color: var(--text-muted);
 }
-
-/* 공통 카드 */
 
 .login-box,
 .signup-box {
@@ -188,11 +45,6 @@
     font-size: 13px;
     color: var(--text-muted);
 }
-
-
-/* ========================================
-   3. 공통 입력창
-======================================== */
 
 .login-input-group,
 .signup-input-group {
@@ -224,11 +76,6 @@
     border-color: var(--color-primary);
 }
 
-
-/* ========================================
-   4. 공통 제출 버튼
-======================================== */
-
 .login-btn,
 .signup-submit-btn {
     width: 100%;
@@ -247,11 +94,6 @@
 .signup-submit-btn:hover {
     background-color: var(--color-primary-dark);
 }
-
-
-/* ========================================
-   5. 공통 하단 안내
-======================================== */
 
 .login-footer,
 .signup-footer {
@@ -276,11 +118,6 @@
     cursor: pointer;
 }
 
-
-/* ========================================
-   6. 로그인 전용 디자인
-======================================== */
-
 .login-page {
     text-align: center;
 }
@@ -303,11 +140,6 @@
     text-align: left;
 }
 
-
-/* ========================================
-   7. 회원가입 전용 디자인
-======================================== */
-
 .signup-logo {
     margin-bottom: 30px;
 }
@@ -320,4 +152,845 @@
 .signup-logo h1 {
     font-size: 34px;
     font-weight: 900;
+}
+
+:root {
+    --pixel-pink: #F6C8D9;
+    --pixel-rose: #E995B9;
+    --pixel-lavender: #D8C5F0;
+    --pixel-blue: #B8C9EF;
+    --pixel-white: #FFF4FA;
+    --pixel-ink: #493449;
+    --pixel-shadow: #B391BD;
+}
+
+.login-page,
+.signup-page {
+    background-color: #E6D6F4;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,0.4) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,0.4) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            135deg,
+            #F8D5E7,
+            #D5D8F6,
+            #F4D3E8
+        );
+
+    background-size:
+        24px 24px,
+        24px 24px,
+        100% 100%;
+}
+
+.login-logo h1,
+.signup-logo h1 {
+    color: var(--pixel-ink);
+    text-shadow: 2px 2px 0 var(--pixel-pink);
+}
+
+.login-logo p,
+.signup-logo p {
+    color: #795C79;
+}
+
+.login-box,
+.signup-box {
+    background-color: var(--pixel-white);
+
+    border: 3px solid var(--pixel-ink);
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        4px 4px 0 var(--pixel-ink);
+}
+
+.login-box h2,
+.signup-box h2 {
+    color: var(--pixel-ink);
+}
+
+.login-description,
+.signup-description {
+    color: #795C79;
+}
+
+.login-input-group label,
+.signup-input-group label {
+    color: var(--pixel-ink);
+}
+
+.login-input-group input,
+.signup-input-group input {
+    background-color: #FFFAFD;
+    color: var(--pixel-ink);
+
+    border: 2px solid var(--pixel-ink);
+    border-radius: 0;
+
+    box-shadow: inset 2px 2px 0 #E3D2ED;
+}
+
+.login-input-group input:focus,
+.signup-input-group input:focus {
+    border-color: #9C76BC;
+    outline: 2px solid #D8C5F0;
+}
+
+.login-btn,
+.signup-submit-btn {
+    background-color: var(--pixel-pink);
+    color: var(--pixel-ink);
+
+    border: 3px solid var(--pixel-ink);
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #CD97B6,
+        3px 3px 0 var(--pixel-ink);
+}
+
+.login-btn:hover,
+.signup-submit-btn:hover {
+    background-color: #FFD9EB;
+}
+
+.login-footer p,
+.signup-footer p {
+    color: #795C79;
+}
+
+.login-footer button,
+.signup-footer button {
+    color: #925277;
+}
+
+.login-btn:active,
+.signup-submit-btn:active {
+    transform: translate(2px, 2px);
+
+    box-shadow:
+        inset 2px 2px 0 var(--pixel-shadow);
+}
+
+.login-logo h1,
+.signup-logo h1 {
+    font-family: "Press Start 2P", monospace;
+    font-size: clamp(20px, 6vw, 28px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.6;
+
+    color: #FFE8F7;
+    -webkit-text-stroke: 0;
+
+    text-shadow:
+        2px 2px 0 #493449,
+        -1px -1px 0 #493449,
+        1px -1px 0 #493449,
+        -1px 1px 0 #493449,
+        4px 4px 0 #B391BD;
+}
+
+.login-box,
+.signup-box {
+    position: relative;
+
+    background-color: #FFF4FA;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    padding-top: 78px;
+
+    box-shadow:
+        5px 5px 0 #493449,
+        inset 2px 2px 0 #FFFFFF;
+}
+
+.login-box::before,
+.signup-box::before {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    padding: 11px 10px;
+
+    background-color: #C4A7E0;
+    color: #493449;
+
+    border-bottom: 3px solid #493449;
+
+    font-family: "Press Start 2P", monospace;
+    font-size: 10px;
+
+    text-align: left;
+}
+
+.login-box::before {
+    content: "♡ LOGIN.EXE";
+}
+
+.signup-box::before {
+    content: "♡ SIGNUP.EXE";
+
+    background-color: #F6C8D9;
+}
+
+.login-box::after,
+.signup-box::after {
+    position: absolute;
+
+    top: 40px;
+    left: 10px;
+    right: 10px;
+
+    padding: 6px 10px;
+
+    background-color: #FFFFFF;
+
+    border: 2px solid #493449;
+
+    color: #795C79;
+
+    font-family: monospace;
+    font-size: 12px;
+
+    pointer-events: none;
+}
+
+.login-box::after {
+    content: "▣ focusgrow / login";
+}
+
+.signup-box::after {
+    content: "▣ focusgrow / signup";
+}
+
+.login-btn,
+.signup-submit-btn {
+    background-color: #F6C8D9;
+    color: #493449;
+}
+
+.login-btn,
+.signup-submit-btn {
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        inset -3px -3px 0 #B391BD,
+        3px 3px 0 #493449;
+}
+
+.login-btn:hover,
+.signup-submit-btn:hover {
+    background-color: #FFD9EB;
+}
+
+.login-character img {
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(2px 2px 0 #C99DBE);
+}
+
+.login-box h2 {
+    font-family: "Press Start 2P", monospace;
+    font-size: 20px;
+    font-weight: 400;
+    color: #493449;
+
+    text-shadow:
+        2px 2px 0 #F6C8D9;
+
+    margin-bottom: 24px;
+}
+
+.login-hearts {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.pixel-heart {
+    position: relative;
+
+    display: inline-block;
+
+    width: 27px;
+    height: 24px;
+
+    background-color: #493449;
+
+    clip-path: polygon(
+        0 12%,
+        15% 12%,
+        15% 0,
+        40% 0,
+        40% 12%,
+        60% 12%,
+        60% 0,
+        85% 0,
+        85% 12%,
+        100% 12%,
+        100% 50%,
+        85% 50%,
+        85% 65%,
+        70% 65%,
+        70% 80%,
+        60% 80%,
+        60% 100%,
+        40% 100%,
+        40% 80%,
+        30% 80%,
+        30% 65%,
+        15% 65%,
+        15% 50%,
+        0 50%
+    );
+}
+
+.pixel-heart::before {
+    content: "";
+
+    position: absolute;
+    inset: 3px;
+
+    background: linear-gradient(
+        to bottom,
+        #FFD6E8 0%,
+        #FFD6E8 25%,
+        #F19ABD 25%,
+        #F19ABD 70%,
+        #D976A5 70%
+    );
+
+    clip-path: inherit;
+}
+
+.pixel-heart::after {
+    content: "";
+
+    position: absolute;
+
+    top: 5px;
+    left: 6px;
+
+    width: 4px;
+    height: 4px;
+
+    background-color: #FFF8FC;
+}
+
+.pixel-heart:nth-child(2)::before {
+    background: linear-gradient(
+        to bottom,
+        #F0DFFF 0%,
+        #F0DFFF 25%,
+        #C7A8E7 25%,
+        #C7A8E7 70%,
+        #9977C1 70%
+    );
+}
+
+.login-box {
+    background-color: #FFF4FA;
+
+    border: 4px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        inset -3px -3px 0 #D9B5D4,
+        5px 5px 0 #493449,
+        8px 8px 0 #B391BD;
+}
+
+.login-box::before {
+    content: "LOGIN.EXE";
+
+    background-color: #C4A7E0;
+
+    color: #493449;
+
+    border-bottom: 3px solid #493449;
+
+    font-family: "Press Start 2P", monospace;
+    font-size: 10px;
+
+    box-shadow:
+        inset 2px 2px 0 #EEDFFF,
+        inset -2px -2px 0 #A387C3;
+}
+
+.login-box::after {
+    content: "focusgrow / login";
+
+    background-color: #FFF9FD;
+    border: 2px solid #493449;
+
+    font-family: monospace;
+    font-size: 12px;
+
+    box-shadow:
+        inset 2px 2px 0 #D9B5D4;
+}
+
+.login-input-group label {
+    font-family: "Press Start 2P", monospace;
+    font-size: 11px;
+    font-weight: 400;
+
+    color: #493449;
+
+    margin-bottom: 12px;
+}
+
+.login-input-group input {
+    background-color: #FFFAFD;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #DAC4E3,
+        inset -2px -2px 0 #FFFFFF;
+}
+
+.login-input-group input::placeholder {
+    color: #A18AA5;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.login-input-group input:focus {
+    background-color: #FFFFFF;
+    border-color: #8D62AD;
+
+    outline: 2px solid #C4A7E0;
+    outline-offset: 2px;
+}
+
+.login-btn,
+.login-footer button {
+    width: 100%;
+    padding: 15px 10px;
+
+    font-family: "Press Start 2P", monospace;
+    font-size: 12px;
+    font-weight: 400;
+
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    cursor: pointer;
+}
+
+.login-btn {
+    background-color: #F6B4D1;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
+}
+
+.login-footer button {
+    background-color: #D8C5F0;
+
+    box-shadow:
+        inset 3px 3px 0 #F8F0FF,
+        inset -3px -3px 0 #AF92D0,
+        4px 4px 0 #493449;
+}
+
+.login-btn:hover {
+    background-color: #FFD2E7;
+}
+
+.login-footer button:hover {
+    background-color: #EAD9FF;
+}
+
+.login-btn:active,
+.login-footer button:active {
+    transform: translate(3px, 3px);
+
+    box-shadow:
+        inset 3px 3px 0 #B391BD;
+}
+
+.login-footer p {
+    font-size: 13px;
+    color: #795C79;
+    margin-bottom: 16px;
+}
+
+.login-character img {
+    width: 110px;
+    height: auto;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.login-logo h1,
+.signup-logo h1 {
+    font-family: "Press Start 2P", monospace;
+    font-size: clamp(20px, 6vw, 28px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.6;
+
+    color: #FFE8F7;
+
+    -webkit-text-stroke: 0;
+
+    text-shadow:
+        2px 2px 0 #493449,
+        -1px -1px 0 #493449,
+        1px -1px 0 #493449,
+        -1px 1px 0 #493449,
+        4px 4px 0 #B391BD;
+}
+
+/* Welcome: two real HTML windows, no legacy pseudo-window overlays */
+.welcome-page { position: relative; width: 100%; min-height: 100vh; background: url("../assets/pixel/welcome-background.png") center / cover no-repeat; overflow: hidden; }
+.welcome-background { box-sizing: border-box; position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 70px; padding: 8vh 20px 18vh; isolation: isolate; }
+.welcome-logo { position: relative; z-index: 4; text-align: center; width: 100%; }
+.welcome-logo h1 { font-family: 'Press Start 2P', monospace; font-size: clamp(18px, 6vw, 28px); font-weight: 400; letter-spacing: -1px; line-height: 1.6; color: #FFE8F7; text-shadow: 2px 2px #493449, -1px -1px #493449, 1px -1px #493449, -1px 1px #493449, 4px 4px #B391BD; }
+.welcome-logo::after { content: "STUDY · FOCUS · GROW"; display: block; margin-top: 16px; font: 8px/1.8 'Press Start 2P', monospace; color: #FFF4FA; text-shadow: 1px 1px #493449, -1px -1px #493449; }
+.welcome-sprout { display: none; }
+.welcome-hearts { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+
+.welcome-heart {
+    display: block;
+    width: 24px;
+    height: 24px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M2 0H5V1H6V2H8V1H9V0H12V1H13V2H14V7H13V8H12V9H11V10H10V11H9V12H8V13H6V12H5V11H4V10H3V9H2V8H1V7H0V2H1V1H2Z'/%3E%3Cpath fill='%23F06292' d='M2 2H5V3H6V4H8V3H9V2H12V3H13V6H12V7H11V8H10V9H9V10H8V11H6V10H5V9H4V8H3V7H2V6H1V3H2Z'/%3E%3Cpath fill='%23FFFFFF' d='M3 3H4V4H3V6H2V4H3Z'/%3E%3C/svg%3E");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.welcome-window-stack { position: relative; width: 85%; max-width: 260px; isolation: isolate; z-index: 3; margin-top: 32px; }
+.welcome-window-stack, .welcome-window-stack * { box-sizing: border-box; }
+.welcome-back-window { position: absolute; inset: -36px auto auto -14px; width: 100%; height: 100%; background: #D8C5F0; border: 3px solid #493449; box-shadow: 3px 3px #493449; z-index: 0; pointer-events: none; }
+.welcome-bottom { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 0 12px 14px; background: #FFF4FA; border: 3px solid #493449; border-radius: 0; box-shadow: inset 2px 2px #fff, 4px 4px #493449, 6px 6px #B391BD; z-index: 2; }
+.welcome-bottom::before, .welcome-bottom::after { content: none; display: none; }
+.welcome-window-stack .retro-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 30px; padding: 5px 6px; background: #C4A7E0; border-bottom: 3px solid #493449; font: 8px/1.4 'Press Start 2P', monospace; color: #493449; box-shadow: inset 2px 2px #EEDFFF, inset -2px -2px #A387C3; }
+.welcome-window-stack .retro-titlebar > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.welcome-back-window .retro-titlebar { background: #E995B9; box-shadow: inset 2px 2px #FFE4F0, inset -2px -2px #C987AD; }
+.welcome-bottom > .retro-titlebar { margin: 0 -12px; }
+.welcome-window-stack .retro-window-controls { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.welcome-window-stack .retro-window-controls span { display: grid; place-items: center; width: 17px; height: 17px; background: #F4E6FC; border: 2px solid #493449; font: bold 13px/1 monospace; box-shadow: inset 1px 1px #fff, inset -1px -1px #B391BD; }
+.welcome-back-window .retro-window-controls span { background: #F6C8D9; }
+.welcome-window-stack .retro-addressbar { padding: 5px 7px; background: #FFFAFD; border: 1px solid #493449; font: 10px/1.4 monospace; color: #493449; box-shadow: inset 2px 2px #E2CDE7; }
+.welcome-login-btn, .welcome-signup-btn { width: 100%; min-height: 36px; padding: 9px 8px; font: 11px/1.5 'Press Start 2P', monospace; color: #493449; border: 3px solid #493449; border-radius: 0; cursor: pointer; }
+.welcome-login-btn { background: #F6B4D1; box-shadow: inset 3px 3px #FFEAF4, inset -3px -3px #D785B0, 3px 3px #493449; }
+.welcome-signup-btn { background: #D8C5F0; box-shadow: inset 3px 3px #F8F0FF, inset -3px -3px #AF92D0, 3px 3px #493449; }
+.welcome-login-btn:hover { background: #FFD2E7; }
+.welcome-signup-btn:hover { background: #EAD9FF; }
+.welcome-login-btn:active, .welcome-signup-btn:active { transform: translate(2px,2px); box-shadow: inset 2px 2px #B391BD; }
+
+
+/* ========================================
+   Welcome - Pixel Decorations
+======================================== */
+
+/* 로그인 창 위쪽 장식 */
+
+.welcome-window-stack::before {
+    content: "✦  ♡  ✦";
+
+    position: absolute;
+    top: -78px;
+    left: 0;
+    right: 0;
+
+    text-align: center;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 20px;
+    line-height: 1.5;
+
+    color: #FFF0C4;
+
+    text-shadow:
+        2px 2px 0 #493449,
+        -1px -1px 0 #493449,
+        3px 3px 0 #D785B0;
+
+    pointer-events: none;
+}
+
+/* 로그인 창 아래쪽 문구 */
+
+.welcome-window-stack::after {
+    content: "YOUR LITTLE STUDY WORLD\A ✦ ─── ♡ ─── ✦";
+
+    position: absolute;
+    top: calc(100% + 24px);
+    left: -20px;
+    right: -20px;
+
+    text-align: center;
+    white-space: pre-line;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    line-height: 2.8;
+
+    color: #FFF4FA;
+
+    text-shadow:
+        1px 1px 0 #493449,
+        -1px -1px 0 #493449,
+        2px 2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+
+/* 웰컴 장식 글씨 색상 통일 */
+
+.welcome-window-stack::before,
+.welcome-window-stack::after {
+    color: #493449;
+
+    text-shadow:
+        1px 1px 0 #FFF4FA,
+        2px 2px 0 #B391BD;
+}
+
+
+/* ========================================
+   FocusGrow - Retro Pixel Sign Up
+======================================== */
+
+/* 기존 새싹 제거 */
+
+.signup-sprout {
+    display: none;
+}
+
+/* 회원가입 제목 */
+
+.signup-box h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    font-weight: 400;
+    color: #493449;
+
+    margin-bottom: 25px;
+
+    text-shadow: 2px 2px 0 #F6C8D9;
+}
+
+/* 회원가입 프로그램 창 */
+
+.signup-box {
+    background-color: #FFF4FA;
+
+    border: 4px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        inset -3px -3px 0 #D9B5D4,
+        5px 5px 0 #493449,
+        8px 8px 0 #B391BD;
+}
+
+/* ID / Password / Confirm Password */
+
+.signup-input-group label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.8;
+
+    color: #493449;
+}
+
+/* 입력창 입체감 */
+
+.signup-input-group input {
+    background-color: #FFFAFD;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #DAC4E3,
+        inset -2px -2px 0 #FFFFFF;
+}
+
+.signup-input-group input::placeholder {
+    font-family: monospace;
+    font-size: 13px;
+    color: #927D93;
+}
+
+/* 회원가입 및 로그인 이동 버튼 */
+
+.signup-submit-btn,
+.signup-footer button {
+    width: 100%;
+    padding: 15px 10px;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    font-weight: 400;
+
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    cursor: pointer;
+}
+
+/* 핑크색 회원가입 버튼 */
+
+.signup-submit-btn {
+    background-color: #F6B4D1;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
+}
+
+/* 라벤더색 로그인 버튼 */
+
+.signup-footer button {
+    background-color: #D8C5F0;
+
+    box-shadow:
+        inset 3px 3px 0 #F8F0FF,
+        inset -3px -3px 0 #AF92D0,
+        4px 4px 0 #493449;
+}
+
+.signup-submit-btn:hover {
+    background-color: #FFD2E7;
+}
+
+.signup-footer button:hover {
+    background-color: #EAD9FF;
+}
+
+/* 버튼 클릭 효과 */
+
+.signup-submit-btn:active,
+.signup-footer button:active {
+    transform: translate(3px, 3px);
+    box-shadow: inset 3px 3px 0 #B391BD;
+}
+
+/* 하단 한국어 안내 문구 */
+
+.signup-footer p {
+    font-size: 13px;
+    color: #795C79;
+    margin-bottom: 16px;
+}
+
+/* 불필요한 설명 문구 숨김 */
+
+.signup-description,
+.signup-logo p {
+    display: none;
+}
+
+.signup-box h2,
+.signup-input-group label,
+.signup-submit-btn,
+.signup-footer button {
+    font-family: 'Press Start 2P', monospace;
+    font-weight: 400;
+}
+
+.signup-box h2 {
+    font-size: 18px;
+}
+
+.signup-input-group label {
+    font-size: 10px;
+}
+
+.signup-submit-btn,
+.signup-footer button {
+    font-size: 12px;
+}
+
+.signup-input-group input::placeholder {
+    font-family: monospace;
+    font-size: 13px;
+}
+
+/* 로그인 및 회원가입 입력창 색상 통일 */
+
+.login-input-group input,
+.signup-input-group input,
+.login-input-group input:placeholder-shown,
+.signup-input-group input:placeholder-shown {
+    background-color: #E9F0FE;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #DAC4E3,
+        inset -2px -2px 0 #FFFFFF;
+}
+
+/* 입력 중에도 동일한 배경색 유지 */
+
+.login-input-group input:focus,
+.signup-input-group input:focus {
+    background-color: #E9F0FE;
+    border-color: #8D62AD;
+    outline: 2px solid #C4A7E0;
+}
+
+/* 회원가입 하단 구분선 */
+
+.signup-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 2px solid #493449;
+}
+
+.login-footer,
+.signup-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 2px solid #493449;
 }

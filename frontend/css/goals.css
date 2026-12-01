@@ -5,9 +5,9 @@
 
 .goal-page {
     --goal-radius: 16px;
-    --goal-border: #cfe2c5;
-    --goal-preview-bg: #f6f0e6;
-    --goal-summary-text: #345734;
+    --goal-border: #C6A9D2;
+    --goal-preview-bg: #FFF4FA;
+    --goal-summary-text: #493449;
     --calendar-day-height: 37px;
 
     padding: 20px;
@@ -36,7 +36,7 @@
 .grade-goal-notice {
     margin-bottom: 20px;
     padding: 16px;
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background-color: var(--color-primary-light);
     color: var(--color-primary-dark);
     line-height: 1.7;
@@ -50,7 +50,7 @@
 .goal-limit {
     margin-top: 12px;
     padding: 10px;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--bg-card);
     font-size: 13px;
 }
@@ -80,7 +80,7 @@
     padding: 14px;
 
     border: 1px solid var(--border-input);
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background-color: var(--bg-input);
 
     color: var(--text-main);
@@ -91,7 +91,7 @@
 .form-group input:focus,
 .form-group select:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(86, 123, 86, 0.12);
+    box-shadow: 0 0 0 3px rgba(118, 81, 140, 0.15);
 }
 
 /* 학습량, 단위, 시작일, 종료일 */
@@ -127,7 +127,7 @@
     padding: 14px 8px;
 
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background-color: var(--color-neutral);
 
     color: var(--text-secondary);
@@ -150,7 +150,7 @@
 .plan-calendar-box {
     margin-bottom: 18px;
     border: 1px solid var(--border-input);
-    border-radius: var(--goal-radius);
+    border-radius: 0;
     background-color: var(--bg-input);
 }
 
@@ -204,7 +204,7 @@
     height: 32px;
 
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--color-primary-light);
 
     color: var(--color-primary-dark);
@@ -243,7 +243,7 @@
 }
 
 .calendar-weekdays span:last-child {
-    color: #6885a1;
+    color: #45618F;
 }
 
 /* 날짜 버튼 */
@@ -258,7 +258,7 @@
 
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: 0;
 
     background-color: var(--bg-soft);
     color: var(--text-secondary);
@@ -280,8 +280,8 @@
 
 .calendar-day.excluded {
     border-color: var(--border-input);
-    background-color: #eee7dc;
-    color: #ad9e8e;
+    background-color: #EEE3F7;
+    color: #795C79;
     text-decoration: line-through;
 }
 
@@ -290,7 +290,7 @@
 .calendar-day:disabled {
     border-color: transparent;
     background-color: transparent;
-    color: #c8bcae;
+    color: #A395AA;
     cursor: default;
 }
 
@@ -309,7 +309,7 @@
     margin-bottom: 20px;
     padding: 18px;
     border: 1px solid var(--goal-border);
-    border-radius: var(--goal-radius);
+    border-radius: 0;
     background-color: var(--color-primary-light);
 }
 
@@ -339,7 +339,7 @@
     gap: 10px;
 
     padding: 10px 0;
-    border-bottom: 1px solid #d1e1c9;
+    border-bottom: 1px solid #D8C5F0;
 
     font-size: 13px;
     color: var(--color-primary-dark);
@@ -362,7 +362,7 @@
 .plan-preview {
     margin-bottom: 15px;
     padding: 15px;
-    border-radius: var(--goal-radius);
+    border-radius: 0;
     background-color: var(--goal-preview-bg);
 }
 
@@ -384,8 +384,8 @@
     gap: 10px;
 
     padding: 12px;
-    border: 1px solid #eee7dc;
-    border-radius: 10px;
+    border: 1px solid #EEE3F7;
+    border-radius: 0;
     background-color: var(--bg-card);
 
     font-size: 13px;
@@ -436,7 +436,7 @@
     margin-bottom: 16px;
     padding: 18px;
     border: 1px solid var(--border-color);
-    border-radius: var(--goal-radius);
+    border-radius: 0;
     background-color: var(--bg-card);
 }
 
@@ -483,13 +483,13 @@
 .saved-plan-progress {
     height: 12px;
     overflow: hidden;
-    border-radius: 10px;
-    background-color: #e7e0d5;
+    border-radius: 0;
+    background-color: #E5D6F0;
 }
 
 .saved-plan-progress-fill {
     height: 100%;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--color-accent);
     transition: width var(--transition-normal);
 }
@@ -523,7 +523,7 @@
     padding: 12px;
 
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--color-primary-light);
 
     color: var(--color-primary-dark);
@@ -542,7 +542,7 @@
     padding: 12px;
 
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
 
     font-size: 12px;
     font-weight: bold;
@@ -590,9 +590,9 @@
 .adult-goal-item {
     margin-bottom: 14px;
     padding: 16px;
-    border: 1px solid #dce5d3;
-    border-radius: var(--goal-radius);
-    background-color: #f4f6ee;
+    border: 1px solid #C6A9D2;
+    border-radius: 0;
+    background-color: #FFF4FA;
 }
 
 /* 하위 목표 추가 */
@@ -602,9 +602,9 @@
     width: 100%;
     padding: 14px;
 
-    border: 1px dashed #83a578;
-    border-radius: var(--radius-md);
-    background-color: #edf2e5;
+    border: 1px dashed #9878A5;
+    border-radius: 0;
+    background-color: #E9DCF6;
 
     font-size: 14px;
     font-weight: bold;
@@ -619,7 +619,7 @@
     padding: 10px;
 
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--color-danger-light);
 
     color: var(--color-danger);
@@ -639,7 +639,7 @@
     padding: 14px;
 
     border: 1px dashed var(--color-primary);
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background-color: var(--color-primary-light);
 
     font-size: 13px;
@@ -661,7 +661,7 @@
     padding: 15px;
 
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background-color: var(--color-primary);
 
     color: var(--text-white);
@@ -684,7 +684,7 @@
     padding: 12px;
 
     border: 1px solid var(--border-input);
-    border-radius: var(--radius-md);
+    border-radius: 0;
     background-color: var(--bg-input);
 
     color: var(--text-secondary);
@@ -725,4 +725,659 @@
     .saved-plan-progress-fill {
         transition: none;
     }
+}
+
+.grade-goal-notice, .plan-date-box, .plan-calendar-box, .plan-summary, .plan-preview, .saved-plan-card { box-shadow: inset 0 0 0 1px #493449; }
+.plan-tab.active { background-color: #D8C5F0; color: #493449; box-shadow: inset 0 0 0 2px #493449; }
+.calendar-day.in-range { background-color: #D8C5F0; }
+
+
+/* ========================================
+   FocusGrow - Retro Baby Goal
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) {
+    position: relative;
+    box-sizing: border-box;
+
+    padding-top: 68px;
+
+    background-color: #FFF4FA;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        4px 4px 0 #493449,
+        6px 6px 0 #B391BD;
+}
+
+
+/* 1. 메인 프로그램 제목 표시줄 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)::before {
+    content: "♡ BABY GOAL.EXE";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 32px;
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background-color: #C4A7E0;
+
+    border-bottom: 3px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        inset -2px -2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+
+/* 창 제어 장식 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)::after {
+    content: "− □ ×";
+
+    position: absolute;
+    top: 6px;
+    right: 8px;
+
+    padding: 1px 5px;
+
+    background-color: #FFF4FA;
+    border: 2px solid #493449;
+
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   2. 입력창 색상
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) input:not([type="checkbox"]):not([type="radio"]),
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) select,
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) textarea {
+    box-sizing: border-box;
+
+    background-color: #E9F0FE;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3,
+        inset -2px -2px 0 #FFFFFF;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) input::placeholder,
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) textarea::placeholder {
+    color: #97829D;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) input:focus,
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) select:focus,
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) textarea:focus {
+    outline: 2px solid #C4A7E0;
+    outline-offset: 1px;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) input[type="checkbox"],
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) input[type="radio"] {
+    accent-color: #A875AF;
+}
+
+
+/* ========================================
+   3. 학습 계획 및 저장 버튼
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) button:not(.calendar-day) {
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF4FA,
+        2px 2px 0 #B391BD;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) button:not(.calendar-day):not(:disabled):hover {
+    filter: brightness(1.04);
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) button:not(.calendar-day):not(:disabled):active {
+    transform: translate(1px, 1px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) button[type="submit"] {
+    background-color: #F6B4D1;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        3px 3px 0 #493449;
+}
+
+
+/* ========================================
+   4. 달력 디자인
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .calendar-day {
+    background-color: #FFF4FA;
+
+    border: 1px solid #B391BD;
+    border-radius: 0;
+
+    color: #493449;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .calendar-day.in-range {
+    background-color: #D8C5F0;
+
+    border: 1px solid #493449;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .calendar-day.excluded {
+    background-color: #F6B4D1;
+
+    border: 1px solid #493449;
+
+    text-decoration: line-through;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .calendar-day:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   5. 날짜별 학습 계획
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .daily-plan-item {
+    padding: 12px 10px;
+
+    background-color: #FFF4FA;
+
+    border: 1px solid #B391BD;
+    border-radius: 0;
+
+    margin-bottom: 6px;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .daily-plan-item strong {
+    color: #795C79;
+}
+
+
+/* ========================================
+   6. 내부 레트로 팝업창 공통 디자인
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-retro-window {
+    position: relative;
+
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    padding-top: 42px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-retro-window::before {
+    content: attr(data-window-title);
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-retro-window::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 핑크색 내부 창 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-retro-pink::before {
+    background-color: #F6B4D1;
+}
+
+
+/* ========================================
+   7. 픽셀 별 아이콘
+======================================== */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-pixel-star::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 20px;
+    height: 20px;
+
+    margin-right: 7px;
+
+    vertical-align: middle;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M7 0H9V3H10V6H13V7H16V9H13V10H10V13H9V16H7V13H6V10H3V9H0V7H3V6H6V3H7Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H9V7H13V9H9V13H7V9H3V7H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M7 6H9V8H7Z'/%3E%3C/svg%3E");
+}
+
+
+/* ========================================
+   아기 목표 설정 - 추가 디자인
+======================================== */
+
+/* 상단 주소 표시줄 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) {
+    padding-top: 46px;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-addressbar {
+    margin-bottom: 20px;
+    padding: 8px 10px;
+
+    background-color: #FFFAFD;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow: inset 2px 2px 0 #DAC4E3;
+
+    font-family: monospace;
+    font-size: 11px;
+    color: #493449;
+}
+
+
+/* 내부 팝업창 여백 통일 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-retro-window {
+    padding: 44px 14px 16px;
+    margin-bottom: 22px;
+}
+
+
+/* 내부 창 제목 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .baby-retro-window h3 {
+    margin-top: 0;
+    color: #493449;
+}
+
+
+/* 계급 표시 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .study-rank-badge {
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #F6B4D1;
+    color: #493449;
+
+    box-shadow: 2px 2px 0 #B391BD;
+}
+
+
+/* 오늘의 목표 등록 개수 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .goal-limit {
+    background-color: #E9DCF6;
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    padding: 12px;
+    margin-top: 14px;
+}
+
+
+/* 학습 계획 탭 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .plan-tab {
+    background-color: #FFF4FA;
+    color: #493449;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .plan-tab.active {
+    background-color: #D8C5F0;
+
+    border: 2px solid #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        inset -2px -2px 0 #B391BD,
+        2px 2px 0 #493449;
+}
+
+
+/* 시작일 / 종료일 나란히 배치 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .plan-date-box .plan-input-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .plan-date-box input[type="date"] {
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* 자동 학습량 배분 구분선 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .plan-summary-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #D8C5F0;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) .plan-summary-row:last-child {
+    border-bottom: none;
+}
+
+
+/* 학습 계획 저장 버튼 */
+#babyGoalPage #babyGoalSaveBtn,
+#childGoalPage #childGoalSaveBtn {
+    background-color: #F6B4D1;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+    color: #493449;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
+}
+
+
+/* 숨김 처리 유지 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[hidden],
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) [hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   FocusGrow - Retro Child Goal
+======================================== */
+
+/* 어린이 프로그램 제목 */
+
+#childGoalPage::before {
+    content: "♡ CHILD GOAL.EXE";
+}
+
+
+/* 어린이 계급 - 하늘색 배지 */
+
+#childGoalPage .study-rank-badge {
+    background-color: #C6DDF6;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+
+/* 학습 계획 저장 버튼 */
+
+#childGoalPage .start-btn {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
+}
+
+#childGoalPage .start-btn:hover {
+    background-color: #FFD2E7;
+}
+
+#childGoalPage .start-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 2px 2px 0 #B391BD;
+}
+
+
+/* 공부 기간 입력창 크기 유지 */
+
+#childGoalPage .plan-date-box .plan-input-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#childGoalPage .plan-date-box .form-group {
+    min-width: 0;
+}
+
+#childGoalPage input[type="date"] {
+    width: 100%;
+    min-width: 0;
+}
+
+/* ========================================
+   FocusGrow - Retro Adult Goal
+======================================== */
+
+/* 메인 프로그램 제목 */
+
+#adultGoalPage::before {
+    content: "♡ ADULT GOAL.EXE";
+}
+
+
+/* 성인 계급 배지 */
+
+#adultGoalPage .study-rank-badge {
+    background-color: #D8C5F0;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+
+/* 하위 학습 목표 카드 */
+
+#adultGoalPage .adult-goal-item {
+    position: relative;
+
+    padding: 42px 14px 16px;
+    margin-bottom: 18px;
+
+    background-color: #FCEAF4;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow: 3px 3px 0 #B391BD;
+}
+
+
+/* 하위 학습 목표 제목 표시줄 */
+
+#adultGoalPage .adult-goal-section {
+    counter-reset: quest;
+}
+
+#adultGoalPage .adult-goal-item {
+    counter-increment: quest;
+}
+
+#adultGoalPage .adult-goal-item::before {
+    content: "QUEST " counter(quest, decimal-leading-zero);
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #F6B4D1;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #493449;
+
+    pointer-events: none;
+}
+
+
+/* 학습 목표 추가 버튼 */
+
+#adultGoalPage #adultAddGoalBtn,
+#adultGoalPage .adult-add-goal-btn,
+#adultGoalPage #adultAddCategoryBtn {
+    background-color: #D8C5F0;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #B391BD,
+        3px 3px 0 #493449;
+}
+
+
+/* 하위 목표 삭제 버튼 */
+
+#adultGoalPage .adult-remove-goal-btn {
+    background-color: #F9DFE8;
+    color: #A34F69;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow: 2px 2px 0 #B391BD;
+}
+
+
+/* 학습 계획 저장 버튼 */
+
+#adultGoalPage #adultGoalSaveBtn {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
+}
+
+
+#adultGoalPage #adultDailyAmount:empty {
+    display: none;
 }

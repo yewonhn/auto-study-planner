@@ -9,9 +9,18 @@
     <div class="room-header">
 
         <!-- 사용자 학습 계급 -->
-        <span id="homeStudyRank" class="study-rank-badge">
-            미분류
-        </span>
+        <div class="home-user-label">
+            <div class="home-user-label">
+
+                <span id="homeStudyRank" class="study-rank-badge">
+                    미분류
+                </span>
+
+                <span id="homeNickname" class="home-nickname" hidden></span>
+
+            </div>
+            <span id="homeNickname" class="home-nickname" hidden></span>
+        </div>
 
         <!-- 캐릭터 성장 레벨 -->
         <span class="room-level" id="roomLevel">
@@ -88,8 +97,8 @@
 
 <section class="card">
 
-    <div class="card-title">
-        🌱 나의 성장
+    <div class="card-title growth-title">
+        MY GROWTH
     </div>
 
     <div class="level" id="userLevel">
@@ -133,9 +142,10 @@
 
 <section class="card">
 
-    <div class="card-title">
-        📚 오늘의 목표
+    <div class="card-title goals-title">
+        TODAY'S QUESTS
     </div>
+     
 
     <!-- 완료한 목표 개수 -->
     <p class="task-summary">

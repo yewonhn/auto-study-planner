@@ -6,51 +6,70 @@
 <section class="card timer-page"
          id="timerPage" hidden>
 
-    <!-- 타이머 제목 -->
-    <div class="timer-header">
-
-        <h2>📚 집중 공부 시간</h2>
-
-        <p>오늘도 조금씩 성장해 봐요!</p>
-
+    <!-- 주소 표시줄 -->
+    <div class="timer-addressbar">
+        ▣ focusgrow / study-timer
     </div>
 
 
+
     <!-- 현재 공부 상태 -->
-    <div class="timer-status" id="timerStatus">
+    <div class="timer-status"
+        id="timerStatus"
+        hidden>
 
         🌱 집중할 준비가 되었어요!
 
     </div>
+    
 
 
     <!-- 공부 경과 시간 -->
-    <div class="timer-display" id="timerDisplay">
+    <div class="timer-retro-window timer-clock-window"
+         data-window-title="FOCUS TIME.EXE">
 
-        00:00:00
+        <div class="timer-display" id="timerDisplay">
+
+            00:00:00
+
+        </div>
+
+        <div class="timer-clock-label">
+
+            <span>HOUR</span>
+            <span>MIN</span>
+            <span>SEC</span>
+
+        </div>
 
     </div>
 
 
     <!-- 실시간 경험치 표시 -->
-    <div class="timer-exp-info">
+    <div class="timer-retro-window timer-exp-window"
+         data-window-title="EXP STATUS.EXE">
 
-        <span>🌱 공부 중 획득 경험치</span>
+        <div class="timer-exp-info">
 
-        <strong id="timerEarnedExp">
-            +0 EXP
-        </strong>
+            <span class="timer-pixel-star">
+                공부 중 획득 경험치
+            </span>
 
-    </div>
+            <strong id="timerEarnedExp">
+                +0 EXP
+            </strong>
+
+        </div>
 
 
-    <!-- 경험치 진행 게이지 -->
-    <div class="timer-progress">
+        <!-- 경험치 진행 게이지 -->
+        <div class="timer-progress">
 
-        <div
-            class="timer-progress-bar"
-            id="timerProgressBar"
-            style="width: 0%;">
+            <div class="timer-progress-bar"
+                 id="timerProgressBar"
+                 style="width: 0%;">
+
+            </div>
 
         </div>
 
@@ -60,37 +79,21 @@
     <!-- 타이머 조작 버튼 -->
     <div class="timer-buttons">
 
-        <button
-            type="button"
-            class="timer-pause-btn"
-            id="pauseTimerBtn">
+        <button type="button"
+                class="timer-pause-btn"
+                id="pauseTimerBtn">
 
-            ⏸ 일시정지
-
-        </button>
-
-        <button
-            type="button"
-            class="timer-end-btn"
-            id="endTimerBtn">
-
-            ⏹ 공부 종료
+            ⏸ STOP
 
         </button>
 
-    </div>
+        <button type="button"
+                class="timer-end-btn"
+                id="endTimerBtn">
 
+            ⏹ STUDY END
 
-    <!-- 타이머 화면 캐릭터 -->
-    <div class="timer-character">
-
-        <img
-            src="assets/pixel/character_study.png"
-            id="timerCharacterImage"
-            alt="공부하는 캐릭터"
-        >
-
-        <p>캐릭터가 함께 공부하고 있어요!</p>
+        </button>
 
     </div>
 
@@ -101,6 +104,9 @@
         다른 화면으로 이동해도 공부 시간은 유지돼요.
 
     </p>
+
+
+    <!-- 실시간 랭킹 연동 영역 -->
     <div id="liveRankingSection"></div>
 
 </section>

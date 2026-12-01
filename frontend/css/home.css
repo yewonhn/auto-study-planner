@@ -6,7 +6,7 @@
 .room-section {
     margin-bottom: 18px;
     overflow: hidden;
-    border-radius: var(--radius-lg);
+    border-radius: 0;
     background-color: var(--bg-input);
     box-shadow: 0 4px 12px rgba(70, 50, 30, 0.1);
 }
@@ -194,8 +194,8 @@
 .exp-bar {
     height: 13px;
     overflow: hidden;
-    border-radius: 10px;
-    background-color: #e7e0d5;
+    border-radius: 0;
+    background-color: #E5D6F0;
 }
 
 .exp-progress {
@@ -207,7 +207,7 @@
 .next-level {
     margin-top: 12px;
     font-size: 12px;
-    color: #67835d;
+    color: #76518C;
     text-align: center;
 }
 
@@ -227,7 +227,7 @@
     align-items: center;
     gap: 10px;
     padding: 12px 0;
-    border-bottom: 1px solid #eee7dc;
+    border-bottom: 1px solid #EEE3F7;
 }
 
 .task input {
@@ -257,7 +257,7 @@
 
 .tag {
     padding: 6px 9px;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--color-primary-light);
     color: var(--color-primary);
     font-size: 11px;
@@ -302,18 +302,18 @@
     height: 30px;
     padding: 0;
     border: none;
-    border-radius: var(--radius-sm);
+    border-radius: 0;
     background-color: var(--bg-soft);
     font-size: 14px;
     cursor: pointer;
 }
 
 .task-edit-btn:hover {
-    background-color: #e1ebd8;
+    background-color: #D8C5F0;
 }
 
 .task-delete-btn:hover {
-    background-color: #f4dddd;
+    background-color: #F9DFE8;
 }
 
 
@@ -324,9 +324,9 @@
 .adult-category-card {
     margin-bottom: 14px;
     padding: 14px;
-    border: 1px solid #dce5d3;
-    border-radius: 16px;
-    background-color: #edf2e5;
+    border: 1px solid #C6A9D2;
+    border-radius: 0;
+    background-color: #E9DCF6;
 }
 
 .adult-category-header {
@@ -362,7 +362,7 @@
     margin-top: 8px;
     padding: 12px;
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--bg-card);
 }
 
@@ -383,4 +383,288 @@
     .exp-progress {
         transition: none;
     }
+}
+
+/* ========================================
+   FocusGrow - Retro Pixel Home
+======================================== */
+
+/* 1. 공부방 프레임 */
+
+.room-section {
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+.room-header {
+    background-color: #F6C8D9;
+    border-bottom: 3px solid #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFEAF4;
+}
+
+/* 2. 학습 계급 및 닉네임 */
+
+.home-user-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.home-user-label .study-rank-badge {
+    flex-shrink: 0;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 1px 1px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+.home-nickname {
+    min-width: 0;
+
+    font-size: 13px;
+    font-weight: bold;
+    color: #493449;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-nickname[hidden] {
+    display: none;
+}
+
+/* 레벨 표시 */
+
+.room-level {
+    flex-shrink: 0;
+    margin-left: 8px;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #493449;
+}
+
+
+/* ========================================
+   3. 나의 성장 / 오늘의 목표 카드
+======================================== */
+
+.card:has(.growth-title),
+.card:has(.goals-title) {
+    position: relative;
+
+    padding-top: 48px;
+
+    background-color: #FFF4FA;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        inset -3px -3px 0 #D9B5D4,
+        4px 4px 0 #493449,
+        6px 6px 0 #B391BD;
+}
+
+/* 프로그램 창 상단 */
+
+.card:has(.growth-title)::before,
+.card:has(.goals-title)::before {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 30px;
+    padding: 8px 10px;
+
+    box-sizing: border-box;
+
+    border-bottom: 3px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF4FA,
+        inset -2px -2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+.card:has(.growth-title)::before {
+    content: "GROWTH.EXE";
+    background-color: #C4A7E0;
+}
+
+.card:has(.goals-title)::before {
+    content: "TODAY.EXE";
+    background-color: #F6C8D9;
+}
+
+
+/* ========================================
+   4. 최소화 / 최대화 / 닫기 장식
+======================================== */
+
+.card:has(.growth-title)::after,
+.card:has(.goals-title)::after {
+    content: "";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    width: 58px;
+    height: 18px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 18' shape-rendering='crispEdges'%3E%3Cg fill='%23F4E6FC' stroke='%23493449' stroke-width='2'%3E%3Crect x='1' y='1' width='16' height='16'/%3E%3Crect x='21' y='1' width='16' height='16'/%3E%3Crect x='41' y='1' width='16' height='16'/%3E%3C/g%3E%3Cpath d='M3 15V3H15M23 15V3H35M43 15V3H55' stroke='%23FFFFFF' fill='none'/%3E%3Cpath d='M5 12H13M25 5H33V13H25ZM45 5L53 13M53 5L45 13' stroke='%23493449' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   5. 픽셀아트 제목 아이콘
+======================================== */
+
+.growth-title,
+.goals-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #493449;
+    font-weight: bold;
+}
+
+.growth-title::before,
+.goals-title::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+
+    image-rendering: pixelated;
+}
+
+/* 나의 성장 - 픽셀 별 */
+
+.growth-title::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M7 0H9V3H10V6H13V7H16V9H13V10H10V13H9V16H7V13H6V10H3V9H0V7H3V6H6V3H7Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H9V7H13V9H9V13H7V9H3V7H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M7 6H9V8H7Z'/%3E%3C/svg%3E");
+}
+
+/* 오늘의 목표 - 픽셀 책 */
+
+.goals-title::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M1 2H7V3H9V2H15V14H9V15H7V14H1Z'/%3E%3Cpath fill='%23F6B4D1' d='M2 3H6V4H7V13H6V12H2Z'/%3E%3Cpath fill='%23D8C5F0' d='M9 4H10V3H14V12H10V13H9Z'/%3E%3Cpath fill='%23A875AF' d='M3 5H6V6H3ZM3 8H6V9H3ZM10 5H13V6H10ZM10 8H13V9H10Z'/%3E%3C/svg%3E");
+}
+
+
+/* ========================================
+   6. 경험치 게이지
+======================================== */
+
+.exp-bar {
+    height: 16px;
+
+    background-color: #E9F0FE;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+}
+
+.exp-progress {
+    height: 100%;
+    border-radius: 0;
+
+    background: repeating-linear-gradient(
+        90deg,
+        #E995B9 0px,
+        #E995B9 9px,
+        #F6C8D9 9px,
+        #F6C8D9 11px
+    );
+}
+
+.exp-text {
+    color: #493449;
+    font-weight: bold;
+}
+
+.next-level {
+    color: #795C79;
+}
+
+
+/* ========================================
+   7. 공부 시작하기 버튼
+======================================== */
+
+.card:has(.goals-title) .start-btn {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.card:has(.goals-title) .start-btn:hover {
+    background-color: #FFD2E7;
+}
+
+.card:has(.goals-title) .start-btn:active {
+    transform: translate(2px, 2px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+
+.growth-title,
+.goals-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    letter-spacing: -0.3px;
 }
