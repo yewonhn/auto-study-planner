@@ -911,3 +911,1047 @@
     }
 
 }
+
+
+/* ========================================
+   FocusGrow - Retro Community Board
+======================================== */
+
+
+/* ========================================
+   1. 메인 프로그램 창
+======================================== */
+
+#boardPage {
+    position: relative;
+    box-sizing: border-box;
+
+    padding: 46px 18px 24px;
+
+    background-color: #FFF4FA;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        4px 4px 0 #493449,
+        6px 6px 0 #B391BD;
+}
+
+
+/* 메인 프로그램 제목 */
+
+#boardPage::before {
+    content: "♡ COMMUNITY.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 32px;
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background-color: #C4A7E0;
+    border-bottom: 3px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        inset -2px -2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+
+/* 프로그램 창 제어 장식 */
+
+#boardPage::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 6px;
+    right: 8px;
+
+    padding: 1px 5px;
+
+    background-color: #FFF4FA;
+    border: 2px solid #493449;
+
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 주소 표시줄 */
+
+#boardPage .board-addressbar {
+    margin-bottom: 24px;
+    padding: 8px 10px;
+
+    background-color: #FFFAFD;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+
+    font-family: monospace;
+    font-size: 11px;
+    color: #493449;
+}
+
+
+/* ========================================
+   2. 게시판 제목
+======================================== */
+
+#boardPage .board-header h2 {
+    margin-bottom: 12px;
+
+    font-size: 22px;
+    font-weight: bold;
+    color: #493449;
+}
+
+#boardPage .board-header p {
+    margin-bottom: 24px;
+
+    font-size: 13px;
+    line-height: 1.7;
+    color: #795C79;
+}
+
+
+/* ========================================
+   3. 내부 레트로 팝업창
+======================================== */
+
+#boardPage .board-retro-window {
+    position: relative;
+
+    box-sizing: border-box;
+
+    padding: 44px 14px 16px;
+    margin-bottom: 24px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+
+/* 내부 창 제목 */
+
+#boardPage .board-retro-window::before {
+    content: attr(data-window-title);
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    text-align: left;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+
+/* 내부 창 제어 장식 */
+
+#boardPage .board-retro-window::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 핑크색 내부 창 */
+
+#boardPage .board-retro-pink::before {
+    background-color: #F6B4D1;
+}
+
+
+/* ========================================
+   4. 현재 사용자 계급
+======================================== */
+
+#boardPage .board-grade-info {
+    padding: 14px;
+
+    background-color: #E9F0FE;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+#boardPage .board-grade-info span {
+    color: #493449;
+}
+
+#boardPage #boardCurrentGrade {
+    padding: 5px 8px;
+
+    background-color: #C6DDF6;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+/* 성인 계급 */
+
+#boardPage #boardCurrentGrade[data-grade="ADULT"] {
+    background-color: #D8C5F0;
+}
+
+
+/* 접근 권한 안내 */
+
+#boardPage .board-access-notice {
+    padding: 12px;
+    margin-bottom: 16px;
+
+    background-color: #EEE3F7;
+    color: #795C79;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+}
+
+#boardPage .board-access-notice:empty {
+    display: none;
+}
+
+
+/* ========================================
+   5. 계급별 게시판 선택
+======================================== */
+
+#boardPage .board-grade-tabs {
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+#boardPage .board-grade-tab {
+    background-color: #FFFAFD;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+
+/* 선택된 계급 게시판 */
+
+#boardPage .board-grade-tab.active {
+    background-color: #D8C5F0;
+    color: #493449;
+
+    border-color: #493449;
+
+    box-shadow:
+        inset 3px 3px 0 #F8F0FF,
+        inset -3px -3px 0 #AF92D0,
+        3px 3px 0 #493449;
+}
+
+#boardPage .board-grade-tab:hover:not(:disabled) {
+    background-color: #EAD9FF;
+    border-color: #493449;
+}
+
+
+/* ========================================
+   6. 게시판 카테고리
+======================================== */
+
+#boardPage .board-category {
+    gap: 14px;
+}
+
+#boardPage .board-category-btn {
+    position: relative;
+
+    box-sizing: border-box;
+
+    padding: 16px 12px;
+
+    background-color: #FFFAFD;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+
+/* 선택된 카테고리 */
+
+#boardPage .board-category-btn.active {
+    padding-right: 28px;
+
+    background-color: #D8C5F0;
+
+    border-color: #493449;
+
+    box-shadow:
+        inset 3px 3px 0 #F8F0FF,
+        inset -3px -3px 0 #B391BD,
+        3px 3px 0 #493449;
+}
+
+
+/* 선택 표시 화살표 */
+
+#boardPage .board-category-btn.active::after {
+    content: "▶";
+
+    position: absolute;
+
+    top: 50%;
+    right: 9px;
+
+    transform: translateY(-50%);
+
+    font-size: 12px;
+    color: #493449;
+}
+
+
+/* 마우스 올렸을 때 */
+
+#boardPage .board-category-btn:hover:not(:disabled) {
+    background-color: #E9DCF6;
+    border-color: #493449;
+}
+
+
+/* 카테고리 설명 */
+
+#boardPage .board-info strong {
+    color: #493449;
+    font-size: 15px;
+}
+
+#boardPage .board-info small {
+    color: #795C79;
+    font-size: 12px;
+}
+
+
+/* ========================================
+   7. 픽셀 아이콘 공통
+======================================== */
+
+#boardPage .board-pixel-chat::before,
+#boardPage .board-pixel-trophy::before,
+#boardPage .board-pixel-sprout::before,
+#boardPage .board-pixel-document::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 28px;
+    height: 28px;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+    vertical-align: middle;
+}
+
+#boardPage .board-header .board-pixel-chat::before {
+    margin-right: 8px;
+}
+
+#boardPage .board-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    flex-shrink: 0;
+}
+
+
+/* 픽셀 말풍선 */
+
+#boardPage .board-pixel-chat::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M3 2H21V4H23V16H21V18H10V20H7V23H3V16H1V4H3Z'/%3E%3Cpath fill='%23F6B4D1' d='M4 4H20V6H21V15H19V16H9V18H5V14H3V6H4Z'/%3E%3Cpath fill='%23FFF4FA' d='M5 5H19V7H5Z'/%3E%3Cpath fill='%23493449' d='M6 9H8V11H6ZM11 9H13V11H11ZM16 9H18V11H16Z'/%3E%3C/svg%3E");
+}
+
+
+/* 픽셀 트로피 */
+
+#boardPage .board-pixel-trophy::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M5 1H19V3H23V11H19V14H15V19H19V23H5V19H9V14H5V11H1V3H5Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H17V12H14V14H10V12H7ZM3 5H5V9H3ZM19 5H21V9H19ZM11 14H13V20H11ZM7 20H17V21H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M8 4H10V10H8Z'/%3E%3C/svg%3E");
+}
+
+
+/* 픽셀 새싹 */
+
+#boardPage .board-pixel-sprout::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M2 2H10V4H13V7H16V3H23V10H21V13H14V18H19V23H5V18H10V12H5V10H2Z'/%3E%3Cpath fill='%23B7D8B2' d='M4 4H9V6H11V10H6V8H4ZM15 8H18V5H21V9H19V11H15ZM11 11H13V19H11Z'/%3E%3Cpath fill='%23D8A4AD' d='M7 20H17V21H7Z'/%3E%3C/svg%3E");
+}
+
+
+/* 픽셀 문서 */
+
+#boardPage .board-pixel-document::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M3 1H15V3H17V5H20V23H3Z'/%3E%3Cpath fill='%23FFFAFD' d='M5 3H13V8H18V21H5Z'/%3E%3Cpath fill='%23D8C5F0' d='M7 10H16V12H7ZM7 14H14V16H7ZM7 18H12V20H7Z'/%3E%3Cpath fill='%23493449' d='M9 17L19 7L23 11L13 21H9Z'/%3E%3Cpath fill='%23F6B4D1' d='M11 17L19 9L21 11L13 19H11Z'/%3E%3C/svg%3E");
+}
+
+#boardPage .board-empty .board-pixel-document::before {
+    width: 44px;
+    height: 44px;
+}
+
+
+/* ========================================
+   8. 게시글 목록 상단
+======================================== */
+
+#boardPage .board-list-header {
+    padding-top: 0;
+    padding-bottom: 16px;
+
+    margin-bottom: 16px;
+
+    border-top: none;
+    border-bottom: 1px solid #B391BD;
+}
+
+#boardPage .board-list-header h3 {
+    color: #493449;
+    font-size: 17px;
+}
+
+#boardPage .board-list-header span {
+    color: #795C79;
+}
+
+
+/* ========================================
+   9. 공통 입체 버튼
+======================================== */
+
+#boardPage .board-write-btn,
+#boardPage .board-back-home-btn,
+#boardPage .board-submit-btn,
+#boardPage .board-cancel-btn,
+#boardPage .board-edit-btn,
+#boardPage .board-delete-btn,
+#boardPage .board-list-btn,
+#boardPage .board-comment-submit-btn {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 2px 2px 0 #FFEAF4,
+        inset -2px -2px 0 #D785B0,
+        3px 3px 0 #493449;
+}
+
+
+/* 취소, 목록, 수정 버튼 */
+
+#boardPage .board-cancel-btn,
+#boardPage .board-list-btn,
+#boardPage .board-edit-btn {
+    background-color: #D8C5F0;
+
+    box-shadow:
+        inset 2px 2px 0 #F8F0FF,
+        inset -2px -2px 0 #AF92D0,
+        3px 3px 0 #493449;
+}
+
+
+/* 삭제 버튼 */
+
+#boardPage .board-delete-btn {
+    background-color: #F9DFE8;
+    color: #A34F69;
+}
+
+
+/* 마우스 올렸을 때 */
+
+#boardPage .board-write-btn:hover:not(:disabled),
+#boardPage .board-back-home-btn:hover:not(:disabled),
+#boardPage .board-submit-btn:hover:not(:disabled),
+#boardPage .board-comment-submit-btn:hover:not(:disabled) {
+    background-color: #FFD2E7;
+}
+
+
+/* 버튼 클릭 효과 */
+
+#boardPage .board-write-btn:active:not(:disabled),
+#boardPage .board-grade-tab:active:not(:disabled),
+#boardPage .board-category-btn:active:not(:disabled),
+#boardPage .board-submit-btn:active:not(:disabled),
+#boardPage .board-cancel-btn:active:not(:disabled),
+#boardPage .board-edit-btn:active:not(:disabled),
+#boardPage .board-delete-btn:active:not(:disabled),
+#boardPage .board-list-btn:active:not(:disabled),
+#boardPage .board-back-home-btn:active:not(:disabled),
+#boardPage .board-comment-submit-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+
+/* ========================================
+   10. 게시글 목록
+======================================== */
+
+#boardPage .board-post-list {
+    gap: 14px;
+}
+
+#boardPage .board-post-item {
+    box-sizing: border-box;
+
+    background-color: #FFFAFD;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+#boardPage .board-post-item:hover {
+    border-color: #493449;
+    background-color: #FFF4FA;
+}
+
+#boardPage .board-post-title {
+    color: #493449;
+    font-weight: bold;
+}
+
+#boardPage .board-post-title:hover {
+    color: #925277;
+}
+
+#boardPage .board-post-preview {
+    color: #795C79;
+}
+
+#boardPage .board-post-meta {
+    padding-top: 10px;
+
+    border-top: 1px solid #D8C5F0;
+
+    color: #795C79;
+}
+
+
+/* 작성자 계급 배지 */
+
+#boardPage .board-author-grade {
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        1px 1px 0 #B391BD;
+}
+
+#boardPage .board-author-grade[data-grade="CHILD"] {
+    background-color: #C6DDF6;
+    color: #493449;
+}
+
+#boardPage .board-author-grade[data-grade="ADULT"] {
+    background-color: #D8C5F0;
+    color: #493449;
+}
+
+
+/* ========================================
+   11. 등록된 게시글이 없을 때
+======================================== */
+
+#boardPage .board-empty {
+    padding: 30px 12px;
+
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+}
+
+#boardPage .board-empty strong {
+    color: #493449;
+}
+
+#boardPage .board-empty p {
+    color: #795C79;
+}
+
+
+/* ========================================
+   12. 아기 단계 접근 제한
+======================================== */
+
+#boardPage .board-locked {
+    background-color: #FFF4FA;
+}
+
+#boardPage .board-lock-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 72px;
+    height: 72px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #D8C5F0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+
+/* 픽셀 자물쇠 */
+
+#boardPage .board-lock-icon::before {
+    content: "";
+
+    display: block;
+
+    width: 44px;
+    height: 44px;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M7 1H17V3H19V10H22V23H2V10H5V3H7Z'/%3E%3Cpath fill='%23D8C5F0' d='M8 3H16V5H17V10H14V6H10V10H7V5H8Z'/%3E%3Cpath fill='%23FFE7A1' d='M4 12H20V21H4Z'/%3E%3Cpath fill='%23493449' d='M10 14H14V17H13V20H11V17H10Z'/%3E%3Cpath fill='%23FFFFFF' d='M5 13H8V15H5Z'/%3E%3C/svg%3E");
+}
+
+#boardPage .board-locked h3 {
+    color: #493449;
+}
+
+#boardPage .board-lock-description {
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+}
+
+
+/* ========================================
+   13. 게시글 작성 및 수정 화면
+======================================== */
+
+#boardPage .board-write-form {
+    position: relative;
+
+    padding: 42px 14px 18px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #B391BD;
+}
+
+
+/* 게시글 편집 프로그램 제목 */
+
+#boardPage .board-write-form::before {
+    content: "POST EDITOR.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    pointer-events: none;
+}
+
+#boardPage .board-write-form h3 {
+    color: #493449;
+}
+
+#boardPage .board-write-target {
+    background-color: #E9DCF6;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+}
+
+#boardPage .board-form-group label {
+    color: #493449;
+}
+
+
+/* ========================================
+   14. 게시글 및 댓글 입력창
+======================================== */
+
+#boardPage .board-write-form input:not([type="checkbox"]):not([type="radio"]),
+#boardPage .board-write-form textarea,
+#boardPage .board-comment-form textarea {
+    background-color: #E9F0FE;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3,
+        inset -2px -2px 0 #FFFFFF;
+}
+
+#boardPage .board-write-form input::placeholder,
+#boardPage .board-write-form textarea::placeholder,
+#boardPage .board-comment-form textarea::placeholder {
+    color: #927D93;
+}
+
+#boardPage .board-write-form input:focus,
+#boardPage .board-write-form textarea:focus,
+#boardPage .board-comment-form textarea:focus {
+    outline: 2px solid #C4A7E0;
+    outline-offset: 1px;
+}
+
+
+/* ========================================
+   15. 게시글 상세 조회
+======================================== */
+
+#boardPage .board-post-detail {
+    position: relative;
+
+    padding: 42px 14px 18px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #B391BD;
+}
+
+#boardPage .board-post-detail::before {
+    content: "POST VIEWER.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    pointer-events: none;
+}
+
+#boardPage .board-detail-category {
+    color: #925277;
+}
+
+#boardPage .board-detail-title {
+    color: #493449;
+}
+
+#boardPage .board-detail-content {
+    color: #493449;
+    border-top-color: #B391BD;
+}
+
+
+/* ========================================
+   16. 댓글 영역
+======================================== */
+
+#boardPage .board-comments {
+    position: relative;
+
+    padding: 42px 12px 16px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+}
+
+#boardPage .board-comments::before {
+    content: "COMMENTS.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #F6B4D1;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    pointer-events: none;
+}
+
+#boardPage .board-comments h4 {
+    color: #493449;
+}
+
+#boardPage .board-comment-list {
+    gap: 12px;
+}
+
+#boardPage .board-comment-item {
+    padding: 12px;
+
+    background-color: #E9F0FE;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        2px 2px 0 #B391BD;
+}
+
+#boardPage .board-comment-item:nth-child(even) {
+    background-color: #E9DCF6;
+}
+
+#boardPage .board-comment-content {
+    color: #493449;
+}
+
+#boardPage .board-comment-empty {
+    background-color: #EEE3F7;
+
+    border: 1px dashed #B391BD;
+
+    color: #795C79;
+}
+
+#boardPage .board-comment-delete-btn {
+    background-color: #F9DFE8;
+    color: #A34F69;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+}
+
+
+/* ========================================
+   17. 로컬 테스트 안내
+======================================== */
+
+#boardPage .board-local-notice {
+    background-color: #EEE3F7;
+
+    border: 1px dashed #B391BD;
+    border-radius: 0;
+
+    color: #795C79;
+}
+
+
+/* ========================================
+   18. 작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    #boardPage {
+        padding: 46px 14px 20px;
+    }
+
+    #boardPage .board-header h2 {
+        font-size: 19px;
+    }
+
+    #boardPage .board-retro-window {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #boardPage .board-category-btn {
+        gap: 10px;
+        padding: 14px 10px;
+    }
+
+    #boardPage .board-category-btn.active {
+        padding-right: 24px;
+    }
+
+    #boardPage .board-info strong {
+        font-size: 14px;
+    }
+
+    #boardPage .board-info small {
+        font-size: 11px;
+    }
+
+    #boardPage .board-icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    #boardPage .board-grade-tab {
+        font-size: 11px;
+    }
+
+    #boardPage .board-write-btn {
+        font-size: 11px;
+        padding: 10px 8px;
+    }
+
+}
+
+
+/* ========================================
+   19. 접근성 및 숨김 상태 유지
+======================================== */
+
+#boardPage button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#boardPage button:focus-visible {
+    outline: 2px solid #A875AF;
+    outline-offset: 3px;
+}
+
+#boardPage[hidden],
+#boardPage [hidden] {
+    display: none !important;
+}
+

@@ -6,6 +6,12 @@
 <section class="card my-page"
          id="myPage" hidden>
 
+    <!-- 주소 표시줄 -->
+    <div class="mypage-addressbar">
+        ▣ focusgrow / my-profile
+    </div>
+
+
     <!-- 마이페이지 상단 영역 -->
     <div class="mypage-header">
 
@@ -17,44 +23,93 @@
 
         </button>
 
-        <h2>마이페이지</h2>
-
-        <p>나의 성장 기록을 확인해 보세요.</p>
-
     </div>
 
 
-    <!-- 사용자 프로필 -->
-    <div class="mypage-profile">
+    <!-- ========================================
+         사용자 프로필
+    ======================================== -->
 
-        <!-- 프로필 캐릭터 -->
-        <img
-            src="assets/pixel/character_idle.png"
-            alt="프로필 캐릭터"
-            class="mypage-character"
-        >
+    <div class="mypage-profile mypage-retro-window mypage-retro-pink"
+         data-window-title="CHARACTER PROFILE.EXE">
+
+        <!-- 계급별 프로필 캐릭터 -->
+
+        <div class="mypage-avatar-frame"
+             id="mypageAvatarFrame">
+
+            <!-- 계급 이미지 -->
+            <img
+                id="mypageCharacterImage"
+                alt="계급별 프로필 캐릭터"
+                class="mypage-character"
+                hidden
+            >
+
+            <!-- 이미지 미등록 시 기본 이모티콘 -->
+            <span class="mypage-avatar-emoji"
+                  id="mypageAvatarEmoji"
+                  role="img"
+                  aria-label="기본 캐릭터">
+
+                🌱
+
+            </span>
+
+        </div>
+
+
+        <!-- 현재 학습 계급 -->
+
+        <div class="mypage-rank-badge"
+             id="mypageRankBadge">
+
+            미분류
+
+        </div>
+
 
         <!-- 사용자 닉네임 -->
+
         <h3 id="mypageNickname">
+
             FocusGrow 사용자
+
         </h3>
 
+
         <!-- 사용자 성장 레벨 -->
-        <p class="mypage-level" id="mypageLevel">
+
+        <p class="mypage-level"
+           id="mypageLevel">
+
             Lv.1 새싹
+
         </p>
 
+
+        <!-- 경험치 제목 -->
+
+        <div class="mypage-exp-label">
+
+            EXPERIENCE POINT
+
+        </div>
+
+
         <!-- 경험치 게이지 -->
+
         <div class="mypage-exp-bar">
 
-            <div
-                class="mypage-exp-progress"
-                id="mypageExpProgress">
+            <div class="mypage-exp-progress"
+                 id="mypageExpProgress">
             </div>
 
         </div>
 
+
         <!-- 현재 경험치 -->
+
         <p class="mypage-exp-text"
            id="mypageExpText">
 
@@ -65,48 +120,62 @@
     </div>
 
 
-    <!-- 누적 공부 통계 -->
-    <div class="mypage-stats">
+    <!-- ========================================
+         누적 공부 통계
+    ======================================== -->
 
-        <div class="mypage-stat">
+    <div class="mypage-retro-window"
+         data-window-title="STUDY STATUS.EXE">
 
-            <span>누적 공부 시간</span>
+        <div class="mypage-stats">
 
-            <strong id="mypageTotalTime">
-                0분
-            </strong>
+            <!-- 누적 공부 시간 -->
 
-        </div>
+            <div class="mypage-stat">
 
-        <div class="mypage-stat">
+                <span>누적 공부 시간</span>
 
-            <span>완료한 목표</span>
+                <strong id="mypageTotalTime">
+                    0분
+                </strong>
 
-            <strong id="mypageCompletedGoals">
-                0개
-            </strong>
+            </div>
+
+
+            <!-- 완료한 목표 -->
+
+            <div class="mypage-stat">
+
+                <span>완료한 목표</span>
+
+                <strong id="mypageCompletedGoals">
+                    0개
+                </strong>
+
+            </div>
 
         </div>
 
     </div>
 
 
-    <!-- 프로필 관리 메뉴 -->
+    <!-- ========================================
+         프로필 관리 메뉴
+    ======================================== -->
+
     <div class="mypage-actions">
 
-        <button
-            type="button"
-            id="editProfileBtn"
-            class="mypage-edit-btn">
+        <button type="button"
+                id="editProfileBtn"
+                class="mypage-edit-btn">
 
             프로필 수정
 
         </button>
 
-        <button
-            type="button"
-            id="logoutBtn"
-            class="mypage-logout-btn">
+        <button type="button"
+                id="logoutBtn"
+                class="mypage-logout-btn">
 
             로그아웃
 

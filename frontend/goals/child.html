@@ -6,33 +6,29 @@
 <section class="card goal-page"
          id="childGoalPage" hidden>
 
+    <!-- 주소 표시줄 -->
+    <div class="baby-addressbar">
+        ▣ focusgrow / child-goal
+    </div>
+
+
     <!-- 계급별 목표 설정 안내 -->
     <div class="grade-goal-header">
 
         <span class="study-rank-badge" data-rank="child">
-            🧒 어린이
+            CHILD · 어린이
         </span>
-
-        <h2 class="card-title">
-            🎯 목표 설정
-        </h2>
-
-        <p class="goal-description">
-            과목별로 하나씩 학습 목표를 세워 보세요!
-        </p>
 
     </div>
 
 
     <!-- 목표 등록 안내 -->
-    <div class="grade-goal-notice">
+    <div class="grade-goal-notice baby-retro-window baby-retro-pink"
+         data-window-title="SUBJECT QUEST.EXE">
 
-        <strong>🌱 과목별 학습 목표</strong>
-
-        <p>
-            여러 과목을 공부할 수 있어요.
-            과목마다 하나의 목표를 설정해 보세요.
-        </p>
+        <strong class="baby-pixel-star">
+            과목별 학습 목표
+        </strong>
 
         <div class="goal-limit">
 
@@ -140,9 +136,8 @@
 
 
         <!-- 공부 기간 선택 -->
-        <div class="plan-date-box">
-
-            <h3>공부 기간 선택</h3>
+        <div class="plan-date-box baby-retro-window"
+             data-window-title="CALENDAR.EXE">
 
             <p>
                 시작일과 종료일을 선택해 주세요.
@@ -179,9 +174,10 @@
         </div>
 
 
-        <!-- 기존 제외 날짜 달력 -->
-        <div class="plan-calendar-box">
-            <div class="plan-calendar-box">
+        <!-- 제외 날짜 달력 -->
+        <!-- React 공통 달력 -->
+        <div class="plan-calendar-box baby-retro-window baby-retro-pink"
+             data-window-title="DAY OFF.EXE">
 
             <h3>제외할 날짜</h3>
 
@@ -193,15 +189,14 @@
 
 
         <!-- 자동 학습량 배분 -->
-        <div class="plan-summary">
+        <div class="plan-summary baby-retro-window"
+             data-window-title="AUTO PLAN.EXE">
 
-            <h3>🌱 학습량 자동 배분</h3>
+            <h3 class="baby-pixel-star">
+                학습량 자동 배분
+            </h3>
 
-            <strong id="childDailyAmount">
-
-                학습량과 날짜를 입력해 주세요.
-
-            </strong>
+            <strong id="childDailyAmount" hidden></strong>
 
             <div class="plan-summary-row">
 
@@ -214,8 +209,6 @@
             </div>
 
             <div class="plan-summary-row">
-
-                <span>제외 날짜</span>
 
                 <span id="childExcludedDays">
                     0일
@@ -237,7 +230,8 @@
 
 
         <!-- 날짜별 학습 계획 -->
-        <div class="plan-preview">
+        <div class="plan-preview baby-retro-window baby-retro-pink"
+             data-window-title="SCHEDULE.EXE">
 
             <h3>날짜별 학습 계획</h3>
 
@@ -255,7 +249,7 @@
                 class="start-btn"
                 id="childGoalSaveBtn">
 
-            학습 계획 저장
+            SAVE
 
         </button>
 
@@ -278,23 +272,26 @@
 
     <div id="childMyPlansSection" hidden>
 
-        <div class="my-plans-header">
+        <div class="baby-retro-window"
+             data-window-title="MY PLANS.EXE">
 
-            <h3>과목별 학습 계획</h3>
+            <div class="my-plans-header">
 
-            <span id="childSavedPlanCount">
+                <h3>과목별 학습 계획</h3>
 
-                총 0개
+                <span id="childSavedPlanCount">
+                    총 0개
+                </span>
 
-            </span>
-
-        </div>
+            </div>
 
 
-        <!-- 저장된 과목별 학습 계획 -->
-        <div id="childSavedPlanList">
+            <!-- 저장된 과목별 학습 계획 -->
+            <div id="childSavedPlanList">
 
-            <!-- JavaScript에서 학습 계획 생성 -->
+                <!-- JavaScript에서 학습 계획 생성 -->
+
+            </div>
 
         </div>
 

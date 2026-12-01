@@ -6,33 +6,32 @@
 <section class="card board-page"
          id="boardPage" hidden>
 
+    <!-- 주소 표시줄 -->
+    <div class="board-addressbar">
+        ▣ focusgrow / community
+    </div>
 
-    <!-- ========================================
-         1. 게시판 상단 영역
-    ======================================== -->
 
+    <!-- 게시판 상단 영역 -->
     <div class="board-header">
 
-        <h2>💬 커뮤니티 게시판</h2>
-
-        <p>
-            함께 공부하고 서로 응원해 보세요.
-        </p>
+        <h2 class="board-pixel-chat">
+            커뮤니티 게시판
+        </h2>
 
     </div>
 
 
     <!-- ========================================
-         2. 아기 단계 접근 제한
+         아기 단계 접근 제한
     ======================================== -->
 
-    <div class="board-locked"
+    <div class="board-locked board-retro-window board-retro-pink"
          id="boardLocked"
+         data-window-title="LOCKED.EXE"
          hidden>
 
-        <div class="board-lock-icon">
-            🔒
-        </div>
+        <div class="board-lock-icon"></div>
 
         <h3>아직 게시판을 이용할 수 없어요!</h3>
 
@@ -42,7 +41,7 @@
         </p>
 
         <p class="board-lock-description">
-            🌱 작은 목표부터 차근차근 도전해 보세요.
+            작은 목표부터 차근차근 도전해 보세요.
         </p>
 
         <button type="button"
@@ -57,72 +56,72 @@
 
 
     <!-- ========================================
-         3. 게시판 이용 가능 영역
+         게시판 이용 가능 영역
     ======================================== -->
 
     <div id="boardContent" hidden>
 
 
-        <!-- 현재 사용자 계급 -->
+        <!-- 현재 학습 단계 및 이용 권한 -->
 
-        <div class="board-grade-info">
+        <div class="board-retro-window board-retro-pink"
+             data-window-title="ACCESS STATUS.EXE">
 
-            <span>현재 학습 단계</span>
+            <div class="board-grade-info">
 
-            <strong id="boardCurrentGrade">
-                -
-            </strong>
+                <span>현재 학습 단계</span>
 
-        </div>
+                <strong id="boardCurrentGrade">
+                    -
+                </strong>
+
+            </div>
 
 
-        <!-- 계급별 이용 권한 안내 -->
+            <!-- 계급별 이용 권한 안내 -->
 
-        <div class="board-access-notice"
-             id="boardAccessNotice">
+            <div class="board-access-notice"
+                 id="boardAccessNotice">
+
+            </div>
+
+
+            <!-- 계급별 게시판 선택 -->
+
+            <div class="board-grade-tabs"
+                 id="boardGradeTabs">
+
+                <button type="button"
+                        class="board-grade-tab active"
+                        id="childBoardTab"
+                        data-grade="CHILD">
+
+                    🧒 어린이 게시판
+
+                </button>
+
+
+                <button type="button"
+                        class="board-grade-tab"
+                        id="adultBoardTab"
+                        data-grade="ADULT"
+                        hidden>
+
+                    🧑 성인 게시판
+
+                </button>
+
+            </div>
 
         </div>
 
 
         <!-- ========================================
-             4. 계급별 게시판 선택
+             게시판 카테고리
         ======================================== -->
 
-        <div class="board-grade-tabs"
-             id="boardGradeTabs">
-
-            <!-- 어린이 게시판 -->
-
-            <button type="button"
-                    class="board-grade-tab active"
-                    id="childBoardTab"
-                    data-grade="CHILD">
-
-                🧒 어린이 게시판
-
-            </button>
-
-
-            <!-- 성인 게시판 -->
-
-            <button type="button"
-                    class="board-grade-tab"
-                    id="adultBoardTab"
-                    data-grade="ADULT"
-                    hidden>
-
-                🧑 성인 게시판
-
-            </button>
-
-        </div>
-
-
-        <!-- ========================================
-             5. 게시판 카테고리
-        ======================================== -->
-
-        <div class="board-category">
+        <div class="board-category board-retro-window"
+             data-window-title="BOARD MENU.EXE">
 
 
             <!-- 자유게시판 -->
@@ -132,9 +131,8 @@
                     class="board-category-btn active"
                     data-category="FREE">
 
-                <span class="board-icon">
-                    💬
-                </span>
+                <span class="board-icon board-pixel-chat"
+                      aria-hidden="true"></span>
 
                 <span class="board-info">
 
@@ -156,9 +154,8 @@
                     class="board-category-btn"
                     data-category="SUCCESS">
 
-                <span class="board-icon">
-                    🏆
-                </span>
+                <span class="board-icon board-pixel-trophy"
+                      aria-hidden="true"></span>
 
                 <span class="board-info">
 
@@ -180,9 +177,8 @@
                     class="board-category-btn"
                     data-category="FAILURE">
 
-                <span class="board-icon">
-                    🌱
-                </span>
+                <span class="board-icon board-pixel-sprout"
+                      aria-hidden="true"></span>
 
                 <span class="board-info">
 
@@ -200,66 +196,71 @@
 
 
         <!-- ========================================
-             6. React 게시판 연결 영역
+             React 게시판 연결 영역
         ======================================== -->
 
-        <div id="boardReactMount">
+        <div class="board-retro-window board-retro-pink"
+             data-window-title="POST LIST.EXE">
+
+            <div id="boardReactMount">
 
 
-            <!-- 게시글 목록 상단 -->
+                <!-- 게시글 목록 상단 -->
 
-            <div class="board-list-header">
+                <div class="board-list-header">
 
-                <div>
+                    <div>
 
-                    <h3 id="boardListTitle">
-                        자유게시판
-                    </h3>
+                        <h3 id="boardListTitle">
+                            자유게시판
+                        </h3>
 
-                    <span id="boardPostCount">
-                        총 0개의 게시글
-                    </span>
+                        <span id="boardPostCount">
+                            총 0개의 게시글
+                        </span>
+
+                    </div>
+
+                    <button type="button"
+                            class="board-write-btn"
+                            id="boardWriteBtn">
+
+                        + 글 작성
+
+                    </button>
 
                 </div>
 
-                <button type="button"
-                        class="board-write-btn"
-                        id="boardWriteBtn">
 
-                    ✏️ 글 작성
+                <!-- 게시글 목록 -->
 
-                </button>
+                <div class="board-post-list"
+                     id="boardPostList">
 
-            </div>
+                </div>
 
 
-            <!-- 게시글 목록 -->
+                <!-- 게시글이 없을 때 -->
 
-            <div class="board-post-list"
-                 id="boardPostList">
+                <div class="board-empty"
+                     id="boardEmpty">
 
-            </div>
+                    <span class="board-pixel-document"
+                          aria-hidden="true"></span>
 
+                    <strong>
+                        아직 등록된 게시글이 없어요.
+                    </strong>
 
-            <!-- 게시글이 없을 때 -->
+                    <p>
+                        첫 번째 이야기를 작성해 보세요!
+                    </p>
 
-            <div class="board-empty"
-                 id="boardEmpty">
-
-                <span>📝</span>
-
-                <strong>
-                    아직 등록된 게시글이 없어요.
-                </strong>
-
-                <p>
-                    첫 번째 이야기를 작성해 보세요!
-                </p>
+                </div>
 
             </div>
 
         </div>
-
 
     </div>
 

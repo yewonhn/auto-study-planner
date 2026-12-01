@@ -5,21 +5,21 @@
 
 #assessmentPage,
 #assessmentResultPage {
-    --assessment-bg: #f4f6ee;
-    --assessment-card: #edf2e5;
-    --assessment-guide: #f1f4e9;
-    --assessment-border: #dce5d3;
-    --assessment-accent: #85a96d;
-    --assessment-primary: #789b65;
-    --assessment-hover: #658753;
-    --assessment-selected: #dfead5;
-    --assessment-disabled: #c7d1bf;
-    --assessment-text: #68765d;
+    --assessment-bg: #FFF4FA;
+    --assessment-card: #F6E4F0;
+    --assessment-guide: #E9DCF6;
+    --assessment-border: #493449;
+    --assessment-accent: #E995B9;
+    --assessment-primary: #F6B4D1;
+    --assessment-hover: #FFD2E7;
+    --assessment-selected: #D8C5F0;
+    --assessment-disabled: #C5B4CF;
+    --assessment-text: #795C79;
     --assessment-version: 3;
 
     width: 100%;
     padding: 24px 18px;
-    border-radius: var(--radius-xl);
+    border-radius: 0;
     background-color: var(--bg-input);
     color: var(--color-primary-dark);
 }
@@ -37,9 +37,9 @@
 .assessment-step {
     display: inline-block;
     padding: 7px 14px;
-    border-radius: var(--radius-pill);
-    background-color: #e8efdf;
-    color: #68865b;
+    border-radius: 0;
+    background-color: #D8C5F0;
+    color: #493449;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -60,12 +60,12 @@
 .assessment-header p {
     font-size: 14px;
     line-height: 1.8;
-    color: #887a69;
+    color: #795C79;
 }
 
 .assessment-guide {
     padding: 15px;
-    border-radius: 14px;
+    border-radius: 0;
     background-color: var(--assessment-guide);
     word-break: keep-all;
 }
@@ -78,7 +78,7 @@
 .assessment-progress-box {
     margin-bottom: 24px;
     padding: 16px;
-    border-radius: 16px;
+    border-radius: 0;
     background-color: var(--assessment-card);
 }
 
@@ -94,14 +94,14 @@
     width: 100%;
     height: 10px;
     overflow: hidden;
-    border-radius: var(--radius-pill);
+    border-radius: 0;
     background-color: var(--assessment-border);
 }
 
 .assessment-progress-fill {
     width: 0;
     height: 100%;
-    border-radius: var(--radius-pill);
+    border-radius: 0;
     background-color: var(--assessment-accent);
     transition: width var(--transition-normal);
 }
@@ -128,7 +128,7 @@
     margin: 0;
     padding: 18px 14px;
     border: 1px solid var(--assessment-border);
-    border-radius: var(--radius-lg);
+    border-radius: 0;
     background-color: var(--assessment-bg);
 }
 
@@ -165,12 +165,12 @@
     width: 100%;
     padding: 13px 14px;
 
-    border: 1px solid #e3e7da;
-    border-radius: var(--radius-md);
+    border: 1px solid #493449;
+    border-radius: 0;
     background-color: var(--bg-card);
 
     font-size: 14px;
-    color: #53634b;
+    color: #493449;
     text-align: left;
 
     cursor: pointer;
@@ -194,8 +194,8 @@
 
 #assessmentPage .assessment-option:hover,
 #assessmentPage .assessment-option:focus-within {
-    background-color: #edf3e5;
-    border-color: #91ad7e;
+    background-color: #F6E4F0;
+    border-color: #9878A5;
 }
 
 /* 선택 완료 */
@@ -219,7 +219,7 @@
     padding: 17px 14px;
 
     border: none;
-    border-radius: 14px;
+    border-radius: 0;
     background-color: var(--assessment-primary);
     color: var(--text-white);
 
@@ -234,7 +234,7 @@
 
 .assessment-submit-btn:disabled {
     background-color: var(--assessment-disabled);
-    color: #f8faf5;
+    color: #493449;
     cursor: not-allowed;
 }
 
@@ -251,13 +251,13 @@
 
 .assessment-notice {
     margin-top: 24px;
-    color: #938575;
+    color: #795C79;
     line-height: 1.8;
 }
 
 .assessment-source {
     display: block;
-    color: #789267;
+    color: #795C79;
     line-height: 1.6;
 }
 
@@ -268,8 +268,8 @@
 
 .assessment-result-card {
     padding: 28px 18px;
-    border: 1px solid #dbe5d1;
-    border-radius: var(--radius-pill);
+    border: 1px solid #493449;
+    border-radius: 0;
     background-color: var(--assessment-card);
     text-align: center;
 }
@@ -297,7 +297,7 @@
     margin: 20px 0;
     font-size: 25px;
     font-weight: bold;
-    color: #68865b;
+    color: #493449;
 }
 
 #assessmentResultDescription {
@@ -315,8 +315,8 @@
 .assessment-recommendation {
     margin-top: 20px;
     padding: 20px;
-    border: 1px solid #e0e5d5;
-    border-radius: var(--radius-lg);
+    border: 1px solid #493449;
+    border-radius: 0;
     background-color: var(--bg-card);
 }
 
@@ -329,7 +329,7 @@
     display: flex;
     justify-content: space-between;
     padding: 15px 0;
-    border-bottom: 1px solid #e0e5d5;
+    border-bottom: 1px solid #493449;
     font-size: 14px;
 }
 
@@ -363,8 +363,8 @@
 #assessmentNickname {
     width: 100%;
     padding: 15px;
-    border: 1px solid #d9e2d0;
-    border-radius: var(--radius-md);
+    border: 1px solid #493449;
+    border-radius: 0;
     background-color: var(--bg-card);
     color: var(--color-primary-dark);
     font-size: 14px;
@@ -384,4 +384,226 @@
     #assessmentPage .assessment-option {
         transition: none;
     }
+}
+
+/* Retro assessment window */
+#assessmentPage, #assessmentResultPage {
+    box-sizing: border-box;
+    background: #FFF4FA;
+    color: #493449;
+    border: 3px solid #493449;
+    box-shadow: inset 2px 2px #FFFFFF, 4px 4px #493449, 6px 6px #B391BD;
+}
+.assessment-titlebar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 5px; margin: -24px -18px 8px; padding: 8px;
+    background: #C4A7E0; border-bottom: 3px solid #493449;
+    font: 9px/1.5 'Press Start 2P', monospace;
+    box-shadow: inset 2px 2px #EEDFFF, inset -2px -2px #A387C3;
+}
+.assessment-window-controls { display: flex; gap: 3px; flex-shrink: 0; }
+.assessment-window-controls span { display: grid; place-items: center; width: 17px; height: 17px; background: #F6E4F0; border: 1px solid #493449; font: bold 12px monospace; box-shadow: inset 1px 1px white, inset -1px -1px #B391BD; }
+.assessment-addressbar { border: 1px solid #493449; background: #FFFFFF; padding: 6px; font: 10px monospace; margin-bottom: 24px; }
+.assessment-brand { font: 400 clamp(16px,5vw,24px)/1.6 'Press Start 2P', monospace; color: #FFE8F7; text-shadow: 2px 2px #493449, -1px -1px #493449, 1px -1px #493449, -1px 1px #493449, 4px 4px #B391BD; }
+.assessment-guide, .assessment-progress-box, .assessment-result-card, .assessment-recommendation { border: 2px solid #493449; box-shadow: 2px 2px #B391BD; }
+.assessment-progress-track { border: 2px solid #493449; background: #FFFFFF; height: 15px; }
+.assessment-progress-fill { background: repeating-linear-gradient(90deg,#E995B9 0 9px,#F6C8D9 9px 11px); }
+#assessmentPage .assessment-group-title { background: #F6C8D9; padding: 10px; border: 2px solid #493449; }
+#assessmentPage .assessment-question { border: 2px solid #493449; background: #FFF4FA; }
+#assessmentPage .assessment-option { border: 2px solid #493449; background: #FFFAFD; color: #493449; }
+#assessmentPage .assessment-option input { appearance: none; border: 2px solid #493449; border-radius: 0; background: white; cursor: pointer; }
+#assessmentPage .assessment-option input:checked { background: #A875AF; box-shadow: inset 0 0 0 3px white; }
+#assessmentPage .assessment-option input:focus-visible { outline: 2px solid #8D62AD; outline-offset: 2px; }
+#assessmentPage .assessment-option:has(input:checked) { background: #D8C5F0; border-color: #493449; color: #493449; }
+#assessmentNickname { background: #E9F0FE; border: 3px solid #493449; color: #493449; box-shadow: inset 3px 3px #DAC4E3, inset -2px -2px white; }
+#assessmentPage .assessment-submit-btn, #assessmentResultPage .assessment-submit-btn { border: 3px solid #493449; background: #F6B4D1; color: #493449; box-shadow: inset 3px 3px #FFEAF4, inset -3px -3px #D785B0, 4px 4px #493449; }
+#assessmentPage .assessment-submit-btn:hover:not(:disabled), #assessmentResultPage .assessment-submit-btn:hover:not(:disabled) { background: #FFD2E7; }
+#assessmentPage .assessment-submit-btn:disabled { opacity: .6; cursor: wait; }
+.assessment-notice { border-top: 1px solid #493449; padding-top: 15px; }
+
+
+
+/* ========================================
+   설문조사 내부 레트로 팝업창
+======================================== */
+
+.assessment-inner-window {
+    width: 100%;
+    box-sizing: border-box;
+
+    margin: 24px 0;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+
+/* 내부 창 제목 표시줄 */
+
+.inner-window-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 6px;
+    padding: 7px 9px;
+
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF4FA,
+        inset -2px -2px 0 #B391BD;
+}
+
+
+/* 학습 습관 창 - 핑크 */
+
+.habit-window .inner-window-titlebar {
+    background-color: #F6B4D1;
+}
+
+
+/* 체크리스트 창 - 라벤더 */
+
+.progress-window .inner-window-titlebar {
+    background-color: #C4A7E0;
+}
+
+
+/* 최소화 / 최대화 / 닫기 장식 */
+
+.inner-window-titlebar .assessment-window-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.inner-window-titlebar .assessment-window-controls span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 15px;
+    height: 15px;
+
+    box-sizing: border-box;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 10px;
+}
+
+
+/* 학습 습관 안내 내용 */
+
+.inner-window-body {
+    padding: 20px 12px 14px;
+
+    text-align: center;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+}
+
+.habit-window h2 {
+    margin: 0 0 14px;
+
+    font-size: 19px;
+    color: #493449;
+}
+
+.habit-window p {
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.habit-window .assessment-guide {
+    margin: 14px 0 0;
+    padding: 12px 10px;
+
+    background-color: #E9DCF6;
+
+    border: 1px solid #B391BD;
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+
+/* ========================================
+   체크리스트 진행률
+======================================== */
+
+.progress-window .assessment-progress-box {
+    margin: 0;
+    padding: 15px 14px;
+
+    background-color: #FFF4FA;
+
+    border: none;
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+.progress-window .assessment-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 12px;
+
+    font-size: 13px;
+    color: #493449;
+}
+
+
+/* 픽셀 게임 스타일 진행률 바 */
+
+.progress-window .assessment-progress-track {
+    height: 16px;
+
+    background-color: #E9F0FE;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+}
+
+.progress-window .assessment-progress-fill {
+    height: 100%;
+    border-radius: 0;
+
+    background: repeating-linear-gradient(
+        90deg,
+        #E995B9 0px,
+        #E995B9 9px,
+        #F6C8D9 9px,
+        #F6C8D9 11px
+    );
+}
+
+
+/* 설문조사 안내 문구 왼쪽 정렬 */
+
+#assessmentPage p.assessment-question-guide,
+#assessmentPage p.assessment-guide {
+    text-align: left;
 }

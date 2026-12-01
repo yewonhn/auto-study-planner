@@ -573,3 +573,858 @@
     }
 
 }
+
+
+/* ========================================
+   FocusGrow - Retro Study League
+======================================== */
+
+/* 1. 메인 프로그램 창 */
+
+.ranking-page {
+    position: relative;
+    box-sizing: border-box;
+
+    padding: 46px 18px 24px;
+
+    background-color: #FFF4FA;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        4px 4px 0 #493449,
+        6px 6px 0 #B391BD;
+}
+
+.ranking-page::before {
+    content: "♡ STUDY LEAGUE.EXE";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 32px;
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background-color: #C4A7E0;
+    border-bottom: 3px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        inset -2px -2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+.ranking-page::after {
+    content: "− □ ×";
+
+    position: absolute;
+    top: 6px;
+    right: 8px;
+
+    padding: 1px 5px;
+
+    background-color: #FFF4FA;
+    border: 2px solid #493449;
+
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 2. 주소 표시줄 */
+
+.ranking-page .ranking-addressbar {
+    margin-bottom: 24px;
+    padding: 8px 10px;
+
+    background-color: #FFFAFD;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow: inset 2px 2px 0 #DAC4E3;
+
+    font-family: monospace;
+    font-size: 11px;
+    color: #493449;
+}
+
+
+/* 3. 리그 제목 */
+
+.ranking-page .ranking-header h2 {
+    font-size: 22px;
+    color: #493449;
+}
+
+.ranking-page .ranking-header p {
+    color: #795C79;
+}
+
+
+/* 픽셀 트로피 아이콘 */
+
+.ranking-page {
+    --ranking-trophy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M5 1H19V3H23V11H19V14H15V19H19V23H5V19H9V14H5V11H1V3H5Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H17V12H14V14H10V12H7ZM3 5H5V9H3ZM19 5H21V9H19ZM11 14H13V20H11ZM7 20H17V21H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M8 4H10V10H8Z'/%3E%3C/svg%3E");
+}
+
+.ranking-page .ranking-pixel-trophy::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 26px;
+    height: 26px;
+    margin-right: 8px;
+
+    vertical-align: middle;
+
+    background-image: var(--ranking-trophy);
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+}
+
+
+/* 4. 내부 레트로 팝업창 */
+
+.ranking-page .ranking-retro-window {
+    position: relative;
+    box-sizing: border-box;
+
+    padding: 44px 14px 16px;
+    margin-bottom: 24px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+.ranking-page .ranking-retro-window::before {
+    content: attr(data-window-title);
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    box-shadow: inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+.ranking-page .ranking-retro-window::after {
+    content: "− □ ×";
+
+    position: absolute;
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+.ranking-page .ranking-retro-pink::before {
+    background-color: #F6B4D1;
+}
+
+
+/* 5. 통합 공부 리그 카드 */
+
+.ranking-page .ranking-my-league {
+    padding: 16px 12px;
+
+    background: #E9DCF6;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+.ranking-page .ranking-league-icon {
+    display: block;
+
+    width: 44px;
+    height: 44px;
+
+    font-size: 0;
+
+    background-image: var(--ranking-trophy);
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+}
+
+.ranking-page .ranking-league-info {
+    min-width: 0;
+}
+
+.ranking-page .ranking-league-info small {
+    color: #795C79;
+    font-family: monospace;
+    font-size: 11px;
+}
+
+.ranking-page .ranking-league-info strong {
+    color: #493449;
+    font-size: 19px;
+}
+
+
+/* 6. 참여 계급 배지 */
+
+.ranking-page .ranking-grade-group {
+    gap: 8px;
+}
+
+.ranking-page .ranking-grade {
+    padding: 5px 8px;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+    font-weight: bold;
+
+    box-shadow:
+        inset 1px 1px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+/* 아기 */
+
+.ranking-page .ranking-grade[data-grade="BABY"] {
+    background-color: #F6B4D1;
+    color: #493449;
+}
+
+/* 어린이 */
+
+.ranking-page .ranking-grade[data-grade="CHILD"] {
+    background-color: #C6DDF6;
+    color: #493449;
+}
+
+/* 성인 */
+
+.ranking-page .ranking-grade[data-grade="ADULT"] {
+    background-color: #D8C5F0;
+    color: #493449;
+}
+
+
+/* 7. 순위 산정 기준 안내 */
+
+.ranking-page .ranking-notice {
+    margin-bottom: 0;
+
+    padding: 12px;
+
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #795C79;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+}
+
+
+/* 8. 나의 순위 및 누적 공부 시간 */
+
+.ranking-page .ranking-my-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+    margin-bottom: 0;
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 0;
+}
+
+.ranking-page .ranking-my-stat {
+    min-width: 0;
+    padding: 16px 6px;
+
+    background-color: #E9F0FE;
+
+    border: 2px solid #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+.ranking-page .ranking-my-stat +
+.ranking-my-stat {
+    border-left: 2px solid #493449;
+}
+
+.ranking-page .ranking-my-stat span {
+    color: #795C79;
+    font-size: 12px;
+}
+
+.ranking-page .ranking-my-stat strong {
+    color: #493449;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+
+/* 9. TOP 10 목록 제목 */
+
+.ranking-page .ranking-list-header {
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #B391BD;
+}
+
+.ranking-page .ranking-list-header h3 {
+    color: #493449;
+    font-size: 17px;
+}
+
+.ranking-page .ranking-list-header span {
+    color: #795C79;
+}
+
+
+/* 10. 순위 목록 */
+
+.ranking-page .ranking-list {
+    gap: 14px;
+}
+
+.ranking-page .ranking-item {
+    box-sizing: border-box;
+
+    background-color: #FFFAFD;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+
+/* 순위 번호 */
+
+.ranking-page .ranking-position {
+    color: #493449;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* 1위 - 골드 */
+
+.ranking-page .ranking-item[data-rank="1"] {
+    background-color: #FFF0C4;
+    border-color: #493449;
+}
+
+.ranking-page .ranking-item[data-rank="1"]
+.ranking-position {
+    color: #98702D;
+}
+
+
+/* 2위 - 실버 블루 */
+
+.ranking-page .ranking-item[data-rank="2"] {
+    background-color: #E9F0FE;
+    border-color: #493449;
+}
+
+.ranking-page .ranking-item[data-rank="2"]
+.ranking-position {
+    color: #647A9C;
+}
+
+
+/* 3위 - 로즈 브론즈 */
+
+.ranking-page .ranking-item[data-rank="3"] {
+    background-color: #F9DFE8;
+    border-color: #493449;
+}
+
+.ranking-page .ranking-item[data-rank="3"]
+.ranking-position {
+    color: #A96F68;
+}
+
+
+/* 11. 사용자 캐릭터 */
+
+.ranking-page .ranking-avatar {
+    background-color: #D8C5F0;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+}
+
+.ranking-page .ranking-avatar img {
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+
+/* 12. 사용자 닉네임 및 공부 시간 */
+
+.ranking-page .ranking-nickname {
+    color: #493449;
+}
+
+.ranking-page .ranking-study-time {
+    color: #493449;
+    font-weight: bold;
+}
+
+
+/* 13. 본인 순위 강조 */
+
+.ranking-page .ranking-item.is-mine {
+    background-color: #E9DCF6;
+
+    border: 2px solid #493449;
+
+    box-shadow:
+        inset 4px 0 0 #D785B0,
+        3px 3px 0 #B391BD;
+}
+
+.ranking-page .ranking-me-label {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+}
+
+
+/* TOP 10 밖의 내 순위 */
+
+.ranking-page .ranking-my-outside {
+    border-top: 1px dashed #B391BD;
+}
+
+.ranking-page .ranking-my-outside-title {
+    color: #493449;
+}
+
+
+/* 14. 서버 미연결 및 로딩 상태 */
+
+.ranking-page .ranking-empty,
+.ranking-page .ranking-loading,
+.ranking-page .ranking-error {
+    padding: 30px 12px;
+
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #795C79;
+
+    box-shadow: inset 2px 2px 0 #DAC4E3;
+}
+
+.ranking-page .ranking-empty strong {
+    color: #493449;
+}
+
+.ranking-page .ranking-empty p {
+    color: #795C79;
+}
+
+
+/* 빈 목록 픽셀 트로피 */
+
+.ranking-page .ranking-empty > span:first-child {
+    display: block;
+
+    width: 42px;
+    height: 42px;
+
+    margin: 0 auto 18px;
+
+    font-size: 0;
+
+    background-image: var(--ranking-trophy);
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+}
+
+
+/* 서버 오류 */
+
+.ranking-page .ranking-error {
+    background-color: #F9DFE8;
+    color: #A34F69;
+}
+
+
+/* 15. 새로고침 버튼 */
+
+.ranking-page .ranking-refresh-area {
+    gap: 10px;
+}
+
+.ranking-page .ranking-updated-at {
+    color: #795C79;
+}
+
+.ranking-page .ranking-refresh-btn {
+    padding: 10px 12px;
+
+    background-color: #D8C5F0;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 2px 2px 0 #F8F0FF,
+        inset -2px -2px 0 #AF92D0,
+        3px 3px 0 #493449;
+}
+
+.ranking-page .ranking-refresh-btn:hover:not(:disabled) {
+    background-color: #EAD9FF;
+}
+
+.ranking-page .ranking-refresh-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+.ranking-page .ranking-refresh-btn:focus-visible {
+    outline: 2px solid #A875AF;
+    outline-offset: 3px;
+}
+
+
+/* 16. 로컬 테스트 안내 */
+
+.ranking-page .ranking-local-notice {
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #795C79;
+}
+
+
+/* 17. 모바일 대응 */
+
+@media (max-width: 360px) {
+
+    .ranking-page {
+        padding: 46px 14px 20px;
+    }
+
+    .ranking-page .ranking-retro-window {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .ranking-page .ranking-header h2 {
+        font-size: 19px;
+    }
+
+    .ranking-page .ranking-league-info strong {
+        font-size: 16px;
+    }
+
+    .ranking-page .ranking-my-stat strong {
+        font-size: 16px;
+    }
+
+    .ranking-page .ranking-item {
+        gap: 7px;
+        padding: 12px 8px;
+    }
+
+    .ranking-page .ranking-study-time {
+        font-size: 11px;
+    }
+
+    .ranking-page .ranking-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+}
+
+
+/* 18. 숨김 상태 유지 */
+
+.ranking-page[hidden],
+.ranking-page [hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   FocusGrow - React Ranking 추가 디자인
+======================================== */
+
+
+/* 나의 순위 프로그램 창 */
+
+#rankingPage .ranking-my-card {
+    position: relative;
+    box-sizing: border-box;
+
+    padding: 44px 12px 16px;
+    margin-bottom: 26px;
+
+    gap: 10px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+
+/* 나의 순위 제목 표시줄 */
+
+#rankingPage .ranking-my-card::before {
+    content: "MY RANK.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+
+/* 창 제어 장식 */
+
+#rankingPage .ranking-my-card::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   TOP 10 제목 표시줄
+======================================== */
+
+#rankingPage .ranking-list-header {
+    position: relative;
+
+    padding: 42px 12px 14px;
+    margin-bottom: 16px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #B391BD;
+}
+
+#rankingPage .ranking-list-header::before {
+    content: "TOP 10.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #F6B4D1;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    pointer-events: none;
+}
+
+#rankingPage .ranking-list-header::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   React 순위 결과 영역
+======================================== */
+
+#rankingPage .ranking-results,
+#rankingPage #leagueRankingMount {
+    min-width: 0;
+}
+
+
+/* 로딩 화면 */
+
+#rankingPage .ranking-loading {
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #EEE3F7;
+
+    box-shadow:
+        3px 3px 0 #B391BD;
+}
+
+
+/* ========================================
+   작은 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    #rankingPage .ranking-my-card {
+        padding: 44px 8px 14px;
+        gap: 8px;
+    }
+
+    #rankingPage .ranking-grade-group {
+        gap: 6px;
+    }
+
+    #rankingPage .ranking-grade-group
+    .ranking-grade {
+        padding: 5px 6px;
+        font-size: 10px;
+    }
+
+}
+

@@ -206,6 +206,18 @@
     FG.updateStudyRankDisplay = function () {
 
         const badge = $("homeStudyRank");
+        const nicknameLabel = $("homeNickname");
+
+        if (nicknameLabel) {
+            const nickname = FG.readText(
+                FG.storageKeys.nickname, ""
+            ).trim();
+
+            nicknameLabel.textContent = nickname;
+            nicknameLabel.title = nickname;
+            nicknameLabel.hidden = !nickname;
+        }
+
 
         if (!badge) return;
 
@@ -214,24 +226,138 @@
 
 
         if (!grade) {
-
             badge.textContent = "미분류";
-
             delete badge.dataset.rank;
-
             return;
 
         }
 
 
-        badge.textContent =
-
-            `${grade.character} ${grade.name}`;
-
-
+        badge.textContent = `${grade.character} ${grade.name}`;
         badge.dataset.rank = grade.rank;
 
     };
+
+
+// ========================================
+// 마이페이지 계급별 프로필 캐릭터
+// ========================================
+
+FG.updateMyPageAvatar = function () {
+
+    const grade = FG.getCurrentGradeSetting();
+
+    const image =
+        document.getElementById("mypageCharacterImage");
+
+    const emoji =
+        document.getElementById("mypageAvatarEmoji");
+
+    const badge =
+        document.getElementById("mypageRankBadge");
+
+    const frame =
+        document.getElementById("mypageAvatarFrame");
+
+
+    if (!image || !emoji || !badge || !frame) {
+        return;
+    }
+
+
+    // 계급별 캐릭터 설정
+    const avatarSettings = {
+
+        baby: {
+            emoji: "👶",
+            label: "BABY · 아기",
+            image: ""
+        },
+
+        child: {
+            emoji: "🧒",
+            label: "CHILD · 어린이",
+            image: ""
+        },
+
+        adult: {
+            emoji: "🧑",
+            label: "ADULT · 성인",
+            image: ""
+        }
+
+    };
+
+
+    // 현재 학습 계급 확인
+    const rank =
+        String(grade?.rank || FG.state.currentGrade || "")
+            .toLowerCase();
+
+
+    // 계급이 없는 경우 기본 캐릭터 표시
+    const avatar = avatarSettings[rank] || {
+        emoji: "🌱",
+        label: "미분류",
+        image: ""
+    };
+
+
+    // 기본 이모티콘 및 계급 표시
+    emoji.textContent = avatar.emoji;
+
+    emoji.setAttribute(
+        "aria-label",
+        avatar.label
+    );
+
+    badge.textContent = avatar.label;
+
+    badge.dataset.rank = rank;
+    frame.dataset.rank = rank;
+
+
+    // 이전 이미지 이벤트 초기화
+    image.onload = null;
+    image.onerror = null;
+
+    image.hidden = true;
+    emoji.hidden = false;
+
+    image.removeAttribute("src");
+
+
+    // 계급별 이미지가 아직 없는 경우
+    if (!avatar.image) {
+        return;
+    }
+
+
+    // 이미지 정상 로드
+    image.onload = function () {
+
+        image.hidden = false;
+        emoji.hidden = true;
+
+    };
+
+
+    // 이미지 로드 실패 시 이모티콘 표시
+    image.onerror = function () {
+
+        image.hidden = true;
+        emoji.hidden = false;
+
+    };
+
+
+    // 이미지 표시
+    image.alt = avatar.label + " 캐릭터";
+
+    image.src = avatar.image;
+
+};
+
 
 
     // ========================================
@@ -289,29 +415,20 @@
     function showHomePage() {
 
         homeSections.forEach(section => {
-
             section.hidden = false;
-
         });
 
-
-        // 현재 학습 단계 표시
-
+        // 학습 단계 및 캐릭터 이름 표시
         FG.updateStudyRankDisplay();
 
-
-        // React 오늘의 목표 갱신
-
-        window.FocusGrowTodayGoals?.refresh();
-
+        // 오늘의 목표 갱신
+        window.FocusGrowTodayGoals?.refresh?.();
 
         // 경험치 및 레벨 갱신
-
-        FG.updateExperience();
+        FG.updateExperience?.();
 
     }
-
-
+    
     // ========================================
     // 12. 계급별 목표 설정 화면
     // ========================================
@@ -420,6 +537,7 @@
         $("myPage").hidden = false;
 
         FG.updateMyPage();
+        FG.updateMyPageAvatar();
 
     }
 

@@ -1,153 +1,511 @@
 
 /* ========================================
-   1. 스톱워치 화면
+   FocusGrow - Retro Study Timer
 ======================================== */
 
-.timer-page {
-    padding: 24px 20px;
+
+/* ========================================
+   1. 메인 프로그램 창
+======================================== */
+
+#timerPage {
+    position: relative;
+
+    box-sizing: border-box;
+
+    padding: 46px 20px 24px;
+
+    background-color: #FFF4FA;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
     text-align: center;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        4px 4px 0 #493449,
+        6px 6px 0 #B391BD;
 }
 
-.timer-header h2 {
+
+/* 메인 프로그램 제목 */
+
+#timerPage::before {
+    content: "♡ STUDY TIMER.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 32px;
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background-color: #C4A7E0;
+
+    border-bottom: 3px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+
+    color: #493449;
+    text-align: left;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        inset -2px -2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+
+/* 프로그램 창 제어 장식 */
+
+#timerPage::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 6px;
+    right: 8px;
+
+    padding: 1px 5px;
+
+    background-color: #FFF4FA;
+    border: 2px solid #493449;
+
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 주소 표시줄 */
+
+#timerPage .timer-addressbar {
+    margin-bottom: 24px;
+    padding: 8px 10px;
+
+    background-color: #FFFAFD;
+
+    border: 1px solid #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+
+    font-family: monospace;
+    font-size: 11px;
+    color: #493449;
+
+    text-align: left;
+}
+
+
+/* ========================================
+   2. 타이머 제목
+======================================== */
+
+#timerPage .timer-header h2 {
     margin-bottom: 10px;
+
     font-size: 22px;
-    color: var(--color-primary-dark);
+    font-weight: bold;
+
+    color: #493449;
 }
 
-.timer-header p {
-    margin-bottom: 28px;
+#timerPage .timer-header p {
+    margin-bottom: 26px;
+
     font-size: 13px;
-    color: var(--text-muted);
+    color: #795C79;
 }
 
 
-/* ========================================
-   2. 현재 공부 상태
-======================================== */
+/* 픽셀 책 아이콘 */
 
-.timer-status {
+#timerPage .timer-pixel-book::before {
+    content: "";
+
     display: inline-block;
-    margin-bottom: 20px;
-    padding: 10px 16px;
 
-    border-radius: var(--radius-pill);
-    background-color: var(--color-primary-light);
+    width: 26px;
+    height: 26px;
 
-    color: var(--color-primary-dark);
-    font-size: 13px;
-    font-weight: bold;
+    margin-right: 8px;
+
+    vertical-align: middle;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M1 3H10V5H14V3H23V21H14V23H10V21H1Z'/%3E%3Cpath fill='%23D8C5F0' d='M3 5H10V7H11V20H9V19H3Z'/%3E%3Cpath fill='%23F6B4D1' d='M13 7H14V5H21V19H15V20H13Z'/%3E%3Cpath stroke='%23795C79' d='M5 9H9M5 12H9M5 15H9M15 9H19M15 12H19M15 15H19'/%3E%3C/svg%3E");
 }
 
 
 /* ========================================
-   3. 누적 공부 시간 (HH:MM:SS)
+   3. 현재 공부 상태
 ======================================== */
 
-.timer-display {
-    margin: 20px 0 28px;
+#timerPage .timer-status {
+    display: inline-block;
 
-    color: var(--text-main);
+    margin-bottom: 26px;
+    padding: 12px 14px;
 
-    font-size: clamp(32px, 11vw, 52px);
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #D8C5F0;
+    color: #493449;
+
+    font-size: 13px;
     font-weight: bold;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        3px 3px 0 #B391BD;
+}
+
+
+/* 픽셀 상태 표시등 */
+
+#timerPage .timer-status::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 9px;
+    height: 9px;
+
+    margin-right: 8px;
+
+    background-color: #9DCB91;
+    border: 1px solid #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #DDF2D5;
+
+    vertical-align: middle;
+}
+
+
+/* ========================================
+   4. 내부 레트로 팝업창
+======================================== */
+
+#timerPage .timer-retro-window {
+    position: relative;
+
+    box-sizing: border-box;
+
+    margin-bottom: 26px;
+    padding: 42px 14px 18px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+
+/* 내부 창 제목 표시줄 */
+
+#timerPage .timer-retro-window::before {
+    content: attr(data-window-title);
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    text-align: left;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+
+/* 내부 창 제어 장식 */
+
+#timerPage .timer-retro-window::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   5. 디지털 스톱워치
+======================================== */
+
+#timerPage .timer-clock-window {
+    background-color: #E9F0FE;
+
+    padding-top: 54px;
+    padding-bottom: 24px;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        inset -3px -3px 0 #C7D3ED,
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+
+#timerPage .timer-display {
+    margin: 0 0 22px;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(18px, 6vw, 30px);
+    font-weight: 400;
+
     font-variant-numeric: tabular-nums;
 
-    letter-spacing: 1px;
-    line-height: 1.3;
+    letter-spacing: 0;
+    line-height: 1.6;
+
     white-space: nowrap;
+
+    color: #493449;
+
+    text-shadow:
+        2px 2px 0 #B391BD;
+}
+
+
+/* 시 / 분 / 초 표시 */
+
+#timerPage .timer-clock-label {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    margin: 0 auto;
+    max-width: 260px;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+
+    color: #795C79;
 }
 
 
 /* ========================================
-   4. 실시간 경험치 표시
+   6. 경험치 획득 창
 ======================================== */
 
-.timer-exp-info,
-.timer-summary {
+#timerPage .timer-exp-window::before {
+    background-color: #F6B4D1;
+}
+
+
+#timerPage .timer-exp-info,
+#timerPage .timer-summary {
     display: flex;
+
     align-items: center;
     justify-content: space-between;
+
     gap: 10px;
 
-    margin-bottom: 14px;
-    padding: 14px 16px;
+    margin-bottom: 16px;
+    padding: 4px 0;
 
-    border-radius: var(--radius-md);
-    background-color: var(--color-primary-light);
+    background-color: transparent;
 
-    color: var(--color-primary-dark);
+    color: #493449;
+
     font-size: 13px;
 }
 
-.timer-exp-info span {
+#timerPage .timer-exp-info span {
     text-align: left;
     word-break: keep-all;
 }
 
-.timer-summary strong {
+#timerPage .timer-summary strong {
     font-size: 17px;
 }
 
-#timerEarnedExp {
-    color: var(--color-primary-dark);
+
+/* 경험치 숫자 */
+
+#timerPage #timerEarnedExp {
+    color: #493449;
 
     font-size: 20px;
     font-weight: bold;
+
     font-variant-numeric: tabular-nums;
 
     white-space: nowrap;
 }
 
 
+/* 픽셀 별 아이콘 */
+
+#timerPage .timer-pixel-star::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 18px;
+    height: 18px;
+
+    margin-right: 6px;
+
+    vertical-align: middle;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M7 0H9V3H10V6H13V7H16V9H13V10H10V13H9V16H7V13H6V10H3V9H0V7H3V6H6V3H7Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H9V7H13V9H9V13H7V9H3V7H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M7 6H9V8H7Z'/%3E%3C/svg%3E");
+}
+
+
 /* ========================================
-   5. 추천 공부 시간 진행률
+   7. 픽셀 경험치 진행 게이지
 ======================================== */
 
-.timer-progress {
+#timerPage .timer-progress {
+    position: relative;
+
     width: 100%;
-    height: 14px;
-    margin-bottom: 28px;
+    height: 22px;
+
+    box-sizing: border-box;
+
+    margin-bottom: 0;
 
     overflow: hidden;
 
-    border-radius: 10px;
-    background-color: #e7e0d5;
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #EEE3F7;
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
 }
 
-.timer-progress-bar {
+
+/* 게이지 블록 구분선 */
+
+#timerPage .timer-progress::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(6.25% - 2px),
+        #FFF4FA calc(6.25% - 2px),
+        #FFF4FA 6.25%
+    );
+
+    pointer-events: none;
+}
+
+
+/* 실제 진행률 */
+
+#timerPage .timer-progress-bar {
     width: 0;
     height: 100%;
 
-    border-radius: 10px;
-    background-color: var(--color-accent);
+    max-width: 100%;
 
-    transition: width var(--transition-normal);
+    border-radius: 0;
+
+    background: linear-gradient(
+        to bottom,
+        #FFE1EF 0%,
+        #F6B4D1 30%,
+        #F6B4D1 75%,
+        #D785B0 100%
+    );
+
+    transition:
+        width var(--transition-normal);
 }
 
 
 /* ========================================
-   6. 스톱워치 조작 버튼
+   8. 타이머 조작 버튼
 ======================================== */
 
-.timer-buttons {
+#timerPage .timer-buttons {
     display: flex;
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 12px;
+
+    margin-bottom: 24px;
 }
 
 
-/* 버튼 공통 디자인 */
+/* 버튼 공통 */
 
-.timer-pause-btn,
-.timer-end-btn {
+#timerPage .timer-pause-btn,
+#timerPage .timer-end-btn {
     flex: 1;
+
+    min-width: 0;
+
     padding: 15px 10px;
 
-    border: none;
-    border-radius: var(--radius-md);
+    border: 3px solid #493449;
+    border-radius: 0;
 
     font-size: 14px;
     font-weight: bold;
+
+    color: #493449;
 
     cursor: pointer;
 
@@ -156,77 +514,100 @@
 }
 
 
-/* 일시정지 및 계속 공부하기 */
+/* 일시정지 버튼 */
 
-.timer-pause-btn {
-    background-color: var(--color-primary);
-    color: var(--text-white);
+#timerPage .timer-pause-btn {
+    background-color: #D8C5F0;
+
+    box-shadow:
+        inset 3px 3px 0 #F8F0FF,
+        inset -3px -3px 0 #AF92D0,
+        4px 4px 0 #493449;
 }
 
-.timer-pause-btn:hover:not(:disabled) {
-    background-color: var(--color-primary-hover);
+#timerPage .timer-pause-btn:hover:not(:disabled) {
+    background-color: #EAD9FF;
 }
 
 
-/* 공부 종료 */
+/* 공부 종료 버튼 */
 
-.timer-end-btn {
-    background-color: var(--color-beige);
-    color: var(--text-label);
+#timerPage .timer-end-btn {
+    background-color: #F6B4D1;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
 }
 
-.timer-end-btn:hover:not(:disabled) {
-    background-color: #d9c8ad;
+#timerPage .timer-end-btn:hover:not(:disabled) {
+    background-color: #FFD2E7;
+}
+
+
+/* 버튼 클릭 효과 */
+
+#timerPage .timer-buttons button:active:not(:disabled) {
+    transform: translate(3px, 3px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
 }
 
 
 /* 비활성화 상태 */
 
-.timer-buttons button:disabled {
+#timerPage .timer-buttons button:disabled {
     opacity: 0.5;
+
     cursor: not-allowed;
 }
 
 
 /* 키보드 접근성 */
 
-.timer-buttons button:focus-visible {
-    outline: 2px solid var(--color-primary);
+#timerPage .timer-buttons button:focus-visible {
+    outline: 2px solid #A875AF;
     outline-offset: 3px;
 }
 
 
 /* ========================================
-   7. 화면 이동 안내
+   9. 화면 이동 안내
 ======================================== */
 
-.timer-navigation-notice,
-.timer-notice {
+#timerPage .timer-navigation-notice,
+#timerPage .timer-notice {
     margin: 0 0 10px;
-    padding: 10px 12px;
+    padding: 12px;
 
-    border-radius: var(--radius-md);
-    background-color: var(--bg-soft);
+    border: 1px solid #493449;
+    border-radius: 0;
 
-    color: var(--text-muted);
+    background-color: #EEE3F7;
+    color: #795C79;
 
     font-size: 12px;
     line-height: 1.8;
 
     text-align: center;
     word-break: keep-all;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
 }
 
 
 /* ========================================
-   8. 실시간 공부 정보 공개 안내
+   10. 실시간 공부 정보 공개 안내
 ======================================== */
 
-.timer-privacy-notice {
+#timerPage .timer-privacy-notice {
     margin: 0 0 24px;
     padding: 10px 8px;
 
-    color: var(--text-secondary);
+    color: #795C79;
 
     font-size: 11px;
     line-height: 1.7;
@@ -237,39 +618,60 @@
 
 
 /* ========================================
-   9. 작은 화면 대응
+   11. 실시간 랭킹 영역
+======================================== */
+
+#timerPage #liveRankingSection:not(:empty) {
+    margin-top: 24px;
+}
+
+#timerPage #liveRankingSection:empty {
+    display: none;
+}
+
+
+/* ========================================
+   12. 작은 화면 대응
 ======================================== */
 
 @media (max-width: 360px) {
 
-    .timer-page {
-        padding: 20px 14px;
+    #timerPage {
+        padding: 46px 14px 20px;
     }
 
-    .timer-display {
-        font-size: 36px;
+    #timerPage .timer-header h2 {
+        font-size: 19px;
+    }
+
+    #timerPage .timer-display {
+        font-size: 20px;
         letter-spacing: 0;
     }
 
-    .timer-buttons {
+    #timerPage .timer-retro-window {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #timerPage .timer-buttons {
         flex-direction: column;
     }
 
-    .timer-exp-info,
-    .timer-summary {
-        padding: 12px;
+    #timerPage .timer-exp-info,
+    #timerPage .timer-summary {
         font-size: 12px;
     }
 
-    #timerEarnedExp {
-        font-size: 17px;
+    #timerPage #timerEarnedExp {
+        font-size: 16px;
     }
 
-    .timer-navigation-notice {
+    #timerPage .timer-navigation-notice {
         font-size: 11px;
     }
 
-    .timer-privacy-notice {
+    #timerPage .timer-privacy-notice {
         font-size: 10px;
     }
 
@@ -277,14 +679,40 @@
 
 
 /* ========================================
-   10. 접근성
+   13. 접근성
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .timer-progress-bar,
-    .timer-buttons button {
+    #timerPage .timer-progress-bar,
+    #timerPage .timer-buttons button {
         transition: none;
     }
 
+}
+
+
+/* ========================================
+   14. 기존 화면 숨김 기능 유지
+======================================== */
+
+#timerPage[hidden],
+#timerPage [hidden] {
+    display: none !important;
+}
+
+/* 공부 상태 표시 영역 숨김 */
+#timerPage #timerStatus {
+    display: none !important;
+}
+
+
+/* 타이머 안내 문구 외부 박스 제거 */
+
+#timerPage .timer-navigation-notice {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
 }

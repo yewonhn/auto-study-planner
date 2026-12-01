@@ -1,14 +1,109 @@
 
 /* ========================================
-   1. 마이페이지 공통 설정
+   FocusGrow - Retro My Profile
 ======================================== */
 
-.my-page {
-    --profile-border: #eadbc7;
-    --profile-exp-track: #e7dfcf;
-    --profile-exp-fill: #7ca978;
 
-    padding: 25px 20px;
+/* ========================================
+   1. 마이페이지 메인 프로그램 창
+======================================== */
+
+#myPage {
+    --profile-border: #493449;
+    --profile-exp-track: #EEE3F7;
+    --profile-exp-fill: #F6B4D1;
+
+    position: relative;
+    box-sizing: border-box;
+
+    padding: 46px 18px 24px;
+
+    background-color: #FFF4FA;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        4px 4px 0 #493449,
+        6px 6px 0 #B391BD;
+}
+
+
+/* 메인 프로그램 제목 */
+
+#myPage::before {
+    content: "♡ MY PROFILE.EXE";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 32px;
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background-color: #C4A7E0;
+
+    border-bottom: 3px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #F4E6FC,
+        inset -2px -2px 0 #B391BD;
+
+    pointer-events: none;
+}
+
+
+/* 창 제어 장식 */
+
+#myPage::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 6px;
+    right: 8px;
+
+    padding: 1px 5px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 주소 표시줄 */
+
+#myPage .mypage-addressbar {
+    margin-bottom: 22px;
+    padding: 8px 10px;
+
+    background-color: #FFFAFD;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+
+    font-family: monospace;
+    font-size: 11px;
+    color: #493449;
 }
 
 
@@ -16,31 +111,132 @@
    2. 상단 제목
 ======================================== */
 
-.mypage-header {
-    margin-bottom: 25px;
+#myPage .mypage-header {
+    margin-bottom: 26px;
+
     text-align: center;
 }
 
-.mypage-header h2 {
-    margin-bottom: 8px;
-    font-size: 25px;
-    color: var(--color-primary-dark);
+#myPage .mypage-header h2 {
+    margin-bottom: 10px;
+
+    font-size: 24px;
+    font-weight: bold;
+    color: #493449;
 }
 
-.mypage-header p {
+#myPage .mypage-header p {
     font-size: 13px;
-    color: var(--text-muted);
+    line-height: 1.7;
+    color: #795C79;
+}
+
+
+/* 픽셀 별 아이콘 */
+
+#myPage .mypage-pixel-star::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 22px;
+    height: 22px;
+
+    margin-right: 8px;
+
+    vertical-align: middle;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    image-rendering: pixelated;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M7 0H9V3H10V6H13V7H16V9H13V10H10V13H9V16H7V13H6V10H3V9H0V7H3V6H6V3H7Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H9V7H13V9H9V13H7V9H3V7H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M7 6H9V8H7Z'/%3E%3C/svg%3E");
 }
 
 
 /* ========================================
-   3. 프로필 및 통계 카드 공통 디자인
+   3. 내부 레트로 팝업창
 ======================================== */
 
-.mypage-profile,
-.mypage-stat {
-    border: 2px solid var(--profile-border);
-    background-color: var(--bg-input);
+#myPage .mypage-retro-window {
+    position: relative;
+    box-sizing: border-box;
+
+    padding: 44px 14px 18px;
+    margin-bottom: 26px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+
+/* 내부 창 제목 표시줄 */
+
+#myPage .mypage-retro-window::before {
+    content: attr(data-window-title);
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    text-align: left;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+
+/* 내부 창 제어 장식 */
+
+#myPage .mypage-retro-window::after {
+    content: "− □ ×";
+
+    position: absolute;
+
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 핑크색 내부 창 */
+
+#myPage .mypage-retro-pink::before {
+    background-color: #F6B4D1;
 }
 
 
@@ -48,216 +244,507 @@
    4. 캐릭터 프로필
 ======================================== */
 
-.mypage-profile {
-    margin-bottom: 20px;
-    padding: 25px 20px;
-    border-radius: var(--radius-lg);
+#myPage .mypage-profile {
     text-align: center;
 }
 
-.mypage-character {
-    width: 120px;
-    height: 120px;
+
+/* 캐릭터 이미지 프레임 */
+
+#myPage .mypage-avatar-frame {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 132px;
+    height: 132px;
+
+    box-sizing: border-box;
+
+    margin: 8px auto 22px;
+
+    background-color: #E9F0FE;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 3px 3px 0 #FFFFFF,
+        inset -3px -3px 0 #C7D3ED,
+        4px 4px 0 #B391BD;
+}
+
+
+/* 실제 계급 이미지 */
+
+#myPage .mypage-character {
+    width: 112px;
+    height: 112px;
+
     object-fit: contain;
+
     image-rendering: pixelated;
 }
 
-/* 캐릭터 닉네임 */
 
-.mypage-profile h3 {
-    margin: 12px 0 8px;
-    font-size: 21px;
-    color: #493a2e;
-    overflow-wrap: anywhere;
-}
+/* 기본 계급 이모티콘 */
 
-/* 현재 레벨 */
+#myPage .mypage-avatar-emoji {
+    display: flex;
 
-.mypage-level {
-    margin-bottom: 15px;
-    font-size: 15px;
-    font-weight: bold;
-    color: var(--color-primary);
+    align-items: center;
+    justify-content: center;
+
+    font-size: 65px;
+    line-height: 1;
 }
 
 
 /* ========================================
-   5. 경험치 진행률
+   5. 계급 배지
 ======================================== */
 
-.mypage-exp-bar {
-    width: 100%;
-    height: 13px;
-    overflow: hidden;
+#myPage .mypage-rank-badge {
+    display: inline-block;
 
-    border-radius: 10px;
-    background-color: var(--profile-exp-track);
+    padding: 6px 10px;
+    margin-bottom: 8px;
+
+    background-color: #EEE3F7;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+    font-size: 12px;
+    font-weight: bold;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
 }
 
-.mypage-exp-progress {
+
+/* 아기 계급 */
+
+#myPage .mypage-rank-badge[data-rank="baby"] {
+    background-color: #F6B4D1;
+}
+
+#myPage .mypage-avatar-frame[data-rank="baby"] {
+    background-color: #FCEAF4;
+}
+
+
+/* 어린이 계급 */
+
+#myPage .mypage-rank-badge[data-rank="child"] {
+    background-color: #C6DDF6;
+}
+
+#myPage .mypage-avatar-frame[data-rank="child"] {
+    background-color: #E9F0FE;
+}
+
+
+/* 성인 계급 */
+
+#myPage .mypage-rank-badge[data-rank="adult"] {
+    background-color: #D8C5F0;
+}
+
+#myPage .mypage-avatar-frame[data-rank="adult"] {
+    background-color: #E9DCF6;
+}
+
+
+/* ========================================
+   6. 닉네임 및 성장 레벨
+======================================== */
+
+#myPage .mypage-profile h3 {
+    margin: 12px 0 10px;
+
+    font-size: 22px;
+    font-weight: bold;
+
+    color: #493449;
+
+    overflow-wrap: anywhere;
+}
+
+#myPage .mypage-level {
+    margin-bottom: 24px;
+
+    font-size: 15px;
+    font-weight: bold;
+    color: #795C79;
+}
+
+
+/* ========================================
+   7. 픽셀 경험치 게이지
+======================================== */
+
+#myPage .mypage-exp-label {
+    margin-bottom: 10px;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+
+    line-height: 1.7;
+
+    color: #795C79;
+    text-align: left;
+}
+
+
+#myPage .mypage-exp-bar {
+    position: relative;
+
+    width: 100%;
+    height: 22px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    background-color: var(--profile-exp-track);
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+
+/* 픽셀 블록 구분선 */
+
+#myPage .mypage-exp-bar::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(5% - 2px),
+        #FFF4FA calc(5% - 2px),
+        #FFF4FA 5%
+    );
+
+    pointer-events: none;
+}
+
+
+/* 실제 경험치 진행률 */
+
+#myPage .mypage-exp-progress {
     width: 0;
     height: 100%;
 
-    border-radius: 10px;
-    background-color: var(--profile-exp-fill);
+    max-width: 100%;
 
-    transition: width var(--transition-normal);
+    border-radius: 0;
+
+    background: linear-gradient(
+        to bottom,
+        #FFEAF4 0%,
+        var(--profile-exp-fill) 30%,
+        var(--profile-exp-fill) 75%,
+        #D785B0 100%
+    );
+
+    transition:
+        width var(--transition-normal);
 }
 
-.mypage-exp-text {
-    margin-top: 8px;
+
+/* 경험치 숫자 */
+
+#myPage .mypage-exp-text {
+    margin-top: 12px;
+
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
+
+    color: #795C79;
 }
 
 
 /* ========================================
-   6. 누적 학습 통계
+   8. 누적 학습 통계
 ======================================== */
 
-.mypage-stats {
+#myPage .mypage-stats {
     display: grid;
+
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 25px;
+
+    gap: 10px;
 }
 
-.mypage-stat {
+
+#myPage .mypage-stat {
     display: flex;
+
     flex-direction: column;
+
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+
+    gap: 14px;
 
     min-width: 0;
-    padding: 20px 10px;
-    border-radius: 15px;
+
+    padding: 20px 8px;
+
+    background-color: #E9F0FE;
+
+    border: 2px solid #493449;
+    border-radius: 0;
 
     text-align: center;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
 }
 
-.mypage-stat span {
-    font-size: 13px;
-    color: var(--text-muted);
+
+/* 완료한 목표 카드 */
+
+#myPage .mypage-stat:nth-child(2) {
+    background-color: #E9DCF6;
 }
 
-.mypage-stat strong {
+
+#myPage .mypage-stat span {
+    font-size: 12px;
+
+    color: #795C79;
+
+    word-break: keep-all;
+}
+
+
+#myPage .mypage-stat strong {
     max-width: 100%;
-    font-size: 22px;
+
+    font-size: 21px;
+    font-weight: bold;
+
     font-variant-numeric: tabular-nums;
-    color: var(--color-primary-dark);
+
+    color: #493449;
+
     overflow-wrap: anywhere;
 }
 
 
 /* ========================================
-   7. 프로필 수정 및 로그아웃
+   9. 프로필 관리 메뉴
 ======================================== */
 
-.mypage-actions {
+#myPage .mypage-actions {
     display: flex;
+
     flex-direction: column;
-    gap: 12px;
+
+    gap: 14px;
 }
 
-/* 공통 버튼 */
 
-.mypage-actions button,
-.mypage-back-btn {
+/* 공통 입체 버튼 */
+
+#myPage .mypage-actions button,
+#myPage .mypage-back-btn {
+    box-sizing: border-box;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+
     font-weight: bold;
+
     cursor: pointer;
-    transition: background-color var(--transition-fast);
+
+    transition:
+        background-color var(--transition-fast);
 }
 
-.mypage-actions button {
+
+#myPage .mypage-actions button {
     width: 100%;
-    padding: 15px;
-    border-radius: var(--radius-md);
-    font-size: 15px;
+
+    padding: 15px 12px;
+
+    font-size: 14px;
 }
 
-/* 프로필 수정 */
 
-.mypage-edit-btn {
-    border: none;
-    background-color: var(--color-primary);
-    color: var(--text-white);
+/* 프로필 수정 버튼 */
+
+#myPage .mypage-edit-btn {
+    background-color: #F6B4D1;
+
+    box-shadow:
+        inset 3px 3px 0 #FFEAF4,
+        inset -3px -3px 0 #D785B0,
+        4px 4px 0 #493449;
 }
 
-.mypage-edit-btn:hover {
-    background-color: var(--color-primary-hover);
+#myPage .mypage-edit-btn:hover:not(:disabled) {
+    background-color: #FFD2E7;
 }
 
-/* 로그아웃 및 뒤로 가기 공통 */
 
-.mypage-logout-btn,
-.mypage-back-btn {
-    border: 2px solid var(--border-input);
-    background-color: var(--bg-input);
+/* 로그아웃 버튼 */
+
+#myPage .mypage-logout-btn {
+    background-color: #D8C5F0;
+
+    box-shadow:
+        inset 3px 3px 0 #F8F0FF,
+        inset -3px -3px 0 #AF92D0,
+        4px 4px 0 #493449;
 }
 
-.mypage-logout-btn {
-    color: #765c47;
-}
-
-.mypage-logout-btn:hover,
-.mypage-back-btn:hover {
-    background-color: var(--bg-soft);
+#myPage .mypage-logout-btn:hover:not(:disabled) {
+    background-color: #EAD9FF;
 }
 
 
 /* ========================================
-   8. 뒤로 가기 버튼
+   10. 홈으로 돌아가기 버튼
 ======================================== */
 
-.mypage-back-btn {
+#myPage .mypage-back-btn {
     display: block;
-    margin-bottom: 20px;
-    padding: 10px 14px;
 
-    border-radius: 10px;
+    margin-bottom: 24px;
 
-    font-size: 13px;
-    color: var(--color-primary);
+    padding: 10px 12px;
+
+    background-color: #D8C5F0;
+
+    font-size: 12px;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #AF92D0,
+        3px 3px 0 #493449;
+}
+
+#myPage .mypage-back-btn:hover:not(:disabled) {
+    background-color: #EAD9FF;
+}
+
+
+/* 버튼 클릭 효과 */
+
+#myPage .mypage-actions button:active:not(:disabled),
+#myPage .mypage-back-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+
+/* 비활성화 */
+
+#myPage button:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+}
+
+
+/* 키보드 접근성 */
+
+#myPage button:focus-visible {
+    outline: 2px solid #A875AF;
+    outline-offset: 3px;
 }
 
 
 /* ========================================
-   9. 작은 화면 대응
+   11. 작은 화면 대응
 ======================================== */
 
 @media (max-width: 360px) {
-    .my-page {
-        padding: 20px 14px;
+
+    #myPage {
+        padding: 46px 14px 20px;
     }
 
-    .mypage-stats {
+    #myPage .mypage-header h2 {
+        font-size: 21px;
+    }
+
+    #myPage .mypage-retro-window {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #myPage .mypage-stats {
         gap: 8px;
     }
 
-    .mypage-stat {
-        padding: 16px 8px;
+    #myPage .mypage-stat {
+        padding: 16px 6px;
     }
 
-    .mypage-stat strong {
-        font-size: 18px;
+    #myPage .mypage-stat strong {
+        font-size: 17px;
     }
 
-    .mypage-character {
-        width: 100px;
-        height: 100px;
+    #myPage .mypage-avatar-frame {
+        width: 112px;
+        height: 112px;
     }
+
+    #myPage .mypage-character {
+        width: 94px;
+        height: 94px;
+    }
+
+    #myPage .mypage-avatar-emoji {
+        font-size: 54px;
+    }
+
+    #myPage .mypage-retro-window::before {
+        font-size: 7px;
+    }
+
 }
 
 
 /* ========================================
-   10. 접근성
+   12. 접근성
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    .mypage-exp-progress,
-    .mypage-actions button,
-    .mypage-back-btn {
+
+    #myPage .mypage-exp-progress,
+    #myPage .mypage-actions button,
+    #myPage .mypage-back-btn {
         transition: none;
     }
+
+}
+
+
+/* ========================================
+   13. 숨김 상태 유지
+======================================== */
+
+#myPage[hidden],
+#myPage [hidden] {
+    display: none !important;
 }

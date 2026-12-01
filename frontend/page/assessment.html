@@ -3,49 +3,47 @@
 
 <section id="assessmentPage"
          class="assessment-page" hidden>
+    <div class="assessment-titlebar">
+        <span>♡ CHECKLIST.EXE</span>
+        <div class="assessment-window-controls" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="assessment-addressbar">▣ focusgrow / assessment</div>
+
 
     <div class="assessment-header">
 
-        <span class="assessment-step">
-            START · 01
-        </span>
-
-        <div class="assessment-main-icon">
-            🌱
+        <div class="welcome-hearts" aria-hidden="true">
+            <span class="welcome-heart"></span><span class="welcome-heart"></span><span class="welcome-heart"></span>
         </div>
 
-        <h2>나의 학습 습관 알아보기</h2>
-
-        <p>
-            나에게 맞는 공부 방법을 찾아볼까요?
-        </p>
-
-        <p class="assessment-guide">
-            지난 6개월 동안의 평소 생활과 학습 습관을
-            떠올리며 답변해 주세요.
-        </p>
-
-    </div>
 
 
-    <!-- 체크리스트 진행률 -->
+        <!-- 학습 습관 안내 내부 창 -->
 
-    <div class="assessment-progress-box">
+        <div class="assessment-inner-window habit-window">
 
-        <div class="assessment-progress-header">
+            <div class="inner-window-titlebar">
+                <span>♡ STUDY HABIT.EXE</span>
 
-            <span>체크리스트 진행률</span>
+                <div class="assessment-window-controls"
+                     aria-hidden="true">
+                    <span>−</span>
+                    <span>□</span>
+                    <span>×</span>
+                </div>
+            </div>
 
-            <strong id="assessmentProgressText">
-                0 / 20
-            </strong>
+            <div class="inner-window-body">
 
-        </div>
+                <p class="assessment-question-guide">
+                    Q : 나에게 맞는 공부 방법을 찾아볼까요?
+                </p>
 
-        <div class="assessment-progress-track">
+                <p class="assessment-guide">
+                    지난 6개월 동안의 평소 생활과 학습 습관을
+                    떠올리며 답변해 주세요.
+                </p>
 
-            <div id="assessmentProgressBar"
-                 class="assessment-progress-fill">
             </div>
 
         </div>
@@ -53,9 +51,52 @@
     </div>
 
 
+    <!-- 체크리스트 진행률 내부 창 -->
+
+    <div class="assessment-inner-window progress-window">
+
+        <div class="inner-window-titlebar">
+
+            <span>✦ PROGRESS.EXE</span>
+
+            <div class="assessment-window-controls"
+                 aria-hidden="true">
+                <span>−</span>
+                <span>□</span>
+                <span>×</span>
+            </div>
+
+        </div>
+
+        <div class="assessment-progress-box">
+
+            <div class="assessment-progress-header">
+
+                <span>체크리스트 진행률</span>
+
+                <strong id="assessmentProgressText">
+                    0 / 20
+                </strong>
+
+            </div>
+
+            <div class="assessment-progress-track">
+
+                <div id="assessmentProgressBar"
+                     class="assessment-progress-fill">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
     <!-- 체크리스트 문항 -->
 
-    <form id="assessmentForm">
+    <form id="assessmentForm" novalidate>
 
         <div id="assessmentQuestions">
 
@@ -83,8 +124,7 @@
 
         <button type="submit"
                 id="assessmentSubmitBtn"
-                class="assessment-submit-btn"
-                disabled>
+                class="assessment-submit-btn">
 
             나의 학습 단계 확인하기 →
 
@@ -113,12 +153,14 @@
 
 <section id="assessmentResultPage"
          class="assessment-result-page" hidden>
+    <div class="assessment-titlebar">
+        <span>♡ RESULT.EXE</span>
+        <div class="assessment-window-controls" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="assessment-addressbar">▣ focusgrow / result</div>
+
 
     <div class="assessment-header">
-
-        <span class="assessment-step">
-            START · 02
-        </span>
 
         <h2>나의 학습 단계</h2>
 

@@ -6,33 +6,28 @@
 <section class="card goal-page"
          id="babyGoalPage" hidden>
 
+    <!-- 주소 표시줄 -->
+    <div class="baby-addressbar">
+        ▣ focusgrow / baby-goal
+    </div>
+
     <!-- 계급별 목표 설정 안내 -->
     <div class="grade-goal-header">
 
         <span class="study-rank-badge" data-rank="baby">
-            👶 아기
+            BABY · 아기
         </span>
-
-        <h2 class="card-title">
-            🎯 목표 설정
-        </h2>
-
-        <p class="goal-description">
-            작은 목표 하나부터 시작해 보세요!
-        </p>
 
     </div>
 
 
     <!-- 목표 등록 제한 안내 -->
-    <div class="grade-goal-notice">
+    <div class="grade-goal-notice baby-retro-window baby-retro-pink"
+         data-window-title="DAILY QUEST.EXE">
 
-        <strong>🌱 하루에 하나의 목표</strong>
-
-        <p>
-            하루에 하나의 학습 목표에 집중해요.
-            작은 성공을 차곡차곡 쌓아 보세요!
-        </p>
+        <strong class="baby-pixel-star">
+            하루에 하나의 목표
+        </strong>
 
         <div class="goal-limit">
 
@@ -68,35 +63,36 @@
 
 
     <!-- 아기 전용 학습 계획 입력 -->
-<form id="babyGoalForm">
+    <form id="babyGoalForm">
 
-    <!-- 과목 직접 입력 -->
-    <div class="form-group">
+        <!-- 과목 직접 입력 -->
+        <div class="form-group">
 
-        <label for="babySubject">
-            과목
-        </label>
+            <label for="babySubject">
+                과목
+            </label>
 
-        <input type="text"
-               id="babySubject"
-               placeholder="예: 국어, 영어"
-               required>
+            <input type="text"
+                   id="babySubject"
+                   placeholder="예: 국어, 영어"
+                   required>
 
-    </div>
+        </div>
 
-    <!-- 학습 목표 입력 -->
-    <div class="form-group">
 
-        <label for="babyGoalName">
-            학습 목표
-        </label>
+        <!-- 학습 목표 입력 -->
+        <div class="form-group">
 
-        <input type="text"
-               id="babyGoalName"
-               placeholder="예: 컴활1급, 한국사"
-               required>
+            <label for="babyGoalName">
+                학습 목표
+            </label>
 
-    </div>
+            <input type="text"
+                   id="babyGoalName"
+                   placeholder="예: 컴활1급, 한국사"
+                   required>
+
+        </div>
 
 
         <!-- 전체 학습량 및 단위 -->
@@ -139,9 +135,8 @@
 
 
         <!-- 공부 기간 선택 -->
-        <div class="plan-date-box">
-
-            <h3>공부 기간 선택</h3>
+        <div class="plan-date-box baby-retro-window"
+             data-window-title="CALENDAR.EXE">
 
             <p>공부할 기간을 정해 주세요.</p>
 
@@ -178,26 +173,27 @@
 
         <!-- 제외 날짜 달력 -->
         <!-- React 공통 달력 -->
-        <div class="plan-calendar-box">
+        <div class="plan-calendar-box baby-retro-window baby-retro-pink"
+             data-window-title="DAY OFF.EXE">
 
             <h3>제외할 날짜</h3>
 
             <p>쉬고 싶은 날짜를 눌러 주세요.</p>
-
 
             <div id="babyCalendarMount"></div>
 
         </div>
 
 
-
         <!-- 자동 학습량 배분 -->
-        <div class="plan-summary">
+        <div class="plan-summary baby-retro-window"
+             data-window-title="AUTO PLAN.EXE">
 
-            <h3>🌱 학습량 자동 배분</h3>
+            <h3 class="baby-pixel-star">
+                학습량 자동 배분
+            </h3>
 
-            <strong id="babyDailyAmount">
-                학습량과 날짜를 입력해 주세요.
+            <strong id="babyDailyAmount" hidden>
             </strong>
 
             <div class="plan-summary-row">
@@ -208,8 +204,7 @@
             </div>
 
             <div class="plan-summary-row">
-
-                <span>제외 날짜</span>
+                
                 <span id="babyExcludedDays">0일</span>
 
             </div>
@@ -225,7 +220,8 @@
 
 
         <!-- 날짜별 학습 계획 미리보기 -->
-        <div class="plan-preview">
+        <div class="plan-preview baby-retro-window baby-retro-pink"
+             data-window-title="SCHEDULE.EXE">
 
             <h3>날짜별 학습 계획</h3>
 
@@ -239,7 +235,7 @@
                 class="start-btn"
                 id="babyGoalSaveBtn">
 
-            학습 계획 저장
+            SAVE
 
         </button>
 
@@ -257,19 +253,23 @@
     <!-- 등록된 학습 계획 관리 -->
     <div id="babyMyPlansSection" hidden>
 
-        <div class="my-plans-header">
+        <div class="baby-retro-window"
+             data-window-title="MY PLANS.EXE">
 
-            <h3>등록한 학습 계획</h3>
+            <div class="my-plans-header">
 
-            <span id="babySavedPlanCount">
-                총 0개
-            </span>
+                <h3>등록한 학습 계획</h3>
+
+                <span id="babySavedPlanCount">
+                    총 0개
+                </span>
+
+            </div>
+
+            <div id="babySavedPlanList"></div>
 
         </div>
-
-        <div id="babySavedPlanList"></div>
 
     </div>
 
 </section>
-

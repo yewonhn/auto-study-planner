@@ -6,33 +6,31 @@
 <section class="card goal-page"
          id="adultGoalPage" hidden>
 
+    <!-- 주소 표시줄 -->
+    <div class="baby-addressbar">
+        ▣ focusgrow / adult-goal
+    </div>
+
+
     <!-- 계급별 목표 설정 안내 -->
     <div class="grade-goal-header">
 
         <span class="study-rank-badge" data-rank="adult">
-            🧑 성인
+            ADULT · 성인
         </span>
 
-        <h2 class="card-title">
-            🎯 목표 설정
-        </h2>
-
-        <p class="goal-description">
-            카테고리별로 학습 목표를 관리해 보세요!
-        </p>
 
     </div>
 
 
     <!-- 목표 등록 안내 -->
-    <div class="grade-goal-notice">
+    <div class="grade-goal-notice baby-retro-window baby-retro-pink"
+         data-window-title="CATEGORY QUEST.EXE">
 
-        <strong>🌱 카테고리별 학습 관리</strong>
+        <strong class="baby-pixel-star">
+            카테고리별 학습 관리
+        </strong>
 
-        <p>
-            하나의 카테고리에 여러 학습 목표를
-            등록할 수 있어요.
-        </p>
 
         <div class="goal-limit">
 
@@ -86,9 +84,9 @@
 
 
         <!-- 카테고리 내 학습 목표 -->
-        <div class="adult-goal-section">
+        <div class="adult-goal-section baby-retro-window"
+             data-window-title="STUDY QUEST.EXE">
 
-            <h3>학습 목표</h3>
 
             <p>
                 카테고리에 포함할 학습 목표를 추가해 주세요.
@@ -98,6 +96,7 @@
 
                 <!-- 첫 번째 학습 목표 -->
                 <div class="adult-goal-item">
+
                     <!-- 과목 직접 입력 -->
                     <div class="form-group">
 
@@ -106,12 +105,14 @@
                         </label>
 
                         <input type="text"
-                            class="adult-goal-subject"
-                            placeholder="예: 컴활1급, 한국사"
-                            required>
+                               class="adult-goal-subject"
+                               placeholder="예: 컴활1급, 한국사"
+                               required>
 
                     </div>
 
+
+                    <!-- 학습 목표 입력 -->
                     <div class="form-group">
 
                         <label>
@@ -125,6 +126,8 @@
 
                     </div>
 
+
+                    <!-- 전체 학습량 및 단위 -->
                     <div class="plan-input-row">
 
                         <div class="form-group">
@@ -158,6 +161,8 @@
 
                     </div>
 
+
+                    <!-- 하위 목표 삭제 -->
                     <button type="button"
                             class="adult-remove-goal-btn"
                             hidden>
@@ -184,9 +189,8 @@
 
 
         <!-- 공부 기간 선택 -->
-        <div class="plan-date-box">
-
-            <h3>공부 기간 선택</h3>
+        <div class="plan-date-box baby-retro-window"
+             data-window-title="CALENDAR.EXE">
 
             <p>
                 시작일과 종료일을 선택해 주세요.
@@ -223,14 +227,12 @@
         </div>
 
 
-        <!-- 기존 제외 날짜 달력 -->
-         <!-- React 공통 달력 -->
-        <div class="plan-calendar-box">
-
-            <h3>제외할 날짜</h3>
+        <!-- 제외 날짜 달력 -->
+        <!-- React 공통 달력 -->
+        <div class="plan-calendar-box baby-retro-window baby-retro-pink"
+             data-window-title="DAY OFF.EXE">
 
             <p>쉬고 싶은 날짜를 눌러 주세요.</p>
-
 
             <div id="adultCalendarMount"></div>
 
@@ -238,15 +240,14 @@
 
 
         <!-- 자동 학습량 배분 -->
-        <div class="plan-summary">
+        <div class="plan-summary baby-retro-window"
+             data-window-title="AUTO PLAN.EXE">
 
-            <h3>🌱 학습량 자동 배분</h3>
+            <h3 class="baby-pixel-star">
+                학습량 자동 배분
+            </h3>
 
-            <div id="adultDailyAmount">
-
-                학습량과 날짜를 입력해 주세요.
-
-            </div>
+            <div id="adultDailyAmount"></div>
 
             <div class="plan-summary-row">
 
@@ -282,7 +283,8 @@
 
 
         <!-- 날짜별 학습 계획 -->
-        <div class="plan-preview">
+        <div class="plan-preview baby-retro-window baby-retro-pink"
+             data-window-title="SCHEDULE.EXE">
 
             <h3>날짜별 학습 계획</h3>
 
@@ -300,7 +302,7 @@
                 class="start-btn"
                 id="adultGoalSaveBtn">
 
-            학습 계획 저장
+            SAVE
 
         </button>
 
@@ -323,23 +325,29 @@
 
     <div id="adultMyPlansSection" hidden>
 
-        <div class="my-plans-header">
+        <div class="baby-retro-window"
+             data-window-title="MY PLANS.EXE">
 
-            <h3>카테고리별 학습 계획</h3>
+            <div class="my-plans-header">
 
-            <span id="adultSavedPlanCount">
-                총 0개
-            </span>
+                <h3>카테고리별 학습 계획</h3>
+
+                <span id="adultSavedPlanCount">
+                    총 0개
+                </span>
+
+            </div>
+
+            <div id="adultSavedPlanList">
+
+                <!-- JavaScript에서 카테고리별 목표 생성 -->
+
+            </div>
 
         </div>
 
-        <div id="adultSavedPlanList">
 
-            <!-- JavaScript에서 카테고리별 목표 생성 -->
-
-        </div>
-
-
+        <!-- 다른 카테고리 추가 -->
         <button type="button"
                 class="start-btn"
                 id="adultAddCategoryBtn">

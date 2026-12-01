@@ -572,3 +572,378 @@
     }
 
 }
+
+
+/* ========================================
+   FocusGrow - Retro Live Ranking
+======================================== */
+
+/* 실시간 랭킹 프로그램 창 */
+
+.live-ranking {
+    position: relative;
+    box-sizing: border-box;
+
+    margin-top: 24px;
+    padding: 44px 14px 18px;
+
+    background-color: #FFF4FA;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        3px 3px 0 #493449,
+        5px 5px 0 #B391BD;
+}
+
+.live-ranking::before {
+    content: "LIVE RANKING.EXE";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 28px;
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background-color: #D8C5F0;
+    border-bottom: 2px solid #493449;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #493449;
+
+    box-shadow: inset 2px 2px 0 #FFFFFF;
+
+    pointer-events: none;
+}
+
+.live-ranking::after {
+    content: "− □ ×";
+
+    position: absolute;
+    top: 5px;
+    right: 6px;
+
+    padding: 0 4px;
+
+    background-color: #FFF4FA;
+    border: 1px solid #493449;
+
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+
+    pointer-events: none;
+}
+
+
+/* 제목 및 설명 */
+
+.live-ranking .live-ranking-header h3 {
+    color: #493449;
+    font-size: 18px;
+}
+
+.live-ranking .live-ranking-description {
+    color: #795C79;
+}
+
+
+/* 서버 연결 상태 */
+
+.live-ranking .live-ranking-badge {
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+
+    box-shadow:
+        2px 2px 0 #B391BD;
+}
+
+.live-ranking .live-status-dot {
+    width: 8px;
+    height: 8px;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    background-color: #B391BD;
+}
+
+
+/* 정상 연결 */
+
+.live-ranking .live-ranking-badge[data-status="online"] {
+    background-color: #E4F2DD;
+    color: #456A45;
+}
+
+.live-ranking .live-ranking-badge[data-status="online"]
+.live-status-dot {
+    background-color: #8FBA83;
+}
+
+
+/* 연결 중 */
+
+.live-ranking .live-ranking-badge[data-status="connecting"] {
+    background-color: #FFF0C4;
+    color: #98702D;
+}
+
+.live-ranking .live-ranking-badge[data-status="connecting"]
+.live-status-dot {
+    background-color: #E7BE67;
+}
+
+
+/* 연결 끊김 */
+
+.live-ranking .live-ranking-badge[data-status="offline"] {
+    background-color: #EEE3F7;
+    color: #795C79;
+}
+
+
+/* 연결 오류 */
+
+.live-ranking .live-ranking-badge[data-status="error"] {
+    background-color: #F9DFE8;
+    color: #A34F69;
+}
+
+.live-ranking .live-ranking-badge[data-status="error"]
+.live-status-dot {
+    background-color: #D9788D;
+}
+
+
+/* 공부 중인 전체 회원 수 */
+
+.live-ranking .live-ranking-summary {
+    background-color: #E9F0FE;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+.live-ranking .live-ranking-summary span,
+.live-ranking .live-ranking-summary strong {
+    color: #493449;
+}
+
+
+/* TOP 10 제목 */
+
+.live-ranking .live-ranking-title strong {
+    color: #493449;
+}
+
+.live-ranking .live-ranking-title span {
+    color: #795C79;
+}
+
+
+/* 실시간 랭킹 목록 */
+
+.live-ranking .live-ranking-list {
+    gap: 14px;
+}
+
+.live-ranking .live-ranking-item {
+    box-sizing: border-box;
+
+    background-color: #FFFAFD;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        3px 3px 0 #B391BD;
+}
+
+.live-ranking .live-ranking-rank {
+    border-radius: 0;
+    color: #493449;
+}
+
+
+/* 1위 */
+
+.live-ranking .live-ranking-item[data-rank="1"] {
+    background-color: #FFF0C4;
+    border-color: #493449;
+}
+
+
+/* 2위 */
+
+.live-ranking .live-ranking-item[data-rank="2"] {
+    background-color: #E9F0FE;
+    border-color: #493449;
+}
+
+
+/* 3위 */
+
+.live-ranking .live-ranking-item[data-rank="3"] {
+    background-color: #F9DFE8;
+    border-color: #493449;
+}
+
+
+/* 닉네임 및 공부 정보 */
+
+.live-ranking .live-ranking-nickname,
+.live-ranking .live-ranking-duration {
+    color: #493449;
+}
+
+.live-ranking .live-ranking-message {
+    color: #795C79;
+}
+
+
+/* 나의 순위 강조 */
+
+.live-ranking .live-ranking-item.is-mine {
+    background-color: #E9DCF6;
+
+    border: 2px solid #493449;
+
+    box-shadow:
+        inset 4px 0 0 #D785B0,
+        3px 3px 0 #B391BD;
+}
+
+.live-ranking .live-ranking-me {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+}
+
+
+/* 공부 중인 회원이 없을 때 */
+
+.live-ranking .live-ranking-empty,
+.live-ranking .live-ranking-loading {
+    background-color: #EEE3F7;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+
+    color: #795C79;
+
+    box-shadow:
+        inset 2px 2px 0 #DAC4E3;
+}
+
+.live-ranking .live-ranking-empty strong {
+    color: #493449;
+}
+
+.live-ranking .live-ranking-empty p {
+    color: #795C79;
+}
+
+
+/* 서버 연결 오류 */
+
+.live-ranking .live-ranking-error {
+    background-color: #F9DFE8;
+
+    border: 1px solid #493449;
+    border-radius: 0;
+}
+
+.live-ranking .live-ranking-error p {
+    color: #A34F69;
+}
+
+
+/* 다시 연결 버튼 */
+
+.live-ranking .live-ranking-retry-btn {
+    background-color: #F6B4D1;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFEAF4,
+        inset -2px -2px 0 #D785B0,
+        3px 3px 0 #493449;
+}
+
+.live-ranking .live-ranking-retry-btn:hover:not(:disabled) {
+    background-color: #FFD2E7;
+}
+
+.live-ranking .live-ranking-retry-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+
+    box-shadow:
+        inset 2px 2px 0 #B391BD;
+}
+
+.live-ranking .live-ranking-retry-btn:focus-visible {
+    outline: 2px solid #A875AF;
+    outline-offset: 3px;
+}
+
+
+/* 마지막 갱신 시간 */
+
+.live-ranking .live-ranking-footer {
+    border-top: 1px solid #B391BD;
+
+    color: #795C79;
+}
+
+
+/* 작은 화면 대응 */
+
+@media (max-width: 360px) {
+
+    .live-ranking {
+        padding: 42px 10px 14px;
+    }
+
+    .live-ranking .live-ranking-header h3 {
+        font-size: 15px;
+    }
+
+    .live-ranking .live-ranking-summary strong {
+        font-size: 16px;
+    }
+
+    .live-ranking .live-ranking-item {
+        gap: 8px;
+        padding: 11px 8px;
+    }
+
+}
+
+
+/* 숨김 상태 유지 */
+
+.live-ranking[hidden],
+.live-ranking [hidden] {
+    display: none !important;
+}
