@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -93,6 +92,128 @@
             color: #493449;
             font-size: 13px;
         }
+
+        /* Preview 전용: 실제 CSS/JS는 변경하지 않음 */
+        #previewContent .preview-goal-page {
+            box-sizing: border-box; max-height: var(--preview-goal-max, calc(100dvh - 150px));
+            overflow-y: auto; overflow-x: hidden; min-height: 0;
+        }
+        #previewContent .preview-goal-page:not([hidden]) { display: flex; flex-direction: column; }
+        #previewContent .preview-goal-page > * { flex-shrink: 0; }
+        #previewContent .preview-goal-page .my-plans-window {
+            display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto;
+            padding: 44px 14px 16px; margin-bottom: 8px;
+            background: #FFF4FA; border: 2px solid #493449;
+            box-shadow: 3px 3px 0 #493449, 5px 5px 0 #B391BD;
+        }
+        #previewContent .my-plans-window [id$="SavedPlanList"] {
+            min-height: 0; max-height: max(60px, calc(var(--preview-goal-max, 600px) - 220px));
+            overflow-y: auto; overflow-x: hidden; padding: 0 8px 5px 0;
+        }
+        #previewContent .my-plans-window .saved-plan-card { background: #F4E6FC; border: 2px solid #493449; box-shadow: 3px 3px 0 #B391BD; }
+        #previewContent .preview-goal-page [id$="NewPlanTab"] { flex: 0 0 auto; width: 100%; margin-top: 14px; padding: 14px 8px; background: #F6B4D1; color: #493449; border: 2px solid #493449; border-radius: 0; font-weight: bold; }
+        #previewContent .preview-goal-page [id$="MyPlansTab"] { width: 100%; background: #D8C5F0; color: #493449; }
+        #previewContent .preview-goal-page[data-plan-mode="list"]::before { content: "MY STUDY PLAN.EXE"; }
+        #previewContent .preview-goal-page :is(.baby-addressbar,.study-rank-badge,.plan-preview,[data-window-title="SCHEDULE.EXE"], [data-window-title="DAILY QUEST.EXE"], [data-window-title="SUBJECT QUEST.EXE"], [data-window-title="CATEGORY QUEST.EXE"], .baby-retro-window:has(.goal-limit), .baby-retro-window:has(:is(#babyGoalCount,#childSubjectCount,#adultCategoryCount))) { display: none !important; }
+        #previewContent .preview-goal-page[hidden], #previewContent .preview-goal-page [hidden] { display: none !important; }
+        #previewContent .preview-goal-page::-webkit-scrollbar, #previewContent .preview-goal-page ::-webkit-scrollbar { width: 10px; }
+        #previewContent .preview-goal-page::-webkit-scrollbar-thumb, #previewContent .preview-goal-page ::-webkit-scrollbar-thumb { background: #D8C5F0; border: 2px solid #493449; }
+        #previewContent .preview-goal-page::-webkit-scrollbar-track, #previewContent .preview-goal-page ::-webkit-scrollbar-track { background: #FFF4FA; border: 1px solid #493449; }
+        .preview-plan-message:empty { display: none; }
+        .preview-plan-message { color: #493449; font-size: 12px; padding: 8px 0; }
+        .preview-plan-message[data-error="true"] { color: #9D3857; }
+        #previewBottomMenu { grid-template-columns: repeat(5,minmax(0,1fr)); }
+        #previewBottomMenu .menu-item { flex: 1; min-width: 0; font-size: 11px; }
+    
+/* 나의 학습 계획: 바깥 창 하나만 유지 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(.my-plans-window, [id$="MyPlansSection"],
+    [data-window-title="MY PLANS.EXE"],
+    .baby-retro-window:has([id$="SavedPlanList"])) {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(.my-plans-window, [id$="MyPlansSection"],
+    [data-window-title="MY PLANS.EXE"],
+    .baby-retro-window:has([id$="SavedPlanList"]))::before,
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(.my-plans-window, [id$="MyPlansSection"],
+    [data-window-title="MY PLANS.EXE"],
+    .baby-retro-window:has([id$="SavedPlanList"]))::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* 창 안쪽의 반투명 브라운 배경: 제목, 목록, 버튼을 함께 감쌈 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(#babyMyPlansSection, #childMyPlansSection, #adultMyPlansSection) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+    margin: 4px 6px 8px !important;
+    padding: 18px 14px 16px !important;
+    background: rgba(133, 91, 66, 0.14) !important;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: none !important;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"] .my-plans-header {
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"] .plan-empty {
+    padding: 20px 8px;
+    margin: 0;
+}
+
+/* 기존 분홍색 픽셀아트 버튼 복원 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+[id$="NewPlanTab"]:not([hidden]) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    margin: 14px 0 4px;
+    padding: 14px 8px;
+    background: #F6B4D1 !important;
+    color: #493449 !important;
+    border: 2px solid #493449 !important;
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 #FFEAF4, 3px 3px 0 #493449 !important;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+[id$="NewPlanTab"]:hover:not(:disabled) {
+    background: #FFD2E7 !important;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+[id$="NewPlanTab"]:focus-visible {
+    outline: 2px solid #493449;
+    outline-offset: 2px;
+}
+
+/* 폼과 목록의 기존 스크롤, hidden 상태 유지 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) [hidden] {
+    display: none !important;
+}
+
     </style>
 </head>
 
@@ -119,6 +240,9 @@
         <button data-page="page/board.html">게시판</button>
         <button data-page="page/ranking.html">랭킹</button>
         <button data-page="page/mypage.html">마이페이지</button>
+
+        <button id="previewSeedPlans" type="button">학습 계획 8개 추가 (스크롤 테스트)</button>
+        <button id="previewClearPlans" type="button">미리보기 계획 초기화</button>
 
         <!-- 공부방 보상 테스트 -->
         <button id="testRewardBtn" type="button">
@@ -206,6 +330,7 @@
 <!-- 공통 알림 시스템 (서버 연결 없음) -->
 <script src="js/effects.js"></script>
 <script src="js/room-rewards.js"></script>
+<script src="js/preview-goals.js"></script>
 
 <script>
 
@@ -274,6 +399,7 @@
                 return false;
             }
 
+            window.FocusGrowPreviewGoals.unmount();
             content.innerHTML = html;
 
             // 실제 서버 연결 스크립트 제거
@@ -364,6 +490,10 @@
 
             }
 
+            if (path.startsWith("goals/")) {
+                window.FocusGrowPreviewGoals.mount(content, path.split("/").pop().replace(".html", ""));
+            }
+            document.getElementById("previewSeedPlans").disabled = !path.startsWith("goals/");
             updateRewardStatus();
 
             window.scrollTo(0, 0);
@@ -562,6 +692,13 @@
     // 12. 최초 화면 표시
     // ========================================
 
+    document.getElementById("previewSeedPlans").addEventListener("click", () => window.FocusGrowPreviewGoals.seed());
+    document.getElementById("previewClearPlans").addEventListener("click", () => window.FocusGrowPreviewGoals.clear());
+    document.getElementById("previewSeedPlans").disabled = true;
+    // 기존 알림 테스트: 공통 성장 칭호 함수가 없는 preview에서만 보완
+    if (window.FocusGrow && !window.FocusGrow.getLevelName) {
+        window.FocusGrow.getLevelName = level => ({1:"🌱 새싹",2:"🌿 성장 중",3:"📖 집중 달인",4:"🏅 공부 고수"}[level] || "👑 공부 마스터");
+    }
     updateRewardStatus();
 
     previewPage("page/welcome.html");

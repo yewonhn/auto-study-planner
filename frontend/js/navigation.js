@@ -427,24 +427,28 @@ FG.updateMyPageAvatar = function () {
     // ========================================
 
     function showGoalPage() {
+
         const grade = FG.state.currentGrade;
         const pageId = goalPages[grade];
 
-
         if (!pageId) {
-            FG.showAssessmentPage();
 
+            FG.showAssessmentPage();
             return;
 
         }
 
-
         const page = $(pageId);
-
 
         if (page) {
 
             page.hidden = false;
+
+            // 목표 설정 진입 시 저장된 학습 계획 먼저 표시
+            const myPlansTab =
+                page.querySelector('[id$="MyPlansTab"]');
+
+            myPlansTab?.click();
 
         }
 

@@ -716,17 +716,24 @@
 
         function changeTab(showSaved) {
 
+            const newTab = find("NewPlanTab");
+            const myTab = find("MyPlansTab");
+            const savedSection = find("MyPlansSection");
+            const page = form.closest(".goal-page");
+
+            if (page) {
+                page.dataset.planMode = showSaved ? "list" : "new";
+            }
+
+            // 기존 계획 목록과 입력 화면 전환
             form.hidden = showSaved;
+            savedSection.hidden = !showSaved;
 
-            find("MyPlansSection").hidden = !showSaved;
+            newTab.hidden = !showSaved;
+            myTab.hidden = showSaved;
 
-            find("NewPlanTab").classList.toggle(
-                "active", !showSaved
-            );
-
-            find("MyPlansTab").classList.toggle(
-                "active", showSaved
-            );
+            newTab.classList.toggle("active", !showSaved);
+            myTab.classList.toggle("active", showSaved);
 
         }
 
@@ -1097,6 +1104,16 @@
             newTab.addEventListener("click", openNew);
 
             myTab.addEventListener("click", openSaved);
+            // 새 학습 계획 버튼을 기존 계획 목록 하단으로 이동
+
+            newTab.textContent = "+ 새 학습 계획";
+            myTab.textContent = "← 나의 학습 계획";
+
+            find("MyPlansSection").appendChild(newTab);
+
+            // 기본 화면은 저장된 학습 계획 목록
+
+            changeTab(true);
 
             cancelBtn.addEventListener("click", openNew);
 
@@ -1130,9 +1147,9 @@
         // 계급별 등록 목표 개수
         // ========================================
 
-        const gradePlans = savedPlans.filter(
-            plan => plan.grade === grade
-        );
+        const gradePlans = savedPlans
+            .filter(plan => plan.grade === grade)
+            .sort((a, b) => Number(a.id) - Number(b.id));
 
 
         useEffect(() => {

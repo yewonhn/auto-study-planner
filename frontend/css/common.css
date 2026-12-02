@@ -166,7 +166,6 @@ body {
 
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-
     gap: 6px;
 
     width: 100%;
@@ -606,5 +605,12 @@ body {
 #babyGoalPage .study-rank-badge,
 #childGoalPage .study-rank-badge,
 #adultGoalPage .study-rank-badge {
+    display: none !important;
+}
+
+
+/* 상단 FocusGrow 이름 및 로고 숨김 */
+
+.header h1 {
     display: none !important;
 }
