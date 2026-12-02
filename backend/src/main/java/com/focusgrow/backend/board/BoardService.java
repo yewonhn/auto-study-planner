@@ -153,7 +153,7 @@ public class BoardService {
     }
 
     private Post requirePost(Long postId) {
-        return posts.findById(postId)
+        return posts.findWithUserByPostId(postId)
                 .orElseThrow(() -> new NotFoundException("게시글을 찾을 수 없습니다."));
     }
 
