@@ -1430,3 +1430,10 @@
         inset 2px 2px 0 #FFFFFF,
         2px 2px 0 #B391BD;
 }
+
+/* 날짜별 학습 계획 박스 숨김 */
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)
+[data-window-title="SCHEDULE.EXE"] {
+    display: none !important;
+}
