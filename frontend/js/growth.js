@@ -136,10 +136,11 @@ FG.getLevelName = function (level) {
         window.addEventListener("focusgrow:plans-changed", () => {
             if (!FG.state.isLoggedIn) return;
             FG.updateExperience(true);
-            const recordPage = $("recordPage");
-            if (recordPage && !recordPage.hidden) FG.renderStudyRecords?.();
             const myPage = $("myPage");
-            if (myPage && !myPage.hidden) FG.updateMyPage?.();
+            if (myPage && !myPage.hidden) {
+                FG.renderStudyRecords?.();
+                FG.updateMyPage?.();
+            }
         });
         initialized = true;
         console.log("[FocusGrow] growth.js 초기화 완료");

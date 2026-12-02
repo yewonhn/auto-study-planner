@@ -26,7 +26,6 @@
             "goals/adult.html",
 
             "page/timer.html",
-            "page/records.html",
             "page/mypage.html",
             "page/board.html",
             "page/ranking.html"

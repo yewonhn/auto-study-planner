@@ -10,7 +10,6 @@
     const $ = FG.$;
 
     let app = null;
-    let header = null;
     let menu = null;
     let menuItems = [];
     let homeSections = [];
@@ -35,7 +34,6 @@
         "childGoalPage",
         "adultGoalPage",
         "timerPage",
-        "recordPage",
         "myPage",
         "boardPage",
         "rankingPage"
@@ -387,11 +385,6 @@ FG.updateMyPageAvatar = function () {
 
     FG.showMainLayout = function () {
 
-        if (header) {
-
-            header.hidden = false;
-
-        }
 
 
         if (menu) {
@@ -454,19 +447,6 @@ FG.updateMyPageAvatar = function () {
             page.hidden = false;
 
         }
-
-    }
-
-
-    // ========================================
-    // 13. 학습 기록 화면
-    // ========================================
-
-    function showRecordPage() {
-
-        $("recordPage").hidden = false;
-
-        FG.renderStudyRecords();
 
     }
 
@@ -538,6 +518,7 @@ FG.updateMyPageAvatar = function () {
 
         FG.updateMyPage();
         FG.updateMyPageAvatar();
+        FG.renderStudyRecords();
 
     }
 
@@ -551,8 +532,6 @@ FG.updateMyPageAvatar = function () {
         home: showHomePage,
 
         goal: showGoalPage,
-
-        record: showRecordPage,
 
         timer: showTimerPage,
 
@@ -712,7 +691,6 @@ FG.showPage = function (pageName) {
 
         app = FG.query(".app");
 
-        header = FG.query(".header");
 
         menu = FG.query(".top-menu");
 
@@ -770,22 +748,6 @@ FG.showPage = function (pageName) {
             });
 
         });
-
-
-        // 프로필 버튼
-
-        const profileBtn = $("profileBtn");
-
-
-        if (profileBtn) {
-
-            profileBtn.addEventListener("click", () => {
-
-                FG.showPage("my");
-
-            });
-
-        }
 
 
         // 마이페이지 뒤로 가기
