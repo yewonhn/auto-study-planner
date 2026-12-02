@@ -207,6 +207,61 @@ CREATE TABLE IF NOT EXISTS `study_session_record` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
+-- 9. 게시판 (글, 댓글)
+-- 게시글 (계급별 게시판)
+CREATE TABLE IF NOT EXISTS `post` (
+    post_id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    board_grade VARCHAR(5) NOT NULL,
+    category VARCHAR(10) NOT NULL,
+    title VARCHAR(50) NOT NULL,
+    content VARCHAR(1000) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NULL,
+
+    PRIMARY KEY (post_id),
+    KEY idx_post_board (board_grade, category, post_id),
+    KEY idx_post_user_id (user_id),
+
+    CONSTRAINT fk_post_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_post_board_grade
+        CHECK (board_grade IN ('CHILD', 'ADULT')),
+
+    CONSTRAINT chk_post_category
+        CHECK (category IN ('FREE', 'SUCCESS', 'FAILURE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 댓글
+CREATE TABLE IF NOT EXISTS `post_comment` (
+    comment_id BIGINT NOT NULL AUTO_INCREMENT,
+    post_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    content VARCHAR(300) NOT NULL,
+    created_at DATETIME NOT NULL,
+
+    PRIMARY KEY (comment_id),
+    KEY idx_post_comment_post (post_id, comment_id),
+    KEY idx_post_comment_user_id (user_id),
+
+    CONSTRAINT fk_post_comment_post
+        FOREIGN KEY (post_id)
+        REFERENCES `post` (post_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_post_comment_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
 -- 테이블 목록 확인
 SHOW TABLES;
 SQL
