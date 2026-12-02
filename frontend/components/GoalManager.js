@@ -1042,13 +1042,23 @@
         // 학습 계획 삭제
         async function deletePlan(id) {
 
+            const plan = getPlans().find(p => p.id === id);
+            if (!plan) return;
+            const grouped = plan.serverIds.length > 1;
             if (!confirm(
-                "이 학습 계획을 삭제하시겠습니까?"
+                grouped ? "묶인 목표 전체와 연결된 일정·완료 기록을 삭제하시겠습니까?"
+                    : "이 학습 계획을 삭제하시겠습니까?"
             )) return;
 
-            const plan = getPlans().find(p=>p.id===id);
-            if (!plan || plan.serverIds.length !== 1) { showToast("복수 목표 삭제는 아직 지원하지 않습니다.","error"); return; }
-            try { await FG().goalApi.remove(id); showToast("학습 계획이 삭제되었어요."); await refreshServer(); }
+            try {
+                if (grouped) {
+                    await FG().apiRequest(`/goals/${encodeURIComponent(id)}/category-plan`, { method: "DELETE" });
+                } else {
+                    await FG().goalApi.remove(id);
+                }
+                showToast("학습 계획이 삭제되었어요.");
+                await refreshServer();
+            }
             catch(e) { showToast(e.message,"error"); }
 
         }
@@ -1309,7 +1319,6 @@
 
                         type: "button",
 
-                        disabled: plan.goals.length !== 1,
                         onClick: () => deletePlan(plan.id)
 
                     }, "삭제")
