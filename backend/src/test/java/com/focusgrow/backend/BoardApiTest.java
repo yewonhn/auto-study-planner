@@ -1,5 +1,8 @@
 package com.focusgrow.backend;
 
+import com.focusgrow.backend.board.PostCommentRepository;
+import com.focusgrow.backend.board.PostRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,11 +38,22 @@ class BoardApiTest {
 
     @Autowired
     private WebApplicationContext context;
+    @Autowired
+    private PostRepository postRepository;
+    @Autowired
+    private PostCommentRepository commentRepository;
     private MockMvc http;
 
     @BeforeEach
     void setUp() {
         http = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    /** 다른 테스트가 users.deleteAll()을 할 때 글이 사용자를 붙잡고 있지 않도록 치운다. */
+    @AfterEach
+    void cleanUp() {
+        commentRepository.deleteAll();
+        postRepository.deleteAll();
     }
 
     @Test
