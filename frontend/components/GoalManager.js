@@ -138,7 +138,12 @@
     async function persistPlan(plan, original) {
         if (!account()) throw new Error("로그인이 필요합니다.");
         if (plan.grade === "ADULT" && !plan.category) throw new Error("카테고리를 입력해 주세요.");
-        if (original && (original.goals.length !== 1 || plan.goals.length !== 1)) throw new Error("복수 목표 수정은 아직 지원하지 않습니다.");
+        if (original?.serverIds.length > 1) {
+            const { startDate, endDate, excludedDates } = plan;
+            await FG().goalApi.updateCategoryPeriod(original.id, { startDate, endDate, excludedDates });
+            return;
+        }
+        if (original && plan.goals.length !== 1) throw new Error("기존 목표의 개수는 수정할 수 없습니다.");
         const bodies = await Promise.all(plan.goals.map(async g => {
             const body = {title:`${g.subject} · ${g.name}`,startDate:plan.startDate,endDate:plan.endDate,totalAmount:g.amount,unit:g.unit,excludedDates:plan.excludedDates};
             if(plan.grade === "CHILD") body.subjectId=Object.keys(labels).find(k=>labels[k]===g.subject) || await hash(g.subject);
@@ -742,6 +747,7 @@
             find("EndDate").min = today;
 
             if (grade === "ADULT") {
+                setCategoryPeriodOnly(false);
 
                 const items = form.querySelectorAll(
                     ".adult-goal-item"
@@ -950,6 +956,13 @@
         // 저장된 학습 계획 수정
         // ========================================
 
+        function setCategoryPeriodOnly(periodOnly) {
+            find("Category").disabled = periodOnly;
+            find("AddGoalBtn").disabled = periodOnly;
+            form.querySelectorAll(".adult-goal-item input, .adult-goal-item select, .adult-remove-goal-btn")
+                .forEach(field => { field.disabled = periodOnly; });
+        }
+
         function editPlan(plan) {
 
             resetForm();
@@ -987,6 +1000,7 @@
                     ).value = goal.unit;
 
                 });
+                setCategoryPeriodOnly(plan.serverIds.length > 1);
 
             } else {
 
@@ -1287,7 +1301,6 @@
 
                         type: "button",
 
-                        disabled: plan.goals.length !== 1,
                         onClick: () => editPlan(plan)
 
                     }, "수정"),

@@ -20,4 +20,10 @@ public class GoalUpdateRequest {
     private String subjectId;
     private String categoryId;
     private Set<LocalDate> excludedDates;
+
+    public GoalUpdateRequest(LocalDate startDate, LocalDate endDate, Set<LocalDate> excludedDates) {
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.excludedDates = excludedDates;
+    }
 }

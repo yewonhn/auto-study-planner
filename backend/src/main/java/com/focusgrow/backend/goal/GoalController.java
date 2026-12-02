@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/goals")
@@ -99,6 +101,18 @@ public class GoalController {
         goalService.deleteGoal(userId, goalId);
         return ResponseEntity.ok(Map.of("message", "목표가 삭제되었습니다."));
     }
+
+    @PatchMapping("/{goalId}/category-period")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateCategoryPeriod(
+            @Parameter(hidden = true) @AuthUserId Long userId,
+            @PathVariable Long goalId,
+            @RequestBody CategoryPeriodRequest request
+    ) {
+        goalService.updateCategoryPeriod(userId, goalId, request.startDate(), request.endDate(), request.excludedDates());
+    }
+
+    public record CategoryPeriodRequest(LocalDate startDate, LocalDate endDate, Set<LocalDate> excludedDates) {}
 
     @GetMapping("/categories/{categoryId}/today")
     public GoalService.CategoryProgress todayCategory(

@@ -45,6 +45,23 @@ public class GoalService {
  public Goal getGoal(Long userId,Long goalId){return goals.findByGoalIdAndUser_UserId(goalId,userId).orElseThrow(()->new NotFoundException("목표를 찾을 수 없습니다."));}
  private Goal lock(Long userId,Long goalId){return goals.findOwnedForUpdate(goalId,userId).orElseThrow(()->new NotFoundException("목표를 찾을 수 없습니다."));}
  @Transactional
+ public void updateCategoryPeriod(Long userId,Long goalId,LocalDate start,LocalDate end,Set<LocalDate> excludedDates){
+  if(lockPlanningUser(userId).getGrade()!=User.Grade.ADULT)
+   throw new ForbiddenException("카테고리 기간은 성인 등급에서만 수정할 수 있습니다.");
+  Goal anchor=lock(userId,goalId);
+  String category=anchor.getCategoryId();
+  if(category==null||start==null||end==null)
+   throw new IllegalArgumentException("카테고리와 시작일, 종료일을 확인해 주세요.");
+  var ids=goals.findByUser_UserIdOrderByCreatedAtDesc(userId).stream()
+   .filter(goal->category.equals(goal.getCategoryId())
+       && anchor.getStartDate().equals(goal.getStartDate())
+       && anchor.getEndDate().equals(goal.getEndDate())
+       && anchor.getExcludedDates().equals(goal.getExcludedDates()))
+   .map(Goal::getGoalId).sorted().toList();
+  var request=new GoalUpdateRequest(start,end,excludedDates);
+  for(Long id:ids) updateGoal(userId,id,request);
+ }
+ @Transactional
  public Goal updateGoal(Long userId,Long goalId,GoalUpdateRequest req){
   lockPlanningUser(userId);
   Goal g=lock(userId,goalId);
