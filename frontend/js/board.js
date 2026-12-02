@@ -272,15 +272,11 @@
 
         if (grade === "CHILD") {
 
-            notice.textContent =
-
-                "🧒 어린이 게시판에서 이야기를 나눌 수 있어요.";
+            notice.textContent = "";
 
         } else if (grade === "ADULT") {
 
-            notice.textContent =
-
-                "🧑 어린이와 성인 게시판을 모두 이용할 수 있어요.";
+            notice.textContent = "";
 
         } else {
 

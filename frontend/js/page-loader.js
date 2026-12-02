@@ -19,6 +19,7 @@
             "page/login.html",
             "page/signup.html",
             "page/assessment.html",
+            "page/onboarding.html",
             "page/home.html",
 
             "goals/baby.html",

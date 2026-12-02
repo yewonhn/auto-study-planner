@@ -31,6 +31,7 @@
     "js/navigation.js",
     "js/auth.js",
     "js/assessment.js",
+    "js/onboarding.js",
     "js/room-rewards.js", // 신규 추가
     "js/growth.js",
     "js/timer.js",
@@ -199,6 +200,10 @@
 
         // 학습 습관 체크리스트 초기화
         FG.initAssessment();
+
+
+        // 온보딩 초기화
+        FG.initOnboarding();
 
 
         // 성장 시스템 초기화
