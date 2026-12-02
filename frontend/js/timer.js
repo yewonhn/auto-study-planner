@@ -905,7 +905,8 @@
                     return false;
                 }
 
-                const selected = await FG.chooseStudySchedule(tasks);
+                const selected = tasks[0];
+
                 if (!selected || !FG.state.isLoggedIn || ownerToken !== FG.getAccessToken?.()) return false;
 
                 await startServerSession(selected.scheduleId);
