@@ -133,7 +133,7 @@
             syncOwner();
             const result = originalShowPage.call(this, pageName, ...args);
             FG.updateRoomItems?.(pageName === "home");
-            if (["home", "record", "my", "ranking"].includes(pageName)) FG.refreshServerStats();
+            if (["home", "my", "ranking"].includes(pageName)) FG.refreshServerStats();
             return result;
         };
 
