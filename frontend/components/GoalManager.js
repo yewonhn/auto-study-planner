@@ -15,7 +15,75 @@
     const account = () => FG()?.state?.isLoggedIn ? FG().getAccessToken?.() || null : null;
     const notify = () => window.dispatchEvent(new Event("focusgrow:plans-changed"));
     const labels = {english:"영어",math:"수학",korean:"국어",history:"한국사",science:"과학",programming:"코딩",major:"전공",other:"기타"};
-    const hash = async text => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text.trim().normalize("NFKC").toLowerCase()))), b=>b.toString(16).padStart(2,"0")).join("");
+    // HTTP에서도 사용 가능한 UUID v4 (getRandomValues는 HTTP에서 지원됨)
+    function createPlanId() {
+        if (typeof crypto.randomUUID === "function") {
+            return crypto.randomUUID();
+        }
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    // HTTP용 SHA-256: HTTPS의 Web Crypto와 동일한 해시를 계산한다.
+    // 과목/카테고리 식별자의 기존 값과 호환성을 유지하기 위한 용도.
+    function sha256Fallback(bytes) {
+        const k = [
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+        const state = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+        const padded = new Uint8Array(Math.ceil((bytes.length + 9) / 64) * 64);
+        padded.set(bytes);
+        padded[bytes.length] = 0x80;
+        const view = new DataView(padded.buffer);
+        const bitLength = bytes.length * 8;
+        view.setUint32(padded.length - 8, Math.floor(bitLength / 0x100000000));
+        view.setUint32(padded.length - 4, bitLength >>> 0);
+        const w = new Uint32Array(64);
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        for (let offset = 0; offset < padded.length; offset += 64) {
+            for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4);
+            for (let i = 16; i < 64; i++) {
+                const x = w[i - 15], y = w[i - 2];
+                const s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+                const s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
+                w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+            }
+            let [a, b, c, d, e, f, g, h] = state;
+            for (let i = 0; i < 64; i++) {
+                const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                const ch = (e & f) ^ (~e & g);
+                const t1 = (h + s1 + ch + k[i] + w[i]) >>> 0;
+                const s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                const maj = (a & b) ^ (a & c) ^ (b & c);
+                const t2 = (s0 + maj) >>> 0;
+                h = g; g = f; f = e; e = (d + t1) >>> 0;
+                d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+            }
+            [a, b, c, d, e, f, g, h].forEach((value, i) => {
+                state[i] = (state[i] + value) >>> 0;
+            });
+        }
+        return state.map(value => value.toString(16).padStart(8, "0")).join("");
+    }
+
+    const hash = async text => {
+        const bytes = new TextEncoder().encode(text.trim().normalize("NFKC").toLowerCase());
+        if (crypto.subtle && typeof crypto.subtle.digest === "function") {
+            const digest = await crypto.subtle.digest("SHA-256", bytes);
+            return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+        }
+        return sha256Fallback(bytes);
+    };
     function dateKey(date) {
 
         const year = date.getFullYear();
@@ -720,7 +788,7 @@
 
                 const newPlan = {
 
-                    id: editingId ?? crypto.randomUUID(),
+                    id: editingId ?? createPlanId(),
 
                     grade: grade,
 
@@ -910,19 +978,12 @@
         // 학습 계획 삭제
         async function deletePlan(id) {
 
-            const token = account();
-            if (!token) return;
+            if (!confirm(
+                "이 학습 계획을 삭제하시겠습니까?"
+            )) return;
+
             const plan = getPlans().find(p=>p.id===id);
             if (!plan || plan.serverIds.length !== 1) { showToast("복수 목표 삭제는 아직 지원하지 않습니다.","error"); return; }
-
-            const approved = await FG().confirmAction({
-                title: "DELETE.EXE",
-                message: "이 학습 계획을 삭제하시겠습니까?",
-                description: "삭제한 계획은 되돌릴 수 없어요.",
-                confirmText: "삭제"
-            });
-            if (!approved || token !== account()) return;
-            if (!getPlans().some(p => p.id === id && p.serverIds.length === 1)) return;
             try { await FG().goalApi.remove(id); showToast("학습 계획이 삭제되었어요."); await refreshServer(); }
             catch(e) { showToast(e.message,"error"); }
 
