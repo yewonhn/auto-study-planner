@@ -485,3 +485,151 @@
 /* 작은 화면에서도 학습 시간이 길어질 때 줄바꿈 허용 */
 #recordPage .record-summary-item { box-sizing: border-box; min-width: 0; flex-wrap: wrap; }
 #recordPage .record-summary-item strong { white-space: normal; overflow-wrap: anywhere; text-align: right; }
+
+
+
+/* ========================================
+   최근 7일 학습 그래프 복구
+======================================== */
+
+#recordPage .weekly-study-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+    gap: 5px;
+
+    margin-top: 16px;
+    padding: 14px 6px;
+
+    background-color: #FFFAFD;
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow: inset 2px 2px 0 #DAC4E3;
+}
+
+#recordPage .weekly-bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+#recordPage .weekly-bar-time {
+    width: 100%;
+    min-height: 30px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: #493449;
+}
+
+#recordPage .weekly-bar-track {
+    display: flex;
+    align-items: flex-end;
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 28px;
+    height: var(--chart-bar-height, 130px);
+
+    background-color: #EEE3F7;
+    border: 1px solid #B391BD;
+    border-radius: 0;
+
+    box-shadow: inset 2px 2px 0 #DAC4E3;
+    overflow: hidden;
+}
+
+#recordPage .weekly-bar-fill {
+    width: 100%;
+    height: 0;
+
+    background-color: #C4A7E0;
+    border-radius: 0;
+
+    box-shadow: inset 2px 2px 0 #F4E6FC;
+    transition: height 0.3s ease;
+}
+
+#recordPage .weekly-bar-date {
+    font-size: 11px;
+    color: #795C79;
+}
+
+#recordPage .weekly-bar-item.today .weekly-bar-date {
+    color: #493449;
+    font-weight: bold;
+}
+
+#recordPage .weekly-bar-item.today .weekly-bar-track {
+    border-color: #493449;
+}
+
+#recordPage .record-chart-caption {
+    margin-top: 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    line-height: 1.8;
+    text-align: center;
+    color: #795C79;
+}
+
+
+/* ========================================
+   날짜별 공부 시간 목록 복구
+======================================== */
+
+#recordPage #studyHistoryList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+#recordPage .study-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    padding: 12px 10px;
+
+    background-color: #FFFAFD;
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+#recordPage .study-history-item:first-child {
+    background-color: #E9DCF6;
+}
+
+#recordPage .study-history-date {
+    font-size: 12px;
+    color: #493449;
+}
+
+#recordPage .study-history-time {
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #493449;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #recordPage .weekly-bar-fill {
+        transition: none;
+    }
+}
