@@ -1,0 +1,67 @@
+<!-- 온보딩: 설문 완료 후 최초 1회만 표시되는 사용 안내 -->
+
+<section id="onboardingPage"
+         class="onboarding-page" hidden>
+
+    <div class="onboarding-titlebar">
+        <span>♡ WELCOME GUIDE.EXE</span>
+        <div class="onboarding-window-controls" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="onboarding-addressbar">▣ focusgrow / guide</div>
+
+    <div class="onboarding-body">
+
+        <div class="onboarding-slides" id="onboardingSlides">
+
+            <article class="onboarding-slide" data-menu="goal" data-index="0">
+                <div class="onboarding-icon" aria-hidden="true">🎯</div>
+                <h2>목표 설정</h2>
+                <p>목표를 만들면<br>날짜별 일정이 자동으로 나뉘어요.</p>
+            </article>
+
+            <article class="onboarding-slide" data-menu="home" data-index="1" hidden>
+                <div class="onboarding-icon" aria-hidden="true">🏠</div>
+                <h2>홈</h2>
+                <p>타이머로 공부하면<br>캐릭터가 함께 성장해요.</p>
+            </article>
+
+            <article class="onboarding-slide" data-menu="ranking" data-index="2" hidden>
+                <div class="onboarding-icon" aria-hidden="true">🏆</div>
+                <h2>순위</h2>
+                <p>지금 공부 중인 사람과<br>누적 공부 시간 순위를 봐요.</p>
+            </article>
+
+            <article class="onboarding-slide" data-menu="board" data-index="3" hidden>
+                <div class="onboarding-icon" aria-hidden="true">💬</div>
+                <h2>게시판</h2>
+                <p>내 학습 단계의 게시판에서<br>이야기를 나눠요.</p>
+            </article>
+
+            <article class="onboarding-slide" data-menu="my" data-index="4" hidden>
+                <div class="onboarding-icon onboarding-icon-text" aria-hidden="true">MY</div>
+                <h2>MY</h2>
+                <p>내 캐릭터와<br>공부 현황을 확인해요.</p>
+            </article>
+
+        </div>
+
+        <!-- 하단 메뉴 미리보기: 지금 설명하는 메뉴가 강조돼요 -->
+        <div class="onboarding-menu" aria-hidden="true">
+            <span data-menu="goal"><i>🎯</i>목표</span>
+            <span data-menu="my"><i>MY</i>내 정보</span>
+            <span data-menu="home"><i>🏠</i>홈</span>
+            <span data-menu="board"><i>💬</i>게시판</span>
+            <span data-menu="ranking"><i>🏆</i>순위</span>
+        </div>
+
+        <div class="onboarding-dots" id="onboardingDots" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="onboarding-actions" id="onboardingActions">
+            <button type="button" id="onboardingSkipBtn" class="onboarding-btn onboarding-btn-skip">건너뛰기</button>
+            <button type="button" id="onboardingNextBtn" class="onboarding-btn onboarding-btn-next">다음</button>
+        </div>
+
+    </div>
+</section>

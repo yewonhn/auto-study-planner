@@ -31,6 +31,7 @@
         "signupPage",
         "assessmentPage",
         "assessmentResultPage",
+        "onboardingPage",
         "babyGoalPage",
         "childGoalPage",
         "adultGoalPage",

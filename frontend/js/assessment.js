@@ -455,6 +455,13 @@
         event.preventDefault();
         if (!FG.state.pendingAssessment || !FG.isValidGrade(FG.state.currentGrade)) return;
         FG.state.pendingAssessment = null;
+
+        // 설문 직후 최초 1회만 사용 안내를 보여 준다.
+        if (FG.shouldShowOnboarding?.()) {
+            FG.showOnboardingPage();
+            return;
+        }
+
         FG.showMainPage();
         FG.showToast("🌱 FocusGrow에 오신 것을 환영해요!");
     };

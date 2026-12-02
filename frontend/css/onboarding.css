@@ -1,0 +1,223 @@
+/* ========================================
+   온보딩 (설문 완료 후 최초 1회)
+======================================== */
+
+.onboarding-page {
+    padding: 14px 12px 24px;
+}
+
+.onboarding-page[hidden] {
+    display: none;
+}
+
+.onboarding-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 30px;
+    padding: 5px 6px;
+    background: #C4A7E0;
+    border: 3px solid #493449;
+    border-bottom-width: 3px;
+    font: 8px/1.4 'Press Start 2P', monospace;
+    color: #493449;
+    box-shadow: inset 2px 2px #EEDFFF, inset -2px -2px #A387C3;
+}
+
+.onboarding-titlebar > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.onboarding-window-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.onboarding-window-controls span {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    background: #F4E6FC;
+    border: 2px solid #493449;
+    font: bold 13px/1 monospace;
+    box-shadow: inset 1px 1px #fff, inset -1px -1px #B391BD;
+}
+
+.onboarding-addressbar {
+    margin: 12px 0;
+    padding: 5px 7px;
+    background: #FFFAFD;
+    border: 1px solid #493449;
+    font: 10px/1.4 monospace;
+    color: #493449;
+    box-shadow: inset 2px 2px #E2CDE7;
+}
+
+.onboarding-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px 14px 16px;
+    background: var(--bg-card, #FFF4FA);
+    border: 3px solid #493449;
+    box-shadow: 4px 4px #493449;
+}
+
+.onboarding-slides {
+    min-height: 210px;
+}
+
+.onboarding-slide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 12px;
+    text-align: center;
+    background: #E8DAF7;
+    border: 3px solid #493449;
+    box-shadow: 3px 3px #493449;
+}
+
+.onboarding-slide[hidden] {
+    display: none;
+}
+
+.onboarding-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    font-size: 34px;
+    line-height: 1;
+    background: #FFFAFD;
+    border: 3px solid #493449;
+    box-shadow: inset 3px 3px #fff, inset -3px -3px #D8C5F0;
+}
+
+.onboarding-icon-text {
+    font: 14px/1 'Press Start 2P', monospace;
+    color: #493449;
+}
+
+.onboarding-slide h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #493449;
+}
+
+.onboarding-slide p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #654B65;
+}
+
+/* 하단 메뉴 미리보기 */
+.onboarding-menu {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 6px;
+    background: #FFFAFD;
+    border: 2px solid #493449;
+}
+
+.onboarding-menu span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 0;
+    font-size: 11px;
+    color: #795C79;
+    border: 2px solid transparent;
+    opacity: .55;
+}
+
+.onboarding-menu span i {
+    font-style: normal;
+    font-size: 17px;
+    line-height: 1.2;
+}
+
+.onboarding-menu span[data-menu="my"] i {
+    font: 9px/1.8 'Press Start 2P', monospace;
+}
+
+.onboarding-menu span.is-active {
+    opacity: 1;
+    color: #493449;
+    font-weight: 700;
+    background: #F6C8D9;
+    border-color: #493449;
+}
+
+.onboarding-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.onboarding-dots span {
+    width: 10px;
+    height: 10px;
+    background: #E8D9F4;
+    border: 2px solid #493449;
+}
+
+.onboarding-dots span.is-active {
+    background: #B27CB1;
+}
+
+.onboarding-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+}
+
+/* 마지막 슬라이드: 시작하기 버튼 하나만 */
+.onboarding-actions.is-single {
+    grid-template-columns: 1fr;
+}
+
+.onboarding-btn {
+    min-height: 40px;
+    padding: 9px 8px;
+    font: 11px/1.5 'Press Start 2P', monospace;
+    color: #493449;
+    border: 3px solid #493449;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.onboarding-btn-skip {
+    background: #F4E6FC;
+    box-shadow: 3px 3px #493449;
+}
+
+.onboarding-btn-next {
+    background: #F6B4D1;
+    box-shadow: inset 3px 3px #FFEAF4, inset -3px -3px #D785B0, 3px 3px #493449;
+}
+
+.onboarding-btn:hover {
+    filter: brightness(1.05);
+}
+
+.onboarding-btn:active {
+    transform: translate(2px, 2px);
+}
+
+.onboarding-btn:focus-visible {
+    outline: 3px solid #76518C;
+    outline-offset: 2px;
+}

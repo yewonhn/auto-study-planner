@@ -13,6 +13,9 @@
 /* 학습 습관 체크리스트 */
 @import url("./css/assessment.css");
 
+/* 온보딩 (설문 후 최초 1회) */
+@import url("./css/onboarding.css");
+
 /* 홈 화면 */
 @import url("./css/home.css");
 
