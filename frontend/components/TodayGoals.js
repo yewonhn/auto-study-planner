@@ -65,6 +65,8 @@
 
                             planId: plan.id,
 
+                            scheduleId: day.scheduleId,
+
                             goalIndex: index,
 
                             grade: plan.grade,
@@ -92,8 +94,81 @@
     }
 
 
-    // 학습 목표 완료 상태 변경
-    function toggleGoal() { /* server completion pending */ }
+    
+// 중복 완료 요청 방지
+const pendingGoals = new Set();
+
+// 학습 목표 완료 상태 변경
+async function toggleGoal(goal, checked) {
+
+    const FG = window.FocusGrow;
+
+    if (!FG?.state?.isLoggedIn ||
+        !checked ||
+        goal.completed) {
+        return;
+    }
+
+    if (goal.scheduleId == null) {
+
+        FG.showToast(
+            "학습 일정 정보를 확인해 주세요.",
+            "error"
+        );
+
+        return;
+    }
+
+    const token = FG.getAccessToken();
+    const key = `${token}:${goal.scheduleId}`;
+
+    if (pendingGoals.has(key)) return;
+
+    pendingGoals.add(key);
+
+    window.FocusGrowTodayGoals.refresh();
+
+    try {
+
+        // 서버에 완료 요청
+        await FG.goalApi.complete(goal.scheduleId);
+
+        if (token !== FG.getAccessToken()) return;
+
+        // 서버에서 최신 학습 계획 불러오기
+        await manager.refreshServer();
+
+        if (token !== FG.getAccessToken()) return;
+
+        FG.showToast("학습 목표를 완료했어요!", "success");
+
+    } catch (error) {
+
+        console.error(
+            "[FocusGrow] 목표 완료 실패:",
+            error
+        );
+
+        if (token === FG.getAccessToken()) {
+
+            FG.showToast(
+                error.message || "목표 완료에 실패했어요.",
+                "error"
+            );
+
+            await manager.refreshServer();
+        }
+
+    } finally {
+
+        pendingGoals.delete(key);
+
+        window.FocusGrowTodayGoals.refresh();
+
+    }
+
+}
+
 
     // 개별 학습 목표 컴포넌트
     function GoalItem({ goal }) {
@@ -110,8 +185,17 @@
                 type: "checkbox",
 
                 checked: goal.completed,
-                disabled: true,
-                title: "일정 완료는 타이머 서버 연동 후 지원됩니다.",
+
+                disabled:
+                    goal.completed ||
+                    goal.scheduleId == null ||
+                    pendingGoals.has(
+                        `${window.FocusGrow.getAccessToken()}:${goal.scheduleId}`
+                    ),
+
+                title: goal.completed
+                    ? "완료된 학습 목표"
+                    : "학습 목표 완료하기",
 
                 "aria-label": goal.name + " 완료",
 
@@ -254,7 +338,7 @@
 
             function refresh() {
 
-                setPlans(manager.getPlans());
+                setPlans([...manager.getPlans()]);
 
             }
 

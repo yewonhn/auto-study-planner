@@ -51,6 +51,16 @@
             return FG.apiRequest("/schedules/today");
         },
 
+        // 학습 일정 완료 처리
+        complete(scheduleId) {
+            return FG.apiRequest(
+                `/schedules/${encodeURIComponent(scheduleId)}/complete`,
+                {
+                    method: "PATCH"
+                }
+            );
+        },
+
         // 목표별 학습 일정
         getSchedules(goalId) {
             return FG.apiRequest(
