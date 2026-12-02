@@ -10,7 +10,6 @@
     const $ = FG.$;
 
     let app = null;
-    let header = null;
     let menu = null;
     let menuItems = [];
     let homeSections = [];
@@ -36,7 +35,6 @@
         "childGoalPage",
         "adultGoalPage",
         "timerPage",
-        "recordPage",
         "myPage",
         "boardPage",
         "rankingPage"
@@ -388,11 +386,6 @@ FG.updateMyPageAvatar = function () {
 
     FG.showMainLayout = function () {
 
-        if (header) {
-
-            header.hidden = false;
-
-        }
 
 
         if (menu) {
@@ -435,39 +428,30 @@ FG.updateMyPageAvatar = function () {
     // ========================================
 
     function showGoalPage() {
+
         const grade = FG.state.currentGrade;
         const pageId = goalPages[grade];
 
-
         if (!pageId) {
-            FG.showAssessmentPage();
 
+            FG.showAssessmentPage();
             return;
 
         }
 
-
         const page = $(pageId);
-
 
         if (page) {
 
             page.hidden = false;
 
+            // 목표 설정 진입 시 저장된 학습 계획 먼저 표시
+            const myPlansTab =
+                page.querySelector('[id$="MyPlansTab"]');
+
+            myPlansTab?.click();
+
         }
-
-    }
-
-
-    // ========================================
-    // 13. 학습 기록 화면
-    // ========================================
-
-    function showRecordPage() {
-
-        $("recordPage").hidden = false;
-
-        FG.renderStudyRecords();
 
     }
 
@@ -539,6 +523,7 @@ FG.updateMyPageAvatar = function () {
 
         FG.updateMyPage();
         FG.updateMyPageAvatar();
+        FG.renderStudyRecords();
 
     }
 
@@ -552,8 +537,6 @@ FG.updateMyPageAvatar = function () {
         home: showHomePage,
 
         goal: showGoalPage,
-
-        record: showRecordPage,
 
         timer: showTimerPage,
 
@@ -713,7 +696,6 @@ FG.showPage = function (pageName) {
 
         app = FG.query(".app");
 
-        header = FG.query(".header");
 
         menu = FG.query(".top-menu");
 
@@ -771,22 +753,6 @@ FG.showPage = function (pageName) {
             });
 
         });
-
-
-        // 프로필 버튼
-
-        const profileBtn = $("profileBtn");
-
-
-        if (profileBtn) {
-
-            profileBtn.addEventListener("click", () => {
-
-                FG.showPage("my");
-
-            });
-
-        }
 
 
         // 마이페이지 뒤로 가기

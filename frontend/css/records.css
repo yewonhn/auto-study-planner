@@ -155,7 +155,7 @@
    3. 내부 레트로 팝업창
 ======================================== */
 
-#recordPage .record-retro-window {
+#myPage .record-retro-window {
     position: relative;
 
     box-sizing: border-box;
@@ -178,7 +178,7 @@
 
 /* 내부 제목 표시줄 */
 
-#recordPage .record-retro-window::before {
+#myPage .record-retro-window::before {
     content: attr(data-window-title);
 
     position: absolute;
@@ -210,7 +210,7 @@
 
 /* 내부 창 제어 장식 */
 
-#recordPage .record-retro-window::after {
+#myPage .record-retro-window::after {
     content: "− □ ×";
 
     position: absolute;
@@ -302,7 +302,7 @@
 
 #recordPage .record-pixel-clock::before,
 #recordPage .record-pixel-check::before,
-#recordPage .record-pixel-star::before {
+#myPage .record-pixel-star::before {
     content: "";
 
     display: inline-block;
@@ -337,7 +337,7 @@
 
 /* 픽셀 별 */
 
-#recordPage .record-pixel-star::before {
+#myPage .record-pixel-star::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23493449' d='M7 0H9V3H10V6H13V7H16V9H13V10H10V13H9V16H7V13H6V10H3V9H0V7H3V6H6V3H7Z'/%3E%3Cpath fill='%23FFE7A1' d='M7 3H9V7H13V9H9V13H7V9H3V7H7Z'/%3E%3Cpath fill='%23FFFFFF' d='M7 6H9V8H7Z'/%3E%3C/svg%3E");
 }
 
@@ -378,7 +378,7 @@
         font-size: 19px;
     }
 
-    #recordPage .record-retro-window {
+    #myPage .record-retro-window {
         padding-left: 10px;
         padding-right: 10px;
     }
@@ -395,19 +395,19 @@
         font-size: 16px;
     }
 
-    #recordPage .weekly-study-chart {
+    #myPage .weekly-study-chart {
         gap: 4px;
 
         padding-right: 6px;
         padding-left: 6px;
     }
 
-    #recordPage .weekly-bar-time,
-    #recordPage .weekly-bar-date {
+    #myPage .weekly-bar-time,
+    #myPage .weekly-bar-date {
         font-size: 10px;
     }
 
-    #recordPage .record-chart-caption {
+    #myPage .record-chart-caption {
         font-size: 6px;
     }
 
@@ -420,7 +420,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    #recordPage .weekly-bar-fill {
+    #myPage .weekly-bar-fill {
         transition: none;
     }
 
@@ -461,7 +461,7 @@
     line-height: 1.1;
     white-space: nowrap;
 }
-#recordPage .record-retro-window::before {
+#myPage .record-retro-window::before {
     display: block;
     box-sizing: border-box;
     top: 0; left: 0; right: 0; bottom: auto;
@@ -476,7 +476,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-#recordPage .record-retro-window::after {
+#myPage .record-retro-window::after {
     box-sizing: border-box;
     line-height: 1.1;
     white-space: nowrap;
@@ -492,7 +492,7 @@
    최근 7일 학습 그래프 복구
 ======================================== */
 
-#recordPage .weekly-study-chart {
+#myPage .weekly-study-chart {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     align-items: end;
@@ -508,7 +508,7 @@
     box-shadow: inset 2px 2px 0 #DAC4E3;
 }
 
-#recordPage .weekly-bar-item {
+#myPage .weekly-bar-item {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -517,7 +517,7 @@
     min-width: 0;
 }
 
-#recordPage .weekly-bar-time {
+#myPage .weekly-bar-time {
     width: 100%;
     min-height: 30px;
 
@@ -532,7 +532,7 @@
     color: #493449;
 }
 
-#recordPage .weekly-bar-track {
+#myPage .weekly-bar-track {
     display: flex;
     align-items: flex-end;
 
@@ -549,7 +549,7 @@
     overflow: hidden;
 }
 
-#recordPage .weekly-bar-fill {
+#myPage .weekly-bar-fill {
     width: 100%;
     height: 0;
 
@@ -560,21 +560,21 @@
     transition: height 0.3s ease;
 }
 
-#recordPage .weekly-bar-date {
+#myPage .weekly-bar-date {
     font-size: 11px;
     color: #795C79;
 }
 
-#recordPage .weekly-bar-item.today .weekly-bar-date {
+#myPage .weekly-bar-item.today .weekly-bar-date {
     color: #493449;
     font-weight: bold;
 }
 
-#recordPage .weekly-bar-item.today .weekly-bar-track {
+#myPage .weekly-bar-item.today .weekly-bar-track {
     border-color: #493449;
 }
 
-#recordPage .record-chart-caption {
+#myPage .record-chart-caption {
     margin-top: 14px;
     font-family: 'Press Start 2P', monospace;
     font-size: 7px;
@@ -629,7 +629,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #recordPage .weekly-bar-fill {
+    #myPage .weekly-bar-fill {
         transition: none;
     }
 }

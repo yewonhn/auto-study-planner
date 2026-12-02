@@ -92,7 +92,7 @@
                 totalExp,
                 currentExp: totalExp % FG.MAX_EXP,
                 level,
-                levelName: FG.levelNames[level] || "공부 마스터 👑"
+                levelName: FG.getLevelName(level)
             };
             return FG.growthState;
         };
@@ -133,7 +133,7 @@
             syncOwner();
             const result = originalShowPage.call(this, pageName, ...args);
             FG.updateRoomItems?.(pageName === "home");
-            if (["home", "record", "my", "ranking"].includes(pageName)) FG.refreshServerStats();
+            if (["home", "my", "ranking"].includes(pageName)) FG.refreshServerStats();
             return result;
         };
 

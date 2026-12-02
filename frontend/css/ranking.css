@@ -1485,3 +1485,12 @@
     display: none !important;
 }
 
+
+/* 랭킹 화면의 불필요한 소개 영역 제거 */
+
+#rankingPage .ranking-addressbar,
+#rankingPage .ranking-header,
+#rankingPage [data-window-title="LEAGUE INFO.EXE"],
+#rankingPage .ranking-retro-window:has(.ranking-my-league) {
+    display: none !important;
+}

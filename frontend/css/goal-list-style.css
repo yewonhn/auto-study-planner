@@ -1,0 +1,88 @@
+/* 나의 학습 계획: 바깥 창 하나만 유지 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(.my-plans-window, [id$="MyPlansSection"],
+    [data-window-title="MY PLANS.EXE"],
+    .baby-retro-window:has([id$="SavedPlanList"])) {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(.my-plans-window, [id$="MyPlansSection"],
+    [data-window-title="MY PLANS.EXE"],
+    .baby-retro-window:has([id$="SavedPlanList"]))::before,
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(.my-plans-window, [id$="MyPlansSection"],
+    [data-window-title="MY PLANS.EXE"],
+    .baby-retro-window:has([id$="SavedPlanList"]))::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* 창 안쪽의 반투명 브라운 배경: 제목, 목록, 버튼을 함께 감쌈 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+:is(#babyMyPlansSection, #childMyPlansSection, #adultMyPlansSection) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+    margin: 4px 6px 8px !important;
+    padding: 18px 14px 16px !important;
+    background: rgba(133, 91, 66, 0.14) !important;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: none !important;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"] .my-plans-header {
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"] .plan-empty {
+    padding: 20px 8px;
+    margin: 0;
+}
+
+/* 기존 분홍색 픽셀아트 버튼 복원 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+[id$="NewPlanTab"]:not([hidden]) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    margin: 14px 0 4px;
+    padding: 14px 8px;
+    background: #F6B4D1 !important;
+    color: #493449 !important;
+    border: 2px solid #493449 !important;
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 #FFEAF4, 3px 3px 0 #493449 !important;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+[id$="NewPlanTab"]:hover:not(:disabled) {
+    background: #FFD2E7 !important;
+}
+
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage)[data-plan-mode="list"]
+[id$="NewPlanTab"]:focus-visible {
+    outline: 2px solid #493449;
+    outline-offset: 2px;
+}
+
+/* 폼과 목록의 기존 스크롤, hidden 상태 유지 */
+:is(#babyGoalPage, #childGoalPage, #adultGoalPage) [hidden] {
+    display: none !important;
+}

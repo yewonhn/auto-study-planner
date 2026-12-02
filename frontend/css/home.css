@@ -668,3 +668,8 @@
     line-height: 1.8;
     letter-spacing: -0.3px;
 }
+
+/* 홈 화면의 성장 카드 숨김 */
+.card:has(.growth-title) {
+    display: none !important;
+}

@@ -166,7 +166,6 @@ body {
 
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-
     gap: 6px;
 
     width: 100%;
@@ -292,10 +291,10 @@ body {
 }
 
 
-/* 학습 기록 */
+/* MY */
 
-.top-menu .menu-item[data-menu="record"] {
-    --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 14h14v2H1z M2 8h3v5H2z M7 4h3v9H7z M12 1h3v12h-3z'/%3E%3C/svg%3E");
+.top-menu .menu-item[data-menu="my"] {
+    --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 1h4v1h1v4h-1v1H6V6H5V2h1z M5 9h6v1h2v2h2v3H1v-3h2v-2h2z'/%3E%3C/svg%3E");
 }
 
 
@@ -318,7 +317,7 @@ body {
 .top-menu .menu-item:is(
     [data-menu="home"],
     [data-menu="goal"],
-    [data-menu="record"],
+    [data-menu="my"],
     [data-menu="board"],
     [data-menu="ranking"]
 ) .menu-icon {
@@ -334,7 +333,7 @@ body {
 .top-menu .menu-item:is(
     [data-menu="home"],
     [data-menu="goal"],
-    [data-menu="record"],
+    [data-menu="my"],
     [data-menu="board"],
     [data-menu="ranking"]
 ) .menu-icon::before {
@@ -576,7 +575,7 @@ body {
     order: 1;
 }
 
-.top-menu .menu-item[data-menu="record"] {
+.top-menu .menu-item[data-menu="my"] {
     order: 2;
 }
 
@@ -592,3 +591,26 @@ body {
     order: 5;
 }
 
+/* ========================================
+   전체 화면의 주소 표시줄 숨김
+======================================== */
+
+[class*="addressbar"],
+[class*="address-bar"] {
+    display: none !important;
+}
+
+/* 목표 설정 화면의 계급 배지 숨김 */
+
+#babyGoalPage .study-rank-badge,
+#childGoalPage .study-rank-badge,
+#adultGoalPage .study-rank-badge {
+    display: none !important;
+}
+
+
+/* 상단 FocusGrow 이름 및 로고 숨김 */
+
+.header h1 {
+    display: none !important;
+}

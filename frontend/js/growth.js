@@ -15,11 +15,23 @@
     FG.MAX_EXP = 100;
 
     FG.growthState = {
-        totalExp: 0, currentExp: 0, level: 1, levelName: "새싹 🌱"
-    };
-    FG.levelNames = {
-        1: "새싹 🌱", 2: "성장 중 🌿", 3: "집중 달인 📚", 4: "공부 고수 ⭐"
-    };
+    totalExp: 0,
+    currentExp: 0,
+    level: 1,
+    levelName: "🌱 새싹"
+};
+
+FG.levelNames = {
+    1: "🌱 새싹",
+    2: "🌿 성장 중",
+    3: "📖 집중 달인",
+    4: "🏅 공부 고수"
+};
+
+// 레벨별 공통 칭호 조회
+FG.getLevelName = function (level) {
+    return FG.levelNames[level] || "👑 공부 마스터";
+};
 
     // 이전 레벨별 창문/조명/고양이/화분 보상 폐기.
     // 다른 기존 모듈과의 호환을 위해 공개 이름은 유지한다.
@@ -53,7 +65,8 @@
         FG.growthState = {
             completedCount, taskExp, studyExp, totalExp,
             currentExp: totalExp % FG.MAX_EXP,
-            level, levelName: FG.levelNames[level] || "공부 마스터 👑"
+            level,
+            levelName: FG.getLevelName(level)
         };
         return FG.growthState;
     };
@@ -123,10 +136,11 @@
         window.addEventListener("focusgrow:plans-changed", () => {
             if (!FG.state.isLoggedIn) return;
             FG.updateExperience(true);
-            const recordPage = $("recordPage");
-            if (recordPage && !recordPage.hidden) FG.renderStudyRecords?.();
             const myPage = $("myPage");
-            if (myPage && !myPage.hidden) FG.updateMyPage?.();
+            if (myPage && !myPage.hidden) {
+                FG.renderStudyRecords?.();
+                FG.updateMyPage?.();
+            }
         });
         initialized = true;
         console.log("[FocusGrow] growth.js 초기화 완료");

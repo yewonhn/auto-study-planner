@@ -999,3 +999,24 @@
 #loginPage .login-logo {
     margin-bottom: 24px;
 }
+
+/* ========================================
+   시작, 로그인, 회원가입 주소 표시줄 제거
+======================================== */
+
+.welcome-window-stack .retro-addressbar {
+    display: none !important;
+}
+
+.login-box::after,
+.signup-box::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* 주소 표시줄 제거 후 상단 여백 조정 */
+
+.login-box,
+.signup-box {
+    padding-top: 48px;
+}
