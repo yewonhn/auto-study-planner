@@ -114,6 +114,12 @@ public class GoalController {
 
     public record CategoryPeriodRequest(LocalDate startDate, LocalDate endDate, Set<LocalDate> excludedDates) {}
 
+    @DeleteMapping("/{goalId}/category-plan")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategoryPlan(@Parameter(hidden = true) @AuthUserId Long userId, @PathVariable Long goalId) {
+        goalService.deleteCategoryPlan(userId, goalId);
+    }
+
     @GetMapping("/categories/{categoryId}/today")
     public GoalService.CategoryProgress todayCategory(
             @Parameter(hidden = true) @AuthUserId Long userId,
