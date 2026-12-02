@@ -1,0 +1,15 @@
+{
+  "name": "FocusGrow",
+  "short_name": "FocusGrow",
+  "description": "공부할수록 캐릭터가 성장하고 공부방이 꾸며지는 스터디 플래너",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FCEAF4",
+  "theme_color": "#C4A7E0",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
