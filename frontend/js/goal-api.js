@@ -39,6 +39,13 @@
             });
         },
 
+        updateCategoryPeriod(goalId, body) {
+            return FG.apiRequest(`/goals/${encodeURIComponent(goalId)}/category-period`, {
+                method: "PATCH",
+                body
+            });
+        },
+
         // 목표 삭제
         remove(goalId) {
             return FG.apiRequest(`/goals/${goalId}`, {
