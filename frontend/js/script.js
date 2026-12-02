@@ -238,11 +238,15 @@
         FG.initRanking();
 
 
-        // React 컴포넌트 실행
         initializeReactComponents();
         FG.initServerStats();
-        // 최초 시작 화면 표시
-        FG.showWelcomePage();
+
+        // 새로고침 시 로그인 상태 복구
+        const restored = await FG.restoreSession();
+
+        if (!restored) {
+            FG.showWelcomePage();
+        }
 
 
         console.log(

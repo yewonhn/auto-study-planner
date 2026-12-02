@@ -47,6 +47,73 @@
     // 2. 로그인
     // ========================================
 
+    // 새로고침 시 로그인 상태 복구
+    FG.restoreSession = async function () {
+
+        const token = FG.getAccessToken();
+
+        if (!token) return false;
+
+        try {
+            const user = await FG.apiRequest("/users/me");
+
+            if (token !== FG.getAccessToken()) {
+                return true;
+            }
+
+            if (!user || user.userId == null) {
+                throw new Error("사용자 정보가 없습니다.");
+            }
+
+            FG.state.currentGrade = null;
+
+            FG.removeStorage(FG.storageKeys.grade);
+            FG.removeStorage(FG.storageKeys.nickname);
+
+            if (FG.isValidGrade(user.grade)) {
+                FG.setGrade(user.grade);
+            }
+
+            if (user.characterNickname) {
+                FG.writeText(
+                    FG.storageKeys.nickname,
+                    user.characterNickname
+                );
+            }
+
+            setCurrentUser(user.userId);
+
+            FG.state.pendingAssessment = null;
+
+            if (!FG.isValidGrade(FG.state.currentGrade)) {
+                FG.showAssessmentPage();
+            } else {
+                FG.showMainPage();
+            }
+
+            return true;
+
+        } catch (error) {
+
+            const currentToken = FG.getAccessToken();
+
+            if (currentToken && currentToken !== token) {
+                return true;
+            }
+
+            FG.showLoginPage();
+
+            // 401 안내는 api.js에서 이미 처리
+            if (error.status !== 401) {
+                FG.showToast(
+                    "로그인 정보를 불러오지 못했어요.",
+                    "error"
+                );
+            }
+
+            return true;
+        }
+    };
     FG.handleLogin = async function (event) {
 
         event.preventDefault();
@@ -438,7 +505,7 @@
         // 사용자 식별 정보 초기화
 
         FG.state.currentUserId = null;
-        FG.clearAccessToken();
+        FG.state.isLoggedIn = false;
         FG.state.currentGrade = null;
 
 

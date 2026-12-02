@@ -141,15 +141,26 @@
             FG.closeRanking?.();
 
             FG.showLoginPage?.();
+
+            FG.showToast?.(
+                "로그인이 만료됐어요. 다시 로그인해 주세요.",
+                "error"
+            );
+
+            FG.showToast?.(
+                "로그인이 만료됐어요. 다시 로그인해 주세요.",
+                "error"
+            );
         }
 
 
-        // API 요청 실패
         if (!response.ok) {
 
             const error = new Error(
-                result?.message ||
-                `요청 실패 (${response.status})`
+                response.status === 401 && !publicApi
+                    ? "로그인이 만료됐어요. 다시 로그인해 주세요."
+                    : result?.message ||
+                    `요청 실패 (${response.status})`
             );
 
             error.status = response.status;
