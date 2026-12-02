@@ -92,7 +92,7 @@
                 totalExp,
                 currentExp: totalExp % FG.MAX_EXP,
                 level,
-                levelName: FG.levelNames[level] || "공부 마스터 👑"
+                levelName: FG.getLevelName(level)
             };
             return FG.growthState;
         };

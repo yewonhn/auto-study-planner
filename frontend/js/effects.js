@@ -115,7 +115,7 @@
     // 3. 기존 레벨업 함수명은 유지, 중앙 모달은 사용하지 않음
     FG.showLevelUpModal = function (level, items = []) {
         hideLegacy();
-        const levelName = FG.levelNames?.[level] || "공부 마스터";
+        const levelName = FG.getLevelName(level);
         const rewards = Array.isArray(items) ? items.filter(Boolean) : [];
         const names = rewards.map(item => item.name).filter(Boolean);
         const last = rewards[rewards.length - 1];

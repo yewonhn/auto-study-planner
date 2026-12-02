@@ -89,26 +89,22 @@
     FG.renderProfileGrowth = function () {
 
         // 최신 성장 정보 계산
-        const growth =
-            FG.calculateGrowth();
+        const growth = FG.calculateGrowth();
+
+        const level = $("mypageLevel");
+        const expText = $("mypageExpText");
+        const expProgress = $("mypageExpProgress");
 
 
-        const level =
-            $("mypageLevel");
-
-        const expText =
-            $("mypageExpText");
-
-        const expProgress =
-            $("mypageExpProgress");
+        // 레벨별 성장 칭호
+        const levelName = FG.getLevelName(growth.level);
 
 
-        // 현재 레벨
+        // 현재 레벨 및 성장 칭호
         if (level) {
 
             level.textContent =
-
-                `Lv.${growth.level} ${growth.levelName}`;
+                `Lv.${growth.level} ${levelName}`;
 
         }
 
@@ -117,7 +113,6 @@
         if (expText) {
 
             expText.textContent =
-
                 `${growth.currentExp} / ${FG.MAX_EXP} EXP`;
 
         }
@@ -127,14 +122,9 @@
         if (expProgress) {
 
             const percent =
+                growth.currentExp / FG.MAX_EXP * 100;
 
-                growth.currentExp /
-                FG.MAX_EXP * 100;
-
-
-            expProgress.style.width =
-
-                `${percent}%`;
+            expProgress.style.width = `${percent}%`;
 
         }
     };
@@ -193,14 +183,14 @@
         // 프로필 기본 정보
         FG.renderProfile();
 
+        // 본인 학습 계급 및 캐릭터 표시
+        FG.updateMyPageAvatar?.();
 
         // 레벨 및 경험치
         FG.renderProfileGrowth();
 
-
         // 누적 학습 정보
         FG.renderProfileStats();
-
     };
 
 
