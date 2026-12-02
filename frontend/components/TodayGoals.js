@@ -136,11 +136,41 @@ async function toggleGoal(goal, checked) {
         if (token !== FG.getAccessToken()) return;
 
         // 서버에서 최신 학습 계획 불러오기
+        
         await manager.refreshServer();
 
         if (token !== FG.getAccessToken()) return;
 
+        // 서버에서 완료 상태가 확인된 일정
+        const completed = manager.getPlans().some(plan =>
+            plan.goals.some(item =>
+                item.dailyPlans.some(day =>
+                    String(day.scheduleId) === String(goal.scheduleId)
+                    && day.completed
+                )
+            )
+        );
+
+        // 공부방 보상 지급
+        const userId = FG.state.currentUserId;
+
+        if (completed && userId != null) {
+            try {
+                if (typeof unlockNextReward === "function") {
+                    unlockNextReward(
+                        userId,
+                        "schedule-" + goal.scheduleId
+                    );
+
+                    renderRoomRewards(userId);
+                }
+            } catch (error) {
+                console.error("[FocusGrow] 보상 지급 실패:", error);
+            }
+        }
+
         FG.showToast("학습 목표를 완료했어요!", "success");
+
 
     } catch (error) {
 

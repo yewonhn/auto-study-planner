@@ -243,13 +243,25 @@
 
 
         // 기존 학습 기록 조회 함수 연결
-
         ranking.configure({
 
             getLocalStudySeconds: () =>
                 FG.getRankingStudySeconds()
 
         });
+
+        // 리그 순위 서버 API 연결
+        FG.configureRankingServer(
+            () => FG.apiRequest("/rankings/league?limit=10")
+        );
+
+        // React 컴포넌트 초기화
+        ranking.mount();
+
+        // 리그 순위 서버 API 연결
+        FG.configureRankingServer(
+            () => FG.apiRequest("/rankings/league?limit=10")
+        );
 
 
         // React 컴포넌트 초기화

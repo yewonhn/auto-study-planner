@@ -2007,3 +2007,9 @@
 #boardPage .board-category-btn, #boardPage .board-grade-tab {
     box-sizing: border-box; min-width: 0;
 }
+
+/* 게시판 하단 로컬 테스트 안내 숨기기 */
+#boardPage .board-local-notice {
+    display: none !important;
+}
+

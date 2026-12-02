@@ -11,15 +11,14 @@
 
     const {
         useState,
-        useEffect
+        useEffect,
+        useRef
     } = React;
 
 
     // ========================================
     // 1. 게시판 기본 설정
     // ========================================
-
-    const STORAGE_KEY = "focusGrowBoardPosts";
 
     const MAX_TITLE_LENGTH = 50;
 
@@ -63,18 +62,7 @@
             loggedIn:
                 FG?.state?.isLoggedIn === true,
 
-            id:
-                FG?.state?.currentUserId || null,
-
-            grade:
-                FG?.state?.currentGrade || null,
-
-            nickname:
-
-                localStorage.getItem(
-                    "focusGrowNickname"
-                ) || "새싹"
-
+            grade: FG?.state?.currentGrade || null
         };
 
     }
@@ -134,127 +122,12 @@
     }
 
 
-    // ========================================
-    // 4. 게시글 불러오기
-    // ========================================
-
-    function getPosts() {
-
-        try {
-
-            const saved = localStorage.getItem(
-
-                STORAGE_KEY
-
-            );
-
-
-            if (!saved) {
-
-                return [];
-
-            }
-
-
-            const posts = JSON.parse(saved);
-
-
-            return Array.isArray(posts)
-
-                ? posts
-
-                : [];
-
-        } catch (error) {
-
-            console.error(
-
-                "[Board] 게시글 조회 실패:",
-
-                error
-
-            );
-
-            return [];
-
-        }
-
+    // 게시판 데이터는 서버를 단일 원본으로 사용한다.
+    function request(path, method = "GET", body) {
+        return window.FocusGrow.apiRequest(path, {
+            method, ...(body === undefined ? {} : { body })
+        });
     }
-
-
-    // ========================================
-    // 5. 게시글 저장
-    // ========================================
-
-    function savePosts(posts) {
-
-        try {
-
-            localStorage.setItem(
-
-                STORAGE_KEY,
-
-                JSON.stringify(posts)
-
-            );
-
-
-            window.dispatchEvent(
-
-                new Event("focusgrow:board-changed")
-
-            );
-
-
-            return true;
-
-        } catch (error) {
-
-            console.error(
-
-                "[Board] 게시글 저장 실패:",
-
-                error
-
-            );
-
-
-            window.FocusGrow?.showToast(
-
-                "게시글을 저장하지 못했어요.", "error"
-
-            );
-
-
-            return false;
-
-        }
-
-    }
-
-
-    // ========================================
-    // 6. 게시글 ID 생성
-    // ========================================
-
-    function createId() {
-
-        if (window.crypto?.randomUUID) {
-
-            return crypto.randomUUID();
-
-        }
-
-        return (
-
-            Date.now().toString(36) +
-
-            Math.random().toString(36).slice(2)
-
-        );
-
-    }
-
 
     // ========================================
     // 7. 날짜 표시
@@ -291,63 +164,10 @@
     }
 
 
-    // ========================================
-    // 8. 게시판별 게시글 필터링
-    // ========================================
-
-    function filterPosts(posts, boardGrade, category) {
-
-        if (!canAccessBoard(boardGrade)) {
-
-            return [];
-
-        }
-
-
-        return posts
-
-            .filter(post =>
-
-                post.boardGrade === boardGrade &&
-
-                post.category === category
-
-            )
-
-            .sort((a, b) =>
-
-                new Date(b.createdAt).getTime() -
-
-                new Date(a.createdAt).getTime()
-
-            );
-
-    }
-
-
-    // ========================================
-    // 9. 자신의 게시글 / 댓글 확인
-    // ========================================
-
+    // 소유권은 서버 응답의 mine 값만 사용한다.
     function isOwner(item) {
-
-        const user = getCurrentUser();
-
-
-        return Boolean(
-
-            user.loggedIn &&
-
-            user.id &&
-
-            item.authorId &&
-
-            user.id === item.authorId
-
-        );
-
+        return getCurrentUser().loggedIn && item?.mine === true;
     }
-
 
     // ========================================
     // 10. 사용자 계급 표시
@@ -440,7 +260,7 @@
 
                     },
 
-                    `💬 ${post.comments?.length || 0}`
+                    `💬 ${post.commentCount ?? 0}`
 
                 )
 
@@ -480,7 +300,7 @@
 
                     className: "board-post-title",
 
-                    onClick: () => onOpen(post.id)
+                    onClick: () => onOpen(post.postId)
 
                 },
 
@@ -533,7 +353,8 @@
 
         onSubmit,
 
-        onCancel
+        onCancel,
+        busy
 
     }) {
 
@@ -812,7 +633,7 @@
 
                         disabled:
 
-                            !title.trim() ||
+                            busy || !title.trim() ||
 
                             !content.trim()
 
@@ -843,7 +664,8 @@
 
         onAddComment,
 
-        onDeleteComment
+        onDeleteComment,
+        busy
 
     }) {
 
@@ -857,7 +679,7 @@
             : [];
 
 
-        function handleSubmit(event) {
+        async function handleSubmit(event) {
 
             event.preventDefault();
 
@@ -869,9 +691,9 @@
             }
 
 
-            const success = onAddComment(
+            const success = await onAddComment(
 
-                post.id,
+                post.postId,
 
                 comment.trim()
 
@@ -946,7 +768,7 @@
 
                             {
 
-                                key: item.id,
+                                key: item.commentId,
 
                                 className: "board-comment-item"
 
@@ -1022,9 +844,9 @@
 
                                                 onDeleteComment(
 
-                                                    post.id,
+                                                    post.postId,
 
-                                                    item.id
+                                                    item.commentId
 
                                                 )
 
@@ -1126,7 +948,7 @@
 
                         className: "board-comment-submit-btn",
 
-                        disabled: !comment.trim()
+                        disabled: busy || !comment.trim()
 
                     },
 
@@ -1157,7 +979,8 @@
 
         onAddComment,
 
-        onDeleteComment
+        onDeleteComment,
+        busy
 
     }) {
 
@@ -1298,7 +1121,7 @@
 
                                 className: "board-delete-btn",
 
-                                onClick: () => onDelete(post.id)
+                                onClick: () => onDelete(post.postId)
 
                             },
 
@@ -1315,13 +1138,14 @@
 
             h(CommentSection, {
 
-                key: post.id,
+                key: post.postId,
 
                 post,
 
                 onAddComment,
 
-                onDeleteComment
+                onDeleteComment,
+                busy
 
             })
 
@@ -1334,605 +1158,169 @@
     // 16. 메인 게시판 컴포넌트
     // ========================================
 
-    function Board({ active, boardGrade, category }) {
-
-        const [posts, setPosts] = useState(getPosts);
-
+    function Board({ active, boardGrade, category, viewVersion }) {
+        const [posts, setPosts] = useState([]);
         const [mode, setMode] = useState("list");
+        const [selectedPost, setSelectedPost] = useState(null);
+        const [editingPost, setEditingPost] = useState(null);
+        const [hasMore, setHasMore] = useState(false);
+        const [nextBeforeId, setNextBeforeId] = useState(null);
+        const [busy, setBusy] = useState(false);
+        const [errorMessage, setErrorMessage] = useState("");
+        const running = useRef(false);
+        const mounted = useRef(false);
+        const token = window.FocusGrow.getAccessToken?.();
 
-        const [selectedId, setSelectedId] =
-            useState(null);
+        function isCurrent() {
+            return mounted.current && active &&
+                viewVersion === boardVersion &&
+                token && token === window.FocusGrow.getAccessToken?.() &&
+                canAccessBoard(boardGrade);
+        }
 
-        const [editingPost, setEditingPost] =
-            useState(null);
+        function report(error) {
+            if (!isCurrent()) return;
+            const message = error?.message || "게시판 요청에 실패했어요.";
+            setErrorMessage(message);
+            window.FocusGrow.showToast?.(message, "error");
+        }
 
+        // 요청 중복 방지. 화면/계정 변경 시 오래된 응답은 무시한다.
+        async function run(action) {
+            if (running.current || !isCurrent()) return false;
+            running.current = true;
+            setBusy(true);
+            setErrorMessage("");
+            try {
+                await action();
+                return true;
+            } catch (error) {
+                report(error);
+                return false;
+            } finally {
+                running.current = false;
+                if (isCurrent()) setBusy(false);
+            }
+        }
 
-        // 게시글 변경 시 목록 갱신
+        async function loadList(append = false) {
+            const query = new URLSearchParams({ boardGrade, category, limit: "20" });
+            if (append && nextBeforeId != null) query.set("beforeId", String(nextBeforeId));
+            const result = await request("/posts?" + query.toString());
+            if (!isCurrent()) return;
+            if (!Array.isArray(result?.posts)) throw new Error("게시글 목록 응답이 올바르지 않아요.");
+            setPosts(old => append
+                ? [...old, ...result.posts.filter(p => !old.some(o => o.postId === p.postId))]
+                : result.posts);
+            setHasMore(result.hasMore === true && result.nextBeforeId != null);
+            setNextBeforeId(result.nextBeforeId ?? null);
+        }
+
+        async function loadDetail(postId) {
+            const result = await request(`/posts/${encodeURIComponent(postId)}`);
+            if (!isCurrent()) return;
+            if (!result?.post || !Array.isArray(result.comments)) {
+                throw new Error("게시글 상세 응답이 올바르지 않아요.");
+            }
+            setSelectedPost({ ...result.post, comments: result.comments });
+            setMode("detail");
+        }
 
         useEffect(() => {
-
-            function refreshPosts() {
-
-                setPosts(getPosts());
-
-            }
-
-
-            function handleStorage(event) {
-
-                if (
-
-                    event.key === STORAGE_KEY ||
-
-                    event.key === null
-
-                ) {
-
-                    refreshPosts();
-
-                }
-
-            }
-
-
-            window.addEventListener(
-
-                "focusgrow:board-changed",
-
-                refreshPosts
-
-            );
-
-
-            window.addEventListener(
-
-                "storage",
-
-                handleStorage
-
-            );
-
-
-            return () => {
-
-                window.removeEventListener(
-
-                    "focusgrow:board-changed",
-
-                    refreshPosts
-
-                );
-
-
-                window.removeEventListener(
-
-                    "storage",
-
-                    handleStorage
-
-                );
-
-            };
-
+            mounted.current = true;
+            if (active && canAccessBoard(boardGrade)) run(() => loadList());
+            return () => { mounted.current = false; };
         }, []);
 
-
-        // 게시판 및 카테고리 이동 시 초기화
-
-        useEffect(() => {
-
-            setMode("list");
-
-            setSelectedId(null);
-
-            setEditingPost(null);
-
-            setPosts(getPosts());
-
-        }, [active, boardGrade, category]);
-
-
-        // 접근 권한 검사
-
-        if (
-
-            !active ||
-
-            !canAccessBoard(boardGrade)
-
-        ) {
-
-            return null;
-
-        }
-
-
-        const filteredPosts = filterPosts(
-
-            posts,
-
-            boardGrade,
-
-            category
-
-        );
-
-
-        const selectedPost = filteredPosts.find(
-
-            post => post.id === selectedId
-
-        );
-
-
-        // ========================================
-        // 17. 게시글 목록으로 이동
-        // ========================================
+        if (!active || !canAccessBoard(boardGrade)) return null;
+        const filteredPosts = posts;
 
         function showList() {
-
+            if (running.current) return;
             setMode("list");
-
-            setSelectedId(null);
-
+            setSelectedPost(null);
             setEditingPost(null);
-
+            run(() => loadList());
         }
 
+        function validText(value, max) {
+            return typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
+        }
 
-        // ========================================
-        // 18. 게시글 저장 및 수정
-        // ========================================
-
-        function handleSavePost(values) {
-
-            const user = getCurrentUser();
-
-
-            if (!canAccessBoard(boardGrade)) {
-
-                return;
-
+        async function handleSavePost(values) {
+            if (!validText(values.title, MAX_TITLE_LENGTH) ||
+                !validText(values.content, MAX_CONTENT_LENGTH)) {
+                window.FocusGrow.showToast?.("제목 50자, 내용 1000자 이내로 입력해 주세요.", "error");
+                return false;
             }
-
-
-            if (!user.id) {
-
-                window.FocusGrow?.showToast(
-
-                    "사용자 정보가 연결되지 않았어요.", "error"
-
-                );
-
-                return;
-
-            }
-
-
-            if (
-
-                !values.title.trim() ||
-
-                !values.content.trim() ||
-
-                values.title.length > MAX_TITLE_LENGTH ||
-
-                values.content.length > MAX_CONTENT_LENGTH
-
-            ) {
-
-                return;
-
-            }
-
-
-            const currentPosts = getPosts();
-
-            let updatedPosts;
-
-            let postId;
-
-
-            // 기존 게시글 수정
-
-            if (editingPost) {
-
-                const original = currentPosts.find(
-
-                    post => post.id === editingPost.id
-
-                );
-
-
-                if (
-
-                    !original ||
-
-                    !isOwner(original) ||
-
-                    original.boardGrade !== boardGrade ||
-
-                    original.category !== category
-
-                ) {
-
-                    return;
-
+            if (editingPost && !isOwner(editingPost)) return false;
+            return run(async () => {
+                const body = { title: values.title.trim(), content: values.content.trim() };
+                if (editingPost) {
+                    await request(`/posts/${encodeURIComponent(editingPost.postId)}`, "PATCH", body);
+                } else {
+                    await request("/posts", "POST", { boardGrade, category, ...body });
                 }
-
-
-                postId = original.id;
-
-
-                updatedPosts = currentPosts.map(post =>
-
-                    post.id === postId
-
-                        ? {
-
-                            ...post,
-
-                            title: values.title,
-
-                            content: values.content,
-
-                            updatedAt:
-                                new Date().toISOString()
-
-                        }
-
-                        : post
-
-                );
-
-            } else {
-
-                // 새 게시글 작성
-
-                postId = createId();
-
-
-                const newPost = {
-
-                    id: postId,
-
-                    boardGrade,
-
-                    category,
-
-                    title: values.title,
-
-                    content: values.content,
-
-                    authorId: user.id,
-
-                    authorNickname: user.nickname,
-
-                    authorGrade: user.grade,
-
-                    createdAt: new Date().toISOString(),
-
-                    updatedAt: null,
-
-                    comments: []
-
-                };
-
-
-                updatedPosts = [
-
-                    newPost,
-
-                    ...currentPosts
-
-                ];
-
-            }
-
-
-            if (savePosts(updatedPosts)) {
-
-                setPosts(updatedPosts);
-
+                if (!isCurrent()) return;
+                // 저장 성공 후 목록 화면으로 전환. 재조회 실패가 중복 등록으로 이어지지 않게 한다.
+                setMode("list");
+                setSelectedPost(null);
                 setEditingPost(null);
-
-                setSelectedId(postId);
-
-                setMode("detail");
-
-
-                window.FocusGrow?.showToast(
-
-                    editingPost ? "게시글을 수정했어요." : "게시글을 등록했어요."
-
-                );
-
-            }
-
+                setPosts([]);
+                setHasMore(false);
+                window.FocusGrow.showToast?.("게시글을 저장했어요.");
+                await loadList();
+            });
         }
 
-
-        // ========================================
-        // 19. 게시글 삭제
-        // ========================================
+        async function confirmDelete(message) {
+            const fg = window.FocusGrow;
+            if (typeof fg.confirmAction !== "function") throw new Error("확인창을 열지 못했어요.");
+            return fg.confirmAction({ message, confirmText: "삭제", cancelText: "취소" });
+        }
 
         async function handleDeletePost(postId) {
-
-            let currentPosts = getPosts();
-
-
-            let post = currentPosts.find(
-
-                item => item.id === postId
-
-            );
-
-
-            if (
-
-                !post ||
-
-                !canAccessBoard(post.boardGrade) ||
-
-                !isOwner(post)
-
-            ) {
-
-                return;
-
-            }
-
-
-            const FG = window.FocusGrow;
-            const userId = getCurrentUser().id;
-            if (typeof FG?.confirmAction !== "function") {
-                FG?.showToast("확인창을 열지 못했어요.", "error");
-                return;
-            }
-            const confirmed = await FG.confirmAction({
-                message: "게시글을 삭제할까요?",
-                confirmText: "삭제",
-                cancelText: "취소"
+            if (selectedPost?.postId !== postId || !isOwner(selectedPost)) return;
+            return run(async () => {
+                if (!await confirmDelete("게시글을 삭제할까요?") || !isCurrent()) return;
+                await request(`/posts/${encodeURIComponent(postId)}`, "DELETE");
+                if (!isCurrent()) return;
+                setMode("list");
+                setSelectedPost(null);
+                setPosts(old => old.filter(p => p.postId !== postId));
+                setHasMore(false);
+                window.FocusGrow.showToast?.("게시글을 삭제했어요.");
+                await loadList();
             });
-            if (!confirmed || getCurrentUser().id !== userId ||
-                !window.FocusGrow?.state?.isLoggedIn ||
-                !window.FocusGrow?.boardState ||
-                window.FocusGrow.boardState.currentBoardGrade !== boardGrade ||
-                window.FocusGrow.boardState.currentCategory !== category) return;
-
-            // 확인창이 열린 동안 다른 탭에서 변경된 내용을 덮어쓰지 않도록 재조회
-            currentPosts = getPosts();
-            post = currentPosts.find(item => item.id === postId);
-            if (!post || post.boardGrade !== boardGrade || post.category !== category ||
-                !canAccessBoard(post.boardGrade)) return;
-            if (!isOwner(post)) return;
-
-
-            const updatedPosts = currentPosts.filter(
-
-                item => item.id !== postId
-
-            );
-
-
-            if (savePosts(updatedPosts)) {
-
-                setPosts(updatedPosts);
-
-                showList();
-
-
-                window.FocusGrow?.showToast(
-
-                    "게시글을 삭제했어요."
-
-                );
-
-            }
-
         }
 
-
-        // ========================================
-        // 20. 댓글 등록
-        // ========================================
-
-        function handleAddComment(postId, content) {
-
-            const user = getCurrentUser();
-
-            const currentPosts = getPosts();
-
-
-            const post = currentPosts.find(
-
-                item => item.id === postId
-
-            );
-
-
-            if (
-
-                !user.id ||
-
-                !post ||
-
-                !canAccessBoard(post.boardGrade) ||
-
-                !content.trim() ||
-
-                content.length > MAX_COMMENT_LENGTH
-
-            ) {
-
-                return false;
-
-            }
-
-
-            const newComment = {
-
-                id: createId(),
-
-                authorId: user.id,
-
-                authorNickname: user.nickname,
-
-                authorGrade: user.grade,
-
-                content: content.trim(),
-
-                createdAt: new Date().toISOString()
-
-            };
-
-
-            const updatedPosts = currentPosts.map(item =>
-
-                item.id === postId
-
-                    ? {
-
-                        ...item,
-
-                        comments: [
-
-                            ...(item.comments || []),
-
-                            newComment
-
-                        ]
-
-                    }
-
-                    : item
-
-            );
-
-
-            if (savePosts(updatedPosts)) {
-
-                setPosts(updatedPosts);
-
-
-                window.FocusGrow?.showToast(
-
-                    "댓글을 등록했어요."
-
-                );
-
-
-                return true;
-
-            }
-
-
-            return false;
-
+        async function handleAddComment(postId, content) {
+            if (selectedPost?.postId !== postId || !validText(content, MAX_COMMENT_LENGTH)) return false;
+            let saved = false;
+            await run(async () => {
+                await request(`/posts/${encodeURIComponent(postId)}/comments`, "POST", { content: content.trim() });
+                saved = true;
+                if (!isCurrent()) return;
+                window.FocusGrow.showToast?.("댓글을 등록했어요.");
+                await loadDetail(postId);
+                await loadList();
+            });
+            // 등록 자체가 성공하면 재조회 오류가 나더라도 중복 등록을 막기 위해 입력을 비운다.
+            return saved;
         }
-
-
-        // ========================================
-        // 21. 댓글 삭제
-        // ========================================
 
         async function handleDeleteComment(postId, commentId) {
-
-            let currentPosts = getPosts();
-
-
-            let post = currentPosts.find(
-
-                item => item.id === postId
-
-            );
-
-
-            if (
-
-                !post ||
-
-                !canAccessBoard(post.boardGrade)
-
-            ) {
-
-                return;
-
-            }
-
-
-            const comment = (post.comments || []).find(
-
-                item => item.id === commentId
-
-            );
-
-
-            if (!comment || !isOwner(comment)) {
-
-                return;
-
-            }
-
-
-            const FG = window.FocusGrow;
-            const userId = getCurrentUser().id;
-            if (typeof FG?.confirmAction !== "function") {
-                FG?.showToast("확인창을 열지 못했어요.", "error");
-                return;
-            }
-            const confirmed = await FG.confirmAction({
-                message: "댓글을 삭제할까요?",
-                confirmText: "삭제",
-                cancelText: "취소"
+            if (selectedPost?.postId !== postId ||
+                !isOwner(selectedPost.comments?.find(c => c.commentId === commentId))) return;
+            return run(async () => {
+                if (!await confirmDelete("댓글을 삭제할까요?") || !isCurrent()) return;
+                await request(`/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, "DELETE");
+                if (!isCurrent()) return;
+                window.FocusGrow.showToast?.("댓글을 삭제했어요.");
+                await loadDetail(postId);
+                await loadList();
             });
-            if (!confirmed || getCurrentUser().id !== userId ||
-                !window.FocusGrow?.state?.isLoggedIn ||
-                !window.FocusGrow?.boardState ||
-                window.FocusGrow.boardState.currentBoardGrade !== boardGrade ||
-                window.FocusGrow.boardState.currentCategory !== category) return;
-
-            // 확인창이 열린 동안 다른 탭에서 변경된 내용을 덮어쓰지 않도록 재조회
-            currentPosts = getPosts();
-            post = currentPosts.find(item => item.id === postId);
-            if (!post || post.boardGrade !== boardGrade || post.category !== category ||
-                !canAccessBoard(post.boardGrade)) return;
-            const latestComment = (post.comments || []).find(item => item.id === commentId);
-            if (!latestComment || !isOwner(latestComment)) return;
-
-
-            const updatedPosts = currentPosts.map(item =>
-
-                item.id === postId
-
-                    ? {
-
-                        ...item,
-
-                        comments:
-
-                            (item.comments || []).filter(
-
-                                entry => entry.id !== commentId
-
-                            )
-
-                    }
-
-                    : item
-
-            );
-
-
-            if (savePosts(updatedPosts)) {
-
-                setPosts(updatedPosts);
-                FG.showToast("댓글을 삭제했어요.");
-
-            }
-
         }
-
 
         // ========================================
         // 22. 게시글 작성 화면
@@ -1940,9 +1328,11 @@
 
         if (mode === "write") {
 
-            return h(PostForm, {
+            return h(React.Fragment, null,
+                errorMessage ? h("p", {role:"alert"}, errorMessage) : null,
+                h(PostForm, {
 
-                key: editingPost?.id || "new",
+                key: editingPost?.postId || "new",
 
                 boardGrade,
 
@@ -1952,9 +1342,10 @@
 
                 onSubmit: handleSavePost,
 
-                onCancel: showList
+                onCancel: showList,
+                busy
 
-            });
+            }));
 
         }
 
@@ -1965,7 +1356,9 @@
 
         if (mode === "detail" && selectedPost) {
 
-            return h(PostDetail, {
+            return h(React.Fragment, null,
+                errorMessage ? h("div", {role:"alert"}, errorMessage, h("button", {type:"button", className:"board-list-btn", disabled:busy, onClick:()=>run(()=>loadDetail(selectedPost.postId))}, "다시 불러오기")) : null,
+                h(PostDetail, {
 
                 post: selectedPost,
 
@@ -1973,7 +1366,7 @@
 
                 onEdit: post => {
 
-                    if (!isOwner(post)) return;
+                    if (running.current || !isOwner(post)) return;
 
                     setEditingPost(post);
 
@@ -1985,9 +1378,10 @@
 
                 onAddComment: handleAddComment,
 
-                onDeleteComment: handleDeleteComment
+                onDeleteComment: handleDeleteComment,
+                busy
 
-            });
+            }));
 
         }
 
@@ -2038,7 +1432,7 @@
 
                         null,
 
-                        `총 ${filteredPosts.length}개의 게시글`
+                        `불러온 게시글 ${filteredPosts.length}개`
 
                     )
 
@@ -2055,6 +1449,7 @@
 
                         className: "board-write-btn",
 
+                        disabled: busy,
                         onClick: () => {
 
                             setEditingPost(null);
@@ -2074,7 +1469,7 @@
 
             // 게시글이 없는 경우
 
-            filteredPosts.length === 0
+            filteredPosts.length === 0 && !busy && !errorMessage
 
                 ? h(
 
@@ -2131,17 +1526,11 @@
 
                         h(PostItem, {
 
-                            key: post.id,
+                            key: post.postId,
 
                             post,
 
-                            onOpen: id => {
-
-                                setSelectedId(id);
-
-                                setMode("detail");
-
-                            }
+                            onOpen: id => run(() => loadDetail(id))
 
                         })
 
@@ -2150,21 +1539,13 @@
                 ),
 
 
-            // 로컬 테스트 안내
-
-            h(
-
-                "p",
-
-                {
-
-                    className: "board-local-notice"
-
-                },
-
-                "현재는 로컬 테스트용 게시판이에요. 게시글은 이 브라우저에만 저장돼요."
-
-            )
+            busy ? h("p", { role: "status", className: "board-empty" }, "불러오는 중…") : null,
+            errorMessage ? h("div", { role: "alert", className: "board-empty" },
+                h("p", null, errorMessage),
+                h("button", { type: "button", className: "board-list-btn", disabled: busy,
+                    onClick: () => run(() => loadList()) }, "다시 불러오기")) : null,
+            hasMore ? h("button", { type: "button", className: "board-list-btn", disabled: busy,
+                onClick: () => run(() => loadList(true)) }, "더 보기") : null
 
         );
 
@@ -2175,6 +1556,7 @@
     // 25. React 연결 관리
     // ========================================
 
+    let boardVersion = 0;
     let root = null;
 
     let active = false;
@@ -2197,7 +1579,8 @@
 
             h(Board, {
 
-                key: `${active}:${currentBoardGrade}:${currentCategory}`,
+                key: boardVersion,
+                viewVersion: boardVersion,
 
                 active,
 
@@ -2300,6 +1683,7 @@
         }
 
 
+        boardVersion++;
         currentBoardGrade = boardGrade;
 
         currentCategory = category;
@@ -2320,6 +1704,7 @@
 
     function hide() {
 
+        boardVersion++;
         active = false;
 
         renderComponent();

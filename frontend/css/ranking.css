@@ -1479,3 +1479,9 @@
 
 #rankingPage .ranking-list-header { flex-wrap: wrap; }
 #rankingPage .ranking-league-info strong { overflow-wrap: anywhere; }
+
+/* 순위 화면 하단 로컬 테스트 안내 숨기기 */
+#rankingPage .ranking-local-notice {
+    display: none !important;
+}
+
