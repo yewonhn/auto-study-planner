@@ -592,3 +592,19 @@ body {
     order: 5;
 }
 
+/* ========================================
+   전체 화면의 주소 표시줄 숨김
+======================================== */
+
+[class*="addressbar"],
+[class*="address-bar"] {
+    display: none !important;
+}
+
+/* 목표 설정 화면의 계급 배지 숨김 */
+
+#babyGoalPage .study-rank-badge,
+#childGoalPage .study-rank-badge,
+#adultGoalPage .study-rank-badge {
+    display: none !important;
+}
