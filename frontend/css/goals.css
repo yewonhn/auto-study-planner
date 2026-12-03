@@ -1638,3 +1638,32 @@
 :is(#babyGoalPage, #childGoalPage, #adultGoalPage) [hidden] {
     display: none !important;
 }
+
+/* FocusGrow integrated calendar -- append after existing goals.css */
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .range-calendar-box {padding: 42px 12px 12px;}
+.fg-range-calendar {min-width:0; color:#493449;}
+.fg-range-calendar .range-calendar-top {display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;}
+.fg-range-calendar .range-calendar-instruction {font-size:13px; font-weight:bold; margin:0; color:#493449; line-height:1.5;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .range-reset,.fg-range-calendar .range-reset {flex:0 0 auto; padding:7px 8px; background:#E9DCF6; color:#493449; border:2px solid #493449; border-radius:0; font-size:11px; font-weight:bold; cursor:pointer;}
+.fg-range-calendar .range-reset:disabled {opacity:.5; cursor:default;}
+.fg-range-calendar .range-calendar-period {display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:12px; padding:9px; background:rgba(133,91,66,.14); font-size:11px; font-weight:bold;}
+.fg-range-calendar .plan-calendar-header {margin-bottom:10px;}
+.fg-range-calendar .calendar-weekdays {margin-bottom:6px;}
+.fg-range-calendar .plan-calendar,.fg-range-calendar .calendar-weekdays {grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day,.fg-range-calendar .calendar-day {min-width:0; height:var(--calendar-day-height,37px); border-radius:0; padding:0; font-size:12px; font-weight:bold; border:1px solid #B391BD; background:#FFF4FA; color:#493449;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.in-range,.fg-range-calendar .calendar-day.in-range {background:#D8C5F0; border-color:#9A77B0;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.range-start,.fg-range-calendar .calendar-day.range-start {background:#8056A6; color:#FFF4FA; border:2px solid #493449;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.range-end,.fg-range-calendar .calendar-day.range-end {background:#F6B4D1; color:#493449; border:2px solid #493449;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.range-start.range-end,.fg-range-calendar .calendar-day.range-start.range-end {background:linear-gradient(135deg,#8056A6 50%,#F6B4D1 50%);color:#fff;text-shadow:1px 1px #493449;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.excluded,.fg-range-calendar .calendar-day.excluded {background:#E9C7D3; color:#795C79; text-decoration:line-through; border:1px dashed #795C79;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.excluded:is(.range-start,.range-end),.fg-range-calendar .calendar-day.excluded:is(.range-start,.range-end) {border:2px dashed #493449;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day:disabled:not(.in-range),.fg-range-calendar .calendar-day:disabled:not(.in-range) {opacity:.38; cursor:not-allowed;}
+:is(#babyGoalPage,#childGoalPage,#adultGoalPage) .fg-range-calendar .calendar-day.in-range:disabled,.fg-range-calendar .calendar-day.in-range:disabled {opacity:1; cursor:not-allowed;}
+.fg-range-calendar button:focus-visible {outline:2px solid #493449;outline-offset:1px;}
+.fg-range-calendar .range-calendar-legend {display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:10px; font-size:10px;}
+.fg-range-calendar .range-legend-item {display:inline-flex;align-items:center;gap:4px;}
+.fg-range-calendar .range-swatch {display:inline-block;width:12px;height:12px;border:1px solid #493449;background:#D8C5F0;}
+.fg-range-calendar .range-swatch.range-start {background:#8056A6;}
+.fg-range-calendar .range-swatch.range-end {background:#F6B4D1;}
+.fg-range-calendar .range-swatch.excluded {background:#E9C7D3;border-style:dashed;}
+.fg-range-calendar .range-calendar-count {font-size:12px;font-weight:bold;margin:10px 0 0;color:#493449;}

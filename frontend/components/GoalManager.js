@@ -303,9 +303,9 @@
 
         const today = dateKey(new Date());
 
-        const [startDate, setStartDate] = useState(today);
+        const [startDate, setStartDate] = useState("");
 
-        const [endDate, setEndDate] = useState(today);
+        const [endDate, setEndDate] = useState("");
 
         const [excludedDates, setExcludedDates] =
             useState([]);
@@ -506,11 +506,11 @@
 
         useEffect(() => {
 
-            find("StartDate").value = today;
-
-            find("EndDate").value = today;
-
-            find("EndDate").min = today;
+            window.FocusGrowRangeCalendar.prepare(
+                form, find("StartDate"), find("EndDate"), find("CalendarMount")
+            );
+            find("StartDate").value = "";
+            find("EndDate").value = "";
 
 
             function handleInput(event) {
@@ -747,11 +747,8 @@
 
             setExcludedDates([]);
 
-            find("StartDate").value = today;
-
-            find("EndDate").value = today;
-
-            find("EndDate").min = today;
+            find("StartDate").value = "";
+            find("EndDate").value = "";
 
             if (grade === "ADULT") {
                 setCategoryPeriodOnly(false);
@@ -1367,7 +1364,14 @@
 
                     excludedDates,
 
-                    onToggleDate: toggleDate
+                    onToggleDate: toggleDate,
+                    bounds: { min: find("StartDate").min || "", max: find("StartDate").max || find("EndDate").max || "" },
+                    onSelectRange: next => {
+                        find("StartDate").value = next.startDate;
+                        find("EndDate").value = next.endDate;
+                        setExcludedDates(next.excludedDates);
+                        syncForm();
+                    }
 
                 }),
 
