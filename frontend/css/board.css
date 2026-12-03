@@ -2095,3 +2095,10 @@
     width: 22px;
     height: 22px;
 }
+
+
+/* 계급별 접근 권한 안내 박스 숨김 */
+
+#boardAccessPanel[hidden] {
+    display: none !important;
+}

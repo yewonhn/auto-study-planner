@@ -67,19 +67,51 @@
     // 3. 프로필 기본 정보 표시
     // ========================================
 
-    FG.renderProfile = function () {
+    
+// ========================================
+// 3. 프로필 기본 정보 표시
+// ========================================
 
-        const nickname =
-            $("mypageNickname");
+// ========================================
+// 3. 프로필 기본 정보 표시
+// ========================================
 
+FG.renderProfile = function () {
 
-        if (nickname) {
+    // 사용자 닉네임 표시
+    const nickname = $("mypageNickname");
 
-            nickname.textContent =
-                FG.getNickname();
+    if (nickname) {
+        nickname.textContent = FG.getNickname();
+    }
 
-        }
+    // 현재 사용자 계급 가져오기
+    const currentGrade = String(
+        FG.state.currentGrade ?? ""
+    ).trim().toUpperCase();
+
+    // 계급별 표시 정보
+    const gradeMap = {
+        BABY: "👶 아기",
+        CHILD: "🧒 어린이",
+        ADULT: "🧑 성인"
     };
+
+    const gradeBadge = $("mypageGrade");
+
+    if (gradeBadge) {
+
+        gradeBadge.textContent =
+            gradeMap[currentGrade] || "미분류";
+
+        if (gradeMap[currentGrade]) {
+            gradeBadge.dataset.rank =
+                currentGrade.toLowerCase();
+        } else {
+            delete gradeBadge.dataset.rank;
+        }
+    }
+};
 
 
     // ========================================
@@ -180,11 +212,11 @@
 
     FG.updateMyPage = function () {
 
-        // 프로필 기본 정보
-        FG.renderProfile();
-
-        // 본인 학습 계급 및 캐릭터 표시
+        // 캐릭터 표시
         FG.updateMyPageAvatar?.();
+
+        // 닉네임 및 계급 표시
+        FG.renderProfile();
 
         // 레벨 및 경험치
         FG.renderProfileGrowth();
@@ -194,23 +226,148 @@
     };
 
 
+
+    // ========================================
+    // 닉네임 수정 모달
+    // ========================================
+
+    function openNicknameModal(currentNickname) {
+
+        return new Promise(resolve => {
+
+            const dialog = document.createElement("dialog");
+
+            dialog.className = "nickname-modal";
+
+            dialog.innerHTML = `
+                <form class="nickname-modal-form">
+
+                    <div class="nickname-modal-header">
+                        <h3>닉네임 수정</h3>
+
+                        <button type="button"
+                                class="nickname-modal-close"
+                                aria-label="닫기">
+                            ×
+                        </button>
+                    </div>
+
+                    <p>새로운 닉네임을 입력해 주세요.</p>
+
+                    <input
+                        type="text"
+                        class="nickname-modal-input"
+                        aria-label="새 닉네임"
+                        maxlength="20"
+                        placeholder="닉네임 입력"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <div class="nickname-modal-count">
+                        0 / 20
+                    </div>
+
+                    <div class="nickname-modal-actions">
+
+                        <button type="button"
+                                class="nickname-modal-cancel">
+                            취소
+                        </button>
+
+                        <button type="submit"
+                                class="nickname-modal-save">
+                            저장
+                        </button>
+
+                    </div>
+
+                </form>
+            `;
+
+            document.body.appendChild(dialog);
+
+            const input = dialog.querySelector("input");
+            const count = dialog.querySelector(
+                ".nickname-modal-count"
+            );
+
+            input.value = currentNickname;
+
+            function updateCount() {
+                count.textContent =
+                    `${input.value.length} / 20`;
+            }
+
+            updateCount();
+
+            input.addEventListener("input", () => {
+                input.setCustomValidity("");
+                updateCount();
+            });
+
+            let result = null;
+
+            dialog.querySelector("form")
+                .addEventListener("submit", event => {
+
+                    event.preventDefault();
+
+                    const value = input.value.trim();
+
+                    if (!value) {
+                        input.setCustomValidity(
+                            "닉네임을 입력해 주세요."
+                        );
+                        input.reportValidity();
+                        return;
+                    }
+
+                    result = value;
+
+                    dialog.close();
+
+                });
+
+            dialog.querySelector(".nickname-modal-cancel")
+                .addEventListener("click", () => {
+                    dialog.close();
+                });
+
+            dialog.querySelector(".nickname-modal-close")
+                .addEventListener("click", () => {
+                    dialog.close();
+                });
+
+            dialog.addEventListener("close", () => {
+
+                dialog.remove();
+
+                resolve(result);
+
+            }, { once: true });
+
+            dialog.showModal();
+
+            input.focus();
+
+        });
+
+    }
+
+
     // ========================================
     // 7. 프로필 수정
     // ========================================
 
-    FG.editProfile = function () {
+    FG.editProfile = async function () {
 
         const currentNickname =
             FG.getNickname();
 
 
-        const nickname = prompt(
+        const nickname = await openNicknameModal(currentNickname);
 
-            "새 닉네임을 입력해 주세요. (최대 20자)",
-
-            currentNickname
-
-        );
 
 
         // 취소 버튼을 누른 경우

@@ -550,9 +550,13 @@
 
         // 현재 사용자의 학습 단계 확인
 
-        renderCurrentGrade();
-
         renderAccessNotice();
+        // 어린이 계급에서는 접근 권한 안내 박스 숨김
+        const accessPanel = document.getElementById("boardAccessPanel");
+
+        if (accessPanel) {
+            accessPanel.hidden = FG.state.currentGrade === "CHILD";
+        }
 
         // 기존 게시판 접근 권한 확인
 

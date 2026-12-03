@@ -550,3 +550,5 @@ async function toggleGoal(goal, checked) {
     };
 
 })();
+
+

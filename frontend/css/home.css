@@ -673,3 +673,42 @@
 .card:has(.growth-title) {
     display: none !important;
 }
+
+/* ========================================
+   오늘의 학습 목표 내부 스크롤
+======================================== */
+
+#taskList {
+    max-height: 320px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding-right: 8px;
+
+    overscroll-behavior-y: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #B391BD #F4EAF7;
+}
+
+/* 스크롤바 디자인 */
+
+#taskList::-webkit-scrollbar {
+    width: 10px;
+}
+
+#taskList::-webkit-scrollbar-track {
+    background: #F4EAF7;
+    border: 1px solid #493449;
+}
+
+#taskList::-webkit-scrollbar-thumb {
+    background: #D8C5F0;
+    border: 2px solid #493449;
+    border-radius: 0;
+}
+
+#taskList::-webkit-scrollbar-thumb:hover {
+    background: #E995B9;
+}

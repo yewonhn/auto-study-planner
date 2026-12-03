@@ -796,3 +796,149 @@
 
 #myPage .mypage-avatar-frame, #myPage .mypage-character { max-width: 100%; }
 #myPage .mypage-stat { min-width: 0; box-sizing: border-box; }
+
+
+
+/* ========================================
+   닉네임 수정 모달
+======================================== */
+
+.nickname-modal {
+    position: fixed;
+    inset: 0;
+
+    width: calc(100% - 40px);
+    max-width: 340px;
+    margin: auto;
+    padding: 24px;
+
+    box-sizing: border-box;
+
+    background: #FFF4FA;
+    color: #493449;
+
+    border: 3px solid #493449;
+    border-radius: 0;
+
+    box-shadow: 5px 5px 0 #493449;
+
+    font-family: inherit;
+}
+
+.nickname-modal::backdrop {
+    background: rgba(49, 32, 55, 0.35);
+}
+
+/* 상단 제목 */
+
+.nickname-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 12px;
+}
+
+.nickname-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #493449;
+}
+
+.nickname-modal-close {
+    padding: 0 4px;
+
+    background: transparent;
+    border: none;
+
+    color: #493449;
+    font-size: 24px;
+
+    cursor: pointer;
+}
+
+.nickname-modal p {
+    margin-bottom: 16px;
+
+    color: #795C79;
+    font-size: 13px;
+}
+
+/* 닉네임 입력창 */
+
+.nickname-modal-input {
+    width: 100%;
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    background: #FFFFFF;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    font-size: 14px;
+
+    box-shadow: inset 2px 2px 0 #E6D6F4;
+}
+
+.nickname-modal-input:focus {
+    outline: 2px solid #B391BD;
+    outline-offset: 2px;
+}
+
+.nickname-modal-count {
+    margin-top: 6px;
+
+    text-align: right;
+    font-size: 11px;
+    color: #795C79;
+}
+
+/* 하단 버튼 */
+
+.nickname-modal-actions {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.nickname-modal-actions button {
+    flex: 1;
+
+    padding: 11px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+    font-size: 14px;
+    font-weight: bold;
+
+    box-shadow: 2px 2px 0 #493449;
+
+    cursor: pointer;
+}
+
+.nickname-modal-cancel {
+    background: #EDE4F5;
+}
+
+.nickname-modal-save {
+    background: #F6C8D9;
+}
+
+.nickname-modal-cancel:hover {
+    background: #D8C5F0;
+}
+
+.nickname-modal-save:hover {
+    background: #E995B9;
+}
+
+.nickname-modal-actions button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
