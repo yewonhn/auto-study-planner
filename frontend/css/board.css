@@ -2013,3 +2013,85 @@
     display: none !important;
 }
 
+
+/* ========================================
+   게시판 상단 카테고리 UI 간소화
+======================================== */
+
+/* 게시판 메뉴를 상단으로 이동 */
+#boardPage #boardContent:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
+
+#boardPage [data-window-title="BOARD MENU.EXE"] {
+    order: -1;
+    padding: 0;
+    margin: 0 0 20px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* BOARD MENU.EXE 창 장식 제거 */
+#boardPage [data-window-title="BOARD MENU.EXE"]::before,
+#boardPage [data-window-title="BOARD MENU.EXE"]::after {
+    content: none;
+    display: none;
+}
+
+/* 게시판 메뉴 3개를 가로 배치 */
+#boardPage .board-category {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+/* 카테고리 버튼 크기 및 정렬 */
+#boardPage .board-category-btn,
+#boardPage .board-category-btn.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 76px;
+    padding: 12px 4px;
+    text-align: center;
+}
+
+/* 선택 화살표 제거 */
+#boardPage .board-category-btn.active::after {
+    content: none;
+    display: none;
+}
+
+/* 카테고리 텍스트 */
+#boardPage .board-info {
+    flex: none;
+    width: 100%;
+    align-items: center;
+}
+
+#boardPage .board-info strong {
+    font-size: 12px;
+    word-break: keep-all;
+}
+
+/* 기존 카테고리 설명 문구 제거 */
+#boardPage .board-info small {
+    display: none;
+}
+
+/* 픽셀 아이콘 크기 */
+#boardPage .board-category-btn .board-icon {
+    width: 24px;
+    height: 24px;
+}
+
+#boardPage .board-category-btn .board-icon::before {
+    width: 22px;
+    height: 22px;
+}

@@ -76,7 +76,17 @@
         const observer=new ResizeObserver(fit);if(toolbar)observer.observe(toolbar);if(menu)observer.observe(menu);window.addEventListener('resize',fit);window.addEventListener('scroll',fit,{passive:true});
         active={destroy(){observer.disconnect();window.removeEventListener('resize',fit);window.removeEventListener('scroll',fit);},refresh:renderList,grade,mode};reset();mode(true);requestAnimationFrame(fit);
     }
-    function clear(){ if(!confirm('미리보기 학습 계획만 모두 초기화할까요?'))return;persist([]);active?.refresh(); }
+    function clear() {
+    const success = persist([]);
+    active?.refresh();
+
+    window.showFocusGrowToast({
+        type: success ? "success" : "error",
+        message: success
+            ? "미리보기 학습 계획이 초기화되었어요."
+            : "초기화에 실패했어요."
+    });
+}
     function seed(){if(!active)return;const grade=active.grade;const base=new Date();const add=Array.from({length:8},(_,i)=>{const d=new Date(base);d.setDate(d.getDate()+100+i);const date=dayKey(d);return{id:`sample-${Date.now()}-${i}`,grade,category:'스크롤 테스트',startDate:date,endDate:date,excludedDates:[],goals:[{subject:'테스트 과목 '+(i+1),name:'스크롤 확인',amount:10,unit:'문제',dailyPlans:[{date,amount:10,completed:false}]}]};});persist([...plans,...add]);active.mode(true);}
     window.FocusGrowPreviewGoals={mount,clear,seed,unmount(){active?.destroy();active=null;}};
 })();
