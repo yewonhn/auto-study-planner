@@ -266,3 +266,54 @@
     align-items: flex-start;
     gap: 2px;
 }
+
+/* 같이하자: 일수 고르기 */
+.friend-goal-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.friend-join {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f6f8ff;
+}
+
+.friend-join-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #555;
+}
+
+.friend-join-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.friend-join-days {
+    width: 64px;
+    padding: 6px 8px;
+    border: 1px solid #ccd3e6;
+    border-radius: 8px;
+    font: inherit;
+    text-align: center;
+}
+
+.friend-step {
+    min-width: 34px;
+}
+
+.friend-join-unit {
+    font-size: 0.9rem;
+}
+
+.friend-primary {
+    background: var(--border-dark, #493449);
+    color: #fff;
+}

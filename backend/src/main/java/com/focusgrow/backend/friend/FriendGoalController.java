@@ -34,10 +34,15 @@ public class FriendGoalController {
     public GoalResponse join(
             @Parameter(hidden = true) @AuthUserId Long userId,
             @PathVariable Long friendshipId,
-            @PathVariable Long goalId
+            @PathVariable Long goalId,
+            @RequestBody(required = false) JoinRequest request
     ) {
-        return new GoalResponse(service.join(userId, friendshipId, goalId));
+        Integer days = request == null ? null : request.days();
+        return new GoalResponse(service.join(userId, friendshipId, goalId, days));
     }
+
+    /** days를 비우면 친구의 마감일 그대로, 주면 시작일부터 days일로 정한다. */
+    public record JoinRequest(Integer days) {}
 
     public record FriendGoalListResponse(List<FriendGoalService.FriendGoal> items) {}
 }

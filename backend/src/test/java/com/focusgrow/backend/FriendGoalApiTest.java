@@ -78,7 +78,9 @@ class FriendGoalApiTest {
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].goalId").value(goalId))
                 .andExpect(jsonPath("$.items[0].title").value("수학 문제집"))
-                .andExpect(jsonPath("$.items[0].totalAmount").value(10));
+                .andExpect(jsonPath("$.items[0].totalAmount").value(10))
+                .andExpect(jsonPath("$.items[0].totalDays").value(3))
+                .andExpect(jsonPath("$.items[0].remainingDays").value(3));
 
         // 같이하자 → 친구에게 내 목표가 생기고, 일정도 만들어진다
         http.perform(post("/api/friends/" + friendship + "/goals/" + goalId + "/join")
@@ -124,6 +126,33 @@ class FriendGoalApiTest {
                 .andExpect(jsonPath("$.startDate").value("2026-10-27"))
                 .andExpect(jsonPath("$.endDate").value("2026-10-30"))
                 .andExpect(jsonPath("$.totalAmount").value(10 - doneAmount));
+    }
+
+    @Test
+    void joinerCanChooseTheNumberOfDaysButNotTheAmount() throws Exception {
+        Account a = account("목표주인", 5);
+        Account b = account("같이할래", 5);
+        long friendship = befriend(a, b);
+        long goalId = createGoal(a, "국어 독해", "2026-10-27", "2026-10-29", 10);
+
+        // 3일짜리 목표를 5일로 늘려서 가져온다: 분량은 그대로, 마감일만 달라진다
+        http.perform(post("/api/friends/" + friendship + "/goals/" + goalId + "/join")
+                        .header("Authorization", b.bearer())
+                        .contentType(APPLICATION_JSON).content("{\"days\":5}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.startDate").value("2026-10-27"))
+                .andExpect(jsonPath("$.endDate").value("2026-10-31"))
+                .andExpect(jsonPath("$.totalAmount").value(10));
+
+        // 말도 안 되는 일수는 거절한다
+        http.perform(post("/api/friends/" + friendship + "/goals/" + goalId + "/join")
+                        .header("Authorization", b.bearer())
+                        .contentType(APPLICATION_JSON).content("{\"days\":0}"))
+                .andExpect(status().isBadRequest());
+        http.perform(post("/api/friends/" + friendship + "/goals/" + goalId + "/join")
+                        .header("Authorization", b.bearer())
+                        .contentType(APPLICATION_JSON).content("{\"days\":9999}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

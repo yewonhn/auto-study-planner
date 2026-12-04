@@ -25,6 +25,7 @@
         sent: [],
         result: null,
         view: null, // 친구의 목표 보기 화면: { friend, goals }
+        joining: null, // 일수를 고르는 중인 목표: { goalId, days }
         busy: false
     };
     let dock, openBtn, badge, panel, body, pollTimer;
@@ -158,40 +159,82 @@
         }
     }
 
-    async function joinGoal(friend, goal) {
-        const ok = await FG.confirmAction?.({
-            message: `'${goal.title}' 목표를 내 일정으로 가져올까요?`,
-            description: "마감일은 같고, 친구가 아직 하지 않은 분량만 가져와요.",
-            confirmText: "같이하자", cancelText: "취소"
-        });
-        if (!ok) return;
+    const MAX_DAYS = 365;
+
+    // "같이하자"를 누르면 그 목표 아래에 일수를 고르는 칸이 열린다(분량은 그대로, 일수만 조절).
+    function startJoin(goal) {
+        state.joining = state.joining?.goalId === goal.goalId
+            ? null
+            : { goalId: goal.goalId, days: Math.max(1, goal.remainingDays || 1) };
+        render();
+    }
+
+    async function joinGoal(friend, goal, days) {
         run(async () => {
-            await api(`/${friend.friendshipId}/goals/${goal.goalId}/join`, { method: "POST" });
+            await api(`/${friend.friendshipId}/goals/${goal.goalId}/join`, {
+                method: "POST",
+                body: { days }
+            });
+            state.joining = null;
             // 목표 설정/홈 화면이 새 목표를 바로 보여 주도록 목록을 새로 불러온다.
             await window.FocusGrowGoalManager?.refreshServer?.();
             window.dispatchEvent(new Event("focusgrow:plans-changed"));
         }, "내 목표에 추가했어요! 목표 설정에서 확인해 보세요.");
     }
 
+    function joinPicker(friend, goal) {
+        const box = el("div", "friend-join");
+        const sel = state.joining;
+        box.append(el("p", "friend-join-hint",
+            `분량 ${goal.totalAmount - goal.completedAmount}${goal.unit}은 그대로예요. 며칠 동안 할지만 정해 주세요.`));
+        const row = el("div", "friend-join-row");
+        const input = el("input", "friend-join-days");
+        input.type = "number";
+        input.min = "1";
+        input.max = String(MAX_DAYS);
+        input.value = String(sel.days);
+        const setDays = value => {
+            const n = Math.min(MAX_DAYS, Math.max(1, Math.floor(Number(value)) || 1));
+            sel.days = n;
+            input.value = String(n);
+        };
+        input.addEventListener("change", () => setDays(input.value));
+        row.append(
+            button("−", "friend-btn friend-step", () => setDays(sel.days - 1)),
+            input,
+            button("+", "friend-btn friend-step", () => setDays(sel.days + 1)),
+            el("span", "friend-join-unit", "일"));
+        const actions = el("div", "friend-join-row");
+        actions.append(
+            button("가져오기", "friend-btn friend-primary", () => { setDays(input.value); joinGoal(friend, goal, sel.days); }),
+            button("취소", "friend-btn", () => { state.joining = null; render(); }));
+        box.append(row, actions);
+        return box;
+    }
+
     function renderGoals() {
         const { friend, goals } = state.view;
         const wrap = el("div", "friend-list");
-        wrap.append(button("← 친구 목록", "friend-btn friend-back", () => { state.view = null; render(); }));
+        wrap.append(button("← 친구 목록", "friend-btn friend-back", () => { state.view = null; state.joining = null; render(); }));
         wrap.append(el("h4", "friend-subtitle", `${friend.characterNickname || friend.loginId}님의 목표`));
         if (!goals.length) {
             wrap.append(emptyText("진행 중인 목표가 없어요."));
             return wrap;
         }
         goals.forEach(goal => {
+            const card = el("div", "friend-goal-card");
             const row = el("div", "friend-person");
             const info = el("div", "friend-person-info friend-goal-info");
             info.append(
                 el("strong", "friend-name", goal.title),
                 el("span", "friend-login",
-                    `${shortDate(goal.startDate)} ~ ${shortDate(goal.endDate)} · ` +
-                    `${goal.completedAmount}/${goal.totalAmount}${goal.unit} (${goal.progress}%)`));
-            row.append(info, button("같이하자", "friend-btn", () => joinGoal(friend, goal)));
-            wrap.append(row);
+                    `${shortDate(goal.startDate)} ~ ${shortDate(goal.endDate)} · 총 ${goal.totalDays}일`),
+                el("span", "friend-login",
+                    `분량 ${goal.totalAmount}${goal.unit} · ${goal.completedAmount}${goal.unit} 완료 (${goal.progress}%)`));
+            row.append(info, button("같이하자", "friend-btn", () => startJoin(goal)));
+            card.append(row);
+            if (state.joining?.goalId === goal.goalId) card.append(joinPicker(friend, goal));
+            wrap.append(card);
         });
         return wrap;
     }
