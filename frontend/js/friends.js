@@ -284,10 +284,17 @@
         document.body.append(dock);
     }
 
+    // 하단 메뉴의 실제 높이를 재서 그 바로 위에 띄운다(화면 크기·안전 영역에 따라 높이가 달라진다).
+    function placeAboveMenu() {
+        const nav = document.querySelector(".top-menu");
+        if (nav && !nav.hidden) dock.style.bottom = (nav.offsetHeight + 12) + "px";
+    }
+
     // 로그인했고 하단 메뉴가 보일 때만 친구 버튼을 보여 준다.
     function syncVisibility() {
         const nav = document.querySelector(".top-menu");
         const show = loggedIn() && !!nav && !nav.hidden;
+        if (show) placeAboveMenu();
         if (dock.hidden === !show) return;
         dock.hidden = !show;
         if (show) {
@@ -308,6 +315,7 @@
         }
         // 로그인/로그아웃은 하단 메뉴 표시와 함께 일어나지만, 만약을 위해 가끔 한 번 더 확인한다.
         setInterval(syncVisibility, 2000);
+        window.addEventListener("resize", placeAboveMenu);
         document.addEventListener("keydown", event => {
             if (event.key === "Escape" && !panel.hidden) closePanel();
         });

@@ -6,7 +6,7 @@
 .friend-dock {
     position: fixed;
     left: 50%;
-    bottom: calc(86px + env(safe-area-inset-bottom));
+    bottom: calc(112px + env(safe-area-inset-bottom)); /* 실제 높이는 friends.js가 메뉴 높이에 맞춰 덮어쓴다 */
     transform: translateX(-50%);
     z-index: 150;
 
