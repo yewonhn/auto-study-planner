@@ -6,7 +6,7 @@
 .friend-dock {
     position: fixed;
     left: 50%;
-    top: calc(12px + env(safe-area-inset-top));
+    top: calc(92px + env(safe-area-inset-top)); /* 화면 위 헤더(등급·닉네임·레벨) 아래 */
     transform: translateX(-50%);
     z-index: 150;
 
@@ -35,18 +35,22 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
 
-    padding: 6px 10px;
+    padding: 9px 14px;
     border: 3px solid var(--border-dark, #493449);
     background: var(--bg-card, #FFF4FA);
     color: var(--text-main, #493449);
     box-shadow: 3px 3px 0 var(--border-dark, #493449);
 
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
+}
+
+.friend-open-icon {
+    font-size: 1.15rem;
 }
 
 .friend-open-btn:active {
@@ -74,7 +78,7 @@
 
 .friend-panel {
     width: min(100%, 340px);
-    max-height: calc(100vh - 200px); /* 위쪽 버튼과 하단 메뉴를 피한다 */
+    max-height: calc(100vh - 290px); /* 위쪽 버튼과 하단 메뉴를 피한다 */
     display: flex;
     flex-direction: column;
 
