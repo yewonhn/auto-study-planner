@@ -2,6 +2,7 @@
 -- 테이블 이름은 소문자로 쓴다(Linux RDS는 대소문자를 구분한다).
 -- USE 문은 일부러 두지 않았다. 적용할 DB를 먼저 선택한 뒤 실행한다.
 
+-- (본인끼리 친구 불가는 서버 코드에서 막는다. MySQL은 외래키 컬럼에 CHECK를 걸 수 없다.)
 -- 친구 관계 (두 사용자 사이에 한 건. 수락 전 PENDING, 수락 후 ACCEPTED)
 CREATE TABLE IF NOT EXISTS `friendship` (
     friendship_id BIGINT NOT NULL AUTO_INCREMENT,
@@ -28,8 +29,5 @@ CREATE TABLE IF NOT EXISTS `friendship` (
         ON UPDATE CASCADE,
 
     CONSTRAINT chk_friendship_status
-        CHECK (status IN ('PENDING', 'ACCEPTED')),
-
-    CONSTRAINT chk_friendship_not_self
-        CHECK (requester_user_id <> addressee_user_id)
+        CHECK (status IN ('PENDING', 'ACCEPTED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

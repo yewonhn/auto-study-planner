@@ -317,10 +317,7 @@ CREATE TABLE IF NOT EXISTS `friendship` (
         ON UPDATE CASCADE,
 
     CONSTRAINT chk_friendship_status
-        CHECK (status IN ('PENDING', 'ACCEPTED')),
-
-    CONSTRAINT chk_friendship_not_self
-        CHECK (requester_user_id <> addressee_user_id)
+        CHECK (status IN ('PENDING', 'ACCEPTED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
