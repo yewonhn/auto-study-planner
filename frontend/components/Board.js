@@ -1235,8 +1235,8 @@
 
         function report(error) {
             if (!isCurrent()) return;
+            // 오류는 페이지 안에 띄우지 않고 알림(토스트)으로만 보여 준다.
             const message = error?.message || "게시판 요청에 실패했어요.";
-            setErrorMessage(message);
             window.FocusGrow.showToast?.(message, "error");
         }
 
