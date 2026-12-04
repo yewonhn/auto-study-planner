@@ -1376,7 +1376,7 @@
                     excludedDates,
 
                     onToggleDate: toggleDate,
-                    bounds: { min: find("StartDate").min || "", max: find("StartDate").max || find("EndDate").max || "" },
+                    bounds: { min: find("StartDate").min || FG().getStudyDateKey(), max: find("StartDate").max || find("EndDate").max || "" },
                     onSelectRange: next => {
                         find("StartDate").value = next.startDate;
                         find("EndDate").value = next.endDate;
