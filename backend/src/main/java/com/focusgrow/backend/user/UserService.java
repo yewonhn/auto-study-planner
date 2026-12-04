@@ -1,5 +1,6 @@
 package com.focusgrow.backend.user;
 
+import com.focusgrow.backend.common.BannedWordFilter;
 import com.focusgrow.backend.common.ConflictException;
 import com.focusgrow.backend.common.JwtService;
 import com.focusgrow.backend.common.NotFoundException;
@@ -22,16 +23,21 @@ public class UserService {
     // 비밀번호: 8~30자, 특수문자는 선택 (BCrypt는 72바이트까지만 쓰므로 상한을 둔다)
     private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_PASSWORD_LENGTH = 30;
+    // 닉네임: 한글/영문/숫자/공백만, 2~20자 (이모지·특수문자·자음만 쓴 초성 금지)
+    private static final Pattern NICKNAME_PATTERN = Pattern.compile("^[가-힣A-Za-z0-9 ]{2,20}$");
     private static final String LOGIN_FAIL_MESSAGE = "아이디 또는 비밀번호가 올바르지 않습니다.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final BannedWordFilter bannedWordFilter;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+                       BannedWordFilter bannedWordFilter) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.bannedWordFilter = bannedWordFilter;
     }
 
     @Transactional
@@ -101,8 +107,11 @@ public class UserService {
             throw new IllegalArgumentException("캐릭터 닉네임을 입력해 주세요.");
         }
         String nickname = characterNickname.strip();
-        if (nickname.codePointCount(0, nickname.length()) > 50) {
-            throw new IllegalArgumentException("캐릭터 닉네임은 50자 이하여야 합니다.");
+        if (!NICKNAME_PATTERN.matcher(nickname).matches()) {
+            throw new IllegalArgumentException("닉네임은 한글, 영문, 숫자, 공백만 사용해 2~20자로 입력해 주세요.");
+        }
+        if (bannedWordFilter.containsBanned(nickname)) {
+            throw new IllegalArgumentException("사용할 수 없는 단어가 포함되어 있어요. 다른 닉네임을 입력해 주세요.");
         }
 
         User.Grade grade;
