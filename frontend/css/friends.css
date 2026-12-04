@@ -1,17 +1,17 @@
 /* ========================================
    친구 (사이드 버튼 + 패널)
-   하단 메뉴 위쪽 오른쪽에 떠 있고, 앱 폭(430px) 안에 맞춘다.
+   화면 오른쪽 위에 떠 있고, 앱 폭(430px) 안에 맞춘다. 패널은 버튼 아래로 펼쳐진다.
 ======================================== */
 
 .friend-dock {
     position: fixed;
     left: 50%;
-    bottom: calc(112px + env(safe-area-inset-bottom)); /* 실제 높이는 friends.js가 메뉴 높이에 맞춰 덮어쓴다 */
+    top: calc(12px + env(safe-area-inset-top));
     transform: translateX(-50%);
     z-index: 150;
 
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse; /* DOM 순서(패널, 버튼)와 반대로: 버튼이 위, 패널이 아래 */
     align-items: flex-end;
     gap: 8px;
 
@@ -74,7 +74,7 @@
 
 .friend-panel {
     width: min(100%, 340px);
-    max-height: 60vh;
+    max-height: calc(100vh - 200px); /* 위쪽 버튼과 하단 메뉴를 피한다 */
     display: flex;
     flex-direction: column;
 
