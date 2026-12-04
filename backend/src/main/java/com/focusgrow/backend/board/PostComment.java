@@ -32,10 +32,18 @@ public class PostComment {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    /** 신고가 쌓여 숨겨진 댓글이면 true. */
+    @Column(nullable = false)
+    private boolean hidden;
+
     public PostComment(Post post, User user, String content, LocalDateTime createdAt) {
         this.post = post;
         this.user = user;
         this.content = content;
         this.createdAt = createdAt;
+    }
+
+    void hide() {
+        this.hidden = true;
     }
 }
