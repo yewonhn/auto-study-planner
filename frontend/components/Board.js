@@ -170,6 +170,45 @@
     }
 
     // ========================================
+    // 신고 버튼 (글/댓글 공통)
+    // 누르면 사유 4개가 펼쳐지고, 하나를 고르면 onReport(reason)을 부른다.
+    // ========================================
+
+    const reportReasons = [
+        ["ABUSE", "욕설·비방"],
+        ["SEXUAL", "선정적"],
+        ["SPAM", "도배·광고"],
+        ["OTHER", "기타"]
+    ];
+
+    function ReportButton({ onReport, busy, className }) {
+        const [open, setOpen] = useState(false);
+
+        if (!open) {
+            return h("button", {
+                type: "button",
+                className: className || "board-report-btn",
+                disabled: busy,
+                onClick: () => setOpen(true)
+            }, "신고");
+        }
+
+        return h("span", { className: "board-report-reasons" },
+            reportReasons.map(([reason, label]) => h("button", {
+                key: reason,
+                type: "button",
+                className: "board-report-reason-btn",
+                disabled: busy,
+                onClick: () => { setOpen(false); onReport(reason); }
+            }, label)),
+            h("button", {
+                type: "button",
+                className: "board-report-reason-btn board-report-cancel",
+                onClick: () => setOpen(false)
+            }, "취소"));
+    }
+
+    // ========================================
     // 10. 사용자 계급 표시
     // ========================================
 
@@ -441,7 +480,7 @@
 
                 },
 
-                `${gradeNames[boardGrade]} 게시판 · ${categoryNames[category]}`
+                `${categoryNames[category]}`
 
             ),
 
@@ -665,6 +704,8 @@
         onAddComment,
 
         onDeleteComment,
+
+        onReportComment,
         busy
 
     }) {
@@ -856,7 +897,11 @@
 
                                     )
 
-                                    : null
+                                    : h(ReportButton, {
+                                        busy,
+                                        className: "board-comment-delete-btn",
+                                        onReport: reason => onReportComment(post.postId, item.commentId, reason)
+                                    })
 
                             ),
 
@@ -980,6 +1025,10 @@
         onAddComment,
 
         onDeleteComment,
+
+        onReportPost,
+
+        onReportComment,
         busy
 
     }) {
@@ -1131,7 +1180,11 @@
 
                     )
 
-                    : null
+                    : h(ReportButton, {
+                        busy,
+                        className: "board-delete-btn",
+                        onReport: reason => onReportPost(post.postId, reason)
+                    })
 
             ),
 
@@ -1145,6 +1198,8 @@
                 onAddComment,
 
                 onDeleteComment,
+
+                onReportComment,
                 busy
 
             })
@@ -1204,7 +1259,7 @@
         }
 
         async function loadList(append = false) {
-            const query = new URLSearchParams({ boardGrade, category, limit: "20" });
+            const query = new URLSearchParams({ category, limit: "20" });
             if (append && nextBeforeId != null) query.set("beforeId", String(nextBeforeId));
             const result = await request("/posts?" + query.toString());
             if (!isCurrent()) return;
@@ -1259,7 +1314,7 @@
                 if (editingPost) {
                     await request(`/posts/${encodeURIComponent(editingPost.postId)}`, "PATCH", body);
                 } else {
-                    await request("/posts", "POST", { boardGrade, category, ...body });
+                    await request("/posts", "POST", { category, ...body });
                 }
                 if (!isCurrent()) return;
                 // 저장 성공 후 목록 화면으로 전환. 재조회 실패가 중복 등록으로 이어지지 않게 한다.
@@ -1322,6 +1377,40 @@
             });
         }
 
+        // 신고: 3번 쌓이면 서버가 글/댓글을 숨긴다(hidden=true).
+        async function handleReportPost(postId, reason) {
+            if (selectedPost?.postId !== postId || isOwner(selectedPost)) return;
+            return run(async () => {
+                const result = await request(`/posts/${encodeURIComponent(postId)}/report`, "POST", { reason });
+                if (!isCurrent()) return;
+                window.FocusGrow.showToast?.(
+                    result?.hidden ? "신고가 접수되어 글이 숨겨졌어요." : "신고했어요. 검토 후 조치할게요.");
+                if (result?.hidden) {
+                    setMode("list");
+                    setSelectedPost(null);
+                    setPosts(old => old.filter(p => p.postId !== postId));
+                    await loadList();
+                }
+            });
+        }
+
+        async function handleReportComment(postId, commentId, reason) {
+            const target = selectedPost?.comments?.find(c => c.commentId === commentId);
+            if (selectedPost?.postId !== postId || !target || isOwner(target)) return;
+            return run(async () => {
+                const result = await request(
+                    `/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/report`,
+                    "POST", { reason });
+                if (!isCurrent()) return;
+                window.FocusGrow.showToast?.(
+                    result?.hidden ? "신고가 접수되어 댓글이 숨겨졌어요." : "신고했어요. 검토 후 조치할게요.");
+                if (result?.hidden) {
+                    await loadDetail(postId);
+                    await loadList();
+                }
+            });
+        }
+
         // ========================================
         // 22. 게시글 작성 화면
         // ========================================
@@ -1379,6 +1468,10 @@
                 onAddComment: handleAddComment,
 
                 onDeleteComment: handleDeleteComment,
+
+                onReportPost: handleReportPost,
+
+                onReportComment: handleReportComment,
                 busy
 
             }));

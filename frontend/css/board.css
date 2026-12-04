@@ -2102,3 +2102,32 @@
 #boardAccessPanel[hidden] {
     display: none !important;
 }
+
+/* ========================================
+   신고 버튼 (글/댓글)
+======================================== */
+#boardPage .board-report-reasons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+#boardPage .board-report-reason-btn {
+    padding: 2px 8px;
+    border: 2px solid #4b3a5e;
+    background: #fff;
+    color: #4b3a5e;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+#boardPage .board-report-reason-btn:hover:not(:disabled) {
+    background: #f7b6d2;
+}
+
+#boardPage .board-report-cancel {
+    opacity: 0.7;
+}
