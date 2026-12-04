@@ -23,7 +23,7 @@ public class BoardController {
     @GetMapping
     public PostListResponse list(
             @Parameter(hidden = true) @AuthUserId Long userId,
-            @RequestParam User.Grade boardGrade,
+            @RequestParam(required = false) User.Grade boardGrade,
             @RequestParam(required = false) PostCategory category,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Long beforeId

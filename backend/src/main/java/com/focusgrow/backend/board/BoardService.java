@@ -1,5 +1,6 @@
 package com.focusgrow.backend.board;
 
+import com.focusgrow.backend.common.BannedWordFilter;
 import com.focusgrow.backend.common.ConflictException;
 import com.focusgrow.backend.common.ForbiddenException;
 import com.focusgrow.backend.common.NotFoundException;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 계급별 게시판 규칙(프론트 Board.js와 같다)
@@ -39,14 +41,16 @@ public class BoardService {
     private final PostReportRepository reports;
     private final UserRepository users;
     private final Clock clock;
+    private final BannedWordFilter bannedWordFilter;
 
     public BoardService(PostRepository posts, PostCommentRepository comments, PostReportRepository reports,
-                        UserRepository users, Clock clock) {
+                        UserRepository users, Clock clock, BannedWordFilter bannedWordFilter) {
         this.posts = posts;
         this.comments = comments;
         this.reports = reports;
         this.users = users;
         this.clock = clock;
+        this.bannedWordFilter = bannedWordFilter;
     }
 
     public record PostPage(List<Post> posts, Map<Long, Long> commentCounts, boolean hasMore) {}
@@ -57,7 +61,14 @@ public class BoardService {
     public PostPage list(Long userId, User.Grade boardGrade, PostCategory category,
                          Integer limit, Long beforeId) {
         User user = requireUser(userId);
-        requireBoardAccess(user, boardGrade);
+        // boardGrade를 생략하면 내 등급이 볼 수 있는 게시판의 글을 합쳐서 준다(어린이=어린이, 성인=어린이+성인).
+        Set<User.Grade> grades;
+        if (boardGrade == null) {
+            grades = readableGrades(user);
+        } else {
+            requireBoardAccess(user, boardGrade);
+            grades = Set.of(boardGrade);
+        }
 
         int size = limit == null ? DEFAULT_LIMIT : limit;
         if (size < 1 || size > MAX_LIMIT) {
@@ -72,13 +83,13 @@ public class BoardService {
         List<Post> found;
         if (category == null) {
             found = beforeId == null
-                    ? posts.findByBoardGradeAndHiddenFalseOrderByPostIdDesc(boardGrade, paging)
-                    : posts.findByBoardGradeAndHiddenFalseAndPostIdLessThanOrderByPostIdDesc(boardGrade, beforeId, paging);
+                    ? posts.findByBoardGradeInAndHiddenFalseOrderByPostIdDesc(grades, paging)
+                    : posts.findByBoardGradeInAndHiddenFalseAndPostIdLessThanOrderByPostIdDesc(grades, beforeId, paging);
         } else {
             found = beforeId == null
-                    ? posts.findByBoardGradeAndCategoryAndHiddenFalseOrderByPostIdDesc(boardGrade, category, paging)
-                    : posts.findByBoardGradeAndCategoryAndHiddenFalseAndPostIdLessThanOrderByPostIdDesc(
-                            boardGrade, category, beforeId, paging);
+                    ? posts.findByBoardGradeInAndCategoryAndHiddenFalseOrderByPostIdDesc(grades, category, paging)
+                    : posts.findByBoardGradeInAndCategoryAndHiddenFalseAndPostIdLessThanOrderByPostIdDesc(
+                            grades, category, beforeId, paging);
         }
         boolean hasMore = found.size() > size;
         List<Post> page = hasMore ? found.subList(0, size) : found;
@@ -96,6 +107,10 @@ public class BoardService {
     public Post write(Long userId, User.Grade boardGrade, PostCategory category,
                       String title, String content) {
         User user = requireUser(userId);
+        // boardGrade를 생략하면 내 등급의 게시판에 쓴다(어린이→CHILD, 성인→ADULT).
+        if (boardGrade == null) {
+            boardGrade = ownBoardGrade(user);
+        }
         requireBoardAccess(user, boardGrade);
         if (category == null) {
             throw new IllegalArgumentException("카테고리를 선택해 주세요.");
@@ -252,6 +267,30 @@ public class BoardService {
         }
     }
 
+    /** 내 등급이 볼 수 있는 게시판 등급들. */
+    private Set<User.Grade> readableGrades(User user) {
+        User.Grade grade = user.getGrade();
+        if (grade == null) {
+            throw new ForbiddenException("최초 설문을 완료해 주세요.");
+        }
+        return switch (grade) {
+            case BABY -> throw new ForbiddenException("아기 단계에서는 게시판을 이용할 수 없습니다.");
+            case CHILD -> Set.of(User.Grade.CHILD);
+            case ADULT -> Set.of(User.Grade.CHILD, User.Grade.ADULT);
+        };
+    }
+
+    private User.Grade ownBoardGrade(User user) {
+        User.Grade grade = user.getGrade();
+        if (grade == null) {
+            throw new ForbiddenException("최초 설문을 완료해 주세요.");
+        }
+        if (grade == User.Grade.BABY) {
+            throw new ForbiddenException("아기 단계에서는 게시판을 이용할 수 없습니다.");
+        }
+        return grade;
+    }
+
     private String cleanTitle(String title) {
         return clean(title, MAX_TITLE_LENGTH, "제목");
     }
@@ -271,6 +310,9 @@ public class BoardService {
         }
         if (text.codePointCount(0, text.length()) > max) {
             throw new IllegalArgumentException(label + "은(는) " + max + "자 이하여야 합니다.");
+        }
+        if (bannedWordFilter.containsBannedText(text)) {
+            throw new IllegalArgumentException("사용할 수 없는 단어가 포함되어 있어요. 다른 표현으로 바꿔 주세요.");
         }
         return text;
     }
