@@ -78,11 +78,12 @@ public class ScheduleCalculator {
         int baseAmount = remainingAmount / studyDates.size();
         int extraAmount = remainingAmount % studyDates.size();
 
-        // 4. 앞 날짜부터 나머지를 1씩 더한다. 예: [4, 3, 3].
+        // 4. 마지막 날짜들에 나머지를 1씩 더한다. 예: [3, 3, 4].
+        int extraStart = studyDates.size() - extraAmount;
         List<DailyPlan> schedules = new ArrayList<>();
         for (int i = 0; i < studyDates.size(); i++) {
             int amount = baseAmount;
-            if (i < extraAmount) {
+            if (i >= extraStart) {
                 amount++;
             }
             // 분량보다 날짜가 많아도 0쪽짜리 일정은 만들지 않는다.

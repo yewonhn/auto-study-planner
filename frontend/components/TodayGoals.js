@@ -12,26 +12,6 @@
     const manager = window.FocusGrowGoalManager;
 
 
-    // 오늘 날짜 구하기
-    function getTodayKey() {
-
-        const date = new Date();
-
-        const year = date.getFullYear();
-
-        const month = String(
-            date.getMonth() + 1
-        ).padStart(2, "0");
-
-        const day = String(
-            date.getDate()
-        ).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-
-    }
-
-
     // 현재 사용자 계급
     function getGrade() {
 
@@ -43,7 +23,7 @@
     // 오늘의 학습 목표 불러오기
     function getTodayGoals(plans) {
 
-        const today = getTodayKey();
+        const today = window.FocusGrow.getStudyDateKey();
         const grade = getGrade();
 
         return plans
@@ -382,7 +362,19 @@ async function toggleGoal(goal, checked) {
                 refresh
             );
 
+            let rolloverTimer;
+            function scheduleRollover() {
+                const date = window.FocusGrow.getStudyDateKey();
+                const nextReset = Date.parse(date + "T19:00:00Z");
+                rolloverTimer = setTimeout(() => {
+                    refresh();
+                    scheduleRollover();
+                }, Math.max(1, nextReset - Date.now()));
+            }
+            scheduleRollover();
+
             return () => {
+                clearTimeout(rolloverTimer);
 
                 window.removeEventListener(
                     "focusgrow:plans-changed",

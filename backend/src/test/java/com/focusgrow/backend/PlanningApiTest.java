@@ -48,23 +48,23 @@ class PlanningApiTest {
   http.perform(get("/api/schedules/goal/"+id).header("Authorization",access))
    .andExpect(status().isOk())
    .andExpect(jsonPath("$[0].date").value("2026-10-27")).andExpect(jsonPath("$[2].date").value("2026-10-29"))
-   .andExpect(jsonPath("$[0].amount").value(4)).andExpect(jsonPath("$[1].amount").value(3)).andExpect(jsonPath("$[2].amount").value(3));
+   .andExpect(jsonPath("$[0].amount").value(3)).andExpect(jsonPath("$[1].amount").value(3)).andExpect(jsonPath("$[2].amount").value(4));
   var today=http.perform(get("/api/schedules/today").header("Authorization",access))
-   .andExpect(status().isOk()).andExpect(jsonPath("$.schedules[0].amount").value(4))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.schedules[0].amount").value(3))
    .andExpect(jsonPath("$.schedules[0].completed").value(false)).andReturn();
   long sid=new tools.jackson.databind.json.JsonMapper().readTree(today.getResponse().getContentAsString()).get("schedules").get(0).get("scheduleId").asLong();
   http.perform(patch("/api/schedules/"+sid+"/complete").header("Authorization",access))
    .andExpect(status().isOk()).andExpect(jsonPath("$.completed").value(true)).andExpect(jsonPath("$.completedAt").exists());
   http.perform(patch("/api/schedules/"+sid+"/complete").header("Authorization",access)).andExpect(status().isConflict());
   http.perform(get("/api/goals/"+id).header("Authorization",access)).andExpect(status().isOk())
-   .andExpect(jsonPath("$.progress").value(40)).andExpect(jsonPath("$.completedAmount").value(4));
-  http.perform(get("/api/goals").header("Authorization",access)).andExpect(jsonPath("$[0].progress").value(40));
+   .andExpect(jsonPath("$.progress").value(30)).andExpect(jsonPath("$.completedAmount").value(3));
+  http.perform(get("/api/goals").header("Authorization",access)).andExpect(jsonPath("$[0].progress").value(30));
   http.perform(get("/api/records").header("Authorization",access)).andExpect(status().isOk())
    .andExpect(jsonPath("$.records[0].completedCount").value(1)).andExpect(jsonPath("$.records[0].totalCount").value(1));
   http.perform(patch("/api/goals/"+id).header("Authorization",access).contentType(MediaType.APPLICATION_JSON)
-   .content("{\"endDate\":\"2026-10-31\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.completedAmount").value(4));
+   .content("{\"endDate\":\"2026-10-31\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.completedAmount").value(3));
   http.perform(post("/api/schedules/preview/"+id).header("Authorization",access))
-   .andExpect(status().isOk()).andExpect(jsonPath("$.plan.remainingAmount").value(6))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.plan.remainingAmount").value(7))
    .andExpect(jsonPath("$.plan.availableDayCount").value(4));
   http.perform(post("/api/schedules/replan/"+id).header("Authorization",access)).andExpect(status().isOk());
   http.perform(get("/api/records/monthly?year=2026&month=10").header("Authorization",access)).andExpect(status().isOk()).andExpect(jsonPath("$.records[0].completionRate").value(100));
@@ -116,7 +116,7 @@ class PlanningApiTest {
    var day=scheduled.get(index);
    Assertions.assertFalse(excluded.contains(day.get("date").asText()));
    int amount=day.get("amount").asInt();
-   Assertions.assertEquals(index<19?4:3,amount);
+   Assertions.assertEquals(index<8?3:4,amount);
    total+=amount;
   }
   Assertions.assertEquals(100,total);
@@ -219,7 +219,7 @@ class PlanningApiTest {
 
  @Test void recordsIncludeActualCompletionDateWithoutScheduledRows() throws Exception {
   var created=http.perform(post("/api/goals").header("Authorization",access).contentType(MediaType.APPLICATION_JSON)
-   .content("{\"title\":\"overdue\",\"startDate\":\"2026-10-26\",\"endDate\":\"2026-10-28\",\"totalAmount\":1,\"unit\":\"page\"}"))
+   .content("{\"title\":\"overdue\",\"startDate\":\"2026-10-26\",\"endDate\":\"2026-10-28\",\"totalAmount\":2,\"unit\":\"page\",\"excludedDates\":[\"2026-10-27\"]}"))
    .andExpect(status().isCreated()).andReturn();
   long goal=new tools.jackson.databind.json.JsonMapper().readTree(created.getResponse().getContentAsString()).get("goalId").asLong();
   long schedule=schedules.findByGoal_GoalIdOrderByDateAsc(goal).getFirst().getScheduleId();

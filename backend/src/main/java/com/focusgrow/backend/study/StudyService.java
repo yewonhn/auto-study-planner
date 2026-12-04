@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.LocalDate;
+import com.focusgrow.backend.common.StudyDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
@@ -130,7 +130,7 @@ public class StudyService {
         if (schedule.isCompleted()) {
             throw new ConflictException("이미 완료된 일정입니다.");
         }
-        if (schedule.getDate().isAfter(LocalDate.now(clock))) {
+        if (schedule.getDate().isAfter(StudyDate.today(clock))) {
             throw new ConflictException("미래 일정은 시작할 수 없습니다.");
         }
         return schedule;
