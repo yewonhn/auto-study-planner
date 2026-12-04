@@ -48,6 +48,10 @@ public class User {
         return grade != null;
     }
 
+    void changeNickname(String characterNickname) {
+        this.characterNickname = characterNickname;
+    }
+
     void completeDiagnosis(int score, Grade grade, String characterNickname) {
         this.diagnosisScore = score;
         this.grade = grade;

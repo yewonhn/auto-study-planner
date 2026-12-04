@@ -26,6 +26,20 @@ public class UserController {
         ));
     }
 
+    /** 닉네임 변경. 규칙(한글/영문/숫자/공백 2~20자, 금칙어 금지)은 가입 때와 같다. */
+    @PatchMapping("/me/nickname")
+    public ResponseEntity<NicknameResponse> changeNickname(
+            @Parameter(hidden = true) @AuthUserId Long userId,
+            @RequestBody NicknameRequest request
+    ) {
+        User user = userService.changeNickname(userId, request.characterNickname());
+        return ResponseEntity.ok(new NicknameResponse(user.getCharacterNickname()));
+    }
+
+    public record NicknameRequest(String characterNickname) {}
+
+    public record NicknameResponse(String characterNickname) {}
+
     public record UserMeResponse(
             Long userId,
             String loginId,

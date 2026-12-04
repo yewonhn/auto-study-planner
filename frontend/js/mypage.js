@@ -420,21 +420,17 @@ FG.renderProfile = function () {
         }
 
 
-        // 변경된 닉네임 저장
-        const saved =
-            FG.setNickname(trimmedNickname);
-
-
-        if (!saved) {
-
-            FG.showToast(
-
-                "닉네임 변경에 실패했습니다.",
-
-                "error"
-
-            );
-
+        // 서버에 저장한다(가입 때와 같은 규칙, 금칙어 검사는 서버가 한다).
+        try {
+            const result = await FG.apiRequest("/users/me/nickname", {
+                method: "PATCH",
+                body: { characterNickname: trimmedNickname }
+            });
+            if (!FG.setNickname(result?.characterNickname || trimmedNickname)) {
+                throw new Error("닉네임 변경에 실패했어요.");
+            }
+        } catch (error) {
+            FG.showToast(error?.message || "닉네임 변경에 실패했어요.", "error");
             return;
         }
 

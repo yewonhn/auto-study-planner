@@ -103,16 +103,7 @@ public class UserService {
             }
             score += answer.intValueExact();
         }
-        if (characterNickname == null || characterNickname.isBlank()) {
-            throw new IllegalArgumentException("캐릭터 닉네임을 입력해 주세요.");
-        }
-        String nickname = characterNickname.strip();
-        if (!NICKNAME_PATTERN.matcher(nickname).matches()) {
-            throw new IllegalArgumentException("닉네임은 한글, 영문, 숫자, 공백만 사용해 2~20자로 입력해 주세요.");
-        }
-        if (bannedWordFilter.containsBanned(nickname)) {
-            throw new IllegalArgumentException("사용할 수 없는 단어가 포함되어 있어요. 다른 닉네임을 입력해 주세요.");
-        }
+        String nickname = validateNickname(characterNickname);
 
         User.Grade grade;
         if (score <= 46) {
@@ -123,6 +114,33 @@ public class UserService {
             grade = User.Grade.ADULT;
         }
         user.completeDiagnosis(score, grade, nickname);
+        return user;
+    }
+
+    /** 닉네임 규칙 검사(한글/영문/숫자/공백 2~20자, 금칙어 금지). 통과하면 다듬은 닉네임을 돌려준다. */
+    private String validateNickname(String characterNickname) {
+        if (characterNickname == null || characterNickname.isBlank()) {
+            throw new IllegalArgumentException("캐릭터 닉네임을 입력해 주세요.");
+        }
+        String nickname = characterNickname.strip();
+        if (!NICKNAME_PATTERN.matcher(nickname).matches()) {
+            throw new IllegalArgumentException("닉네임은 한글, 영문, 숫자, 공백만 사용해 2~20자로 입력해 주세요.");
+        }
+        if (bannedWordFilter.containsBanned(nickname)) {
+            throw new IllegalArgumentException("사용할 수 없는 단어가 포함되어 있어요. 다른 닉네임을 입력해 주세요.");
+        }
+        return nickname;
+    }
+
+    /** 닉네임 변경. 최초 설문을 마친 사용자만 바꿀 수 있고, 가입 때와 같은 규칙을 적용한다. */
+    @Transactional
+    public User changeNickname(Long userId, String characterNickname) {
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new UnauthorizedException("유효한 로그인 토큰이 필요합니다."));
+        if (!user.isDiagnosisCompleted()) {
+            throw new ConflictException("집중력 Test를 먼저 완료해 주세요.");
+        }
+        user.changeNickname(validateNickname(characterNickname));
         return user;
     }
 
