@@ -117,12 +117,11 @@ const FocusGrowAdultGoals = (() => {
                 const category = byId("adultCategory").value.trim();
                 const categoryId = await groupingId(category);
                 const plans = await Promise.all(Array.from(items.children, async row => {
-                    const subject = row.querySelector(".adult-goal-subject").value.trim();
                     const name = row.querySelector(".adult-goal-name").value.trim();
-                    if (!category || !subject || !name) throw new Error("카테고리, 과목, 학습 목표를 입력해 주세요.");
+                    if (!category || !name) throw new Error("카테고리와 학습 목표를 입력해 주세요.");
                     return {
-                        categoryId, description: category, subjectId: await groupingId(subject),
-                        title: `${subject} · ${name}`, startDate: start.value, endDate: end.value,
+                        categoryId, description: category,
+                        title: name, startDate: start.value, endDate: end.value,
                         totalAmount: row.querySelector(".adult-goal-amount").valueAsNumber,
                         unit: row.querySelector(".adult-goal-unit").value, excludedDates: [...excluded]
                     };

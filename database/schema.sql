@@ -207,7 +207,7 @@ CREATE TABLE IF NOT EXISTS `study_session_record` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 9. 게시판 (글, 댓글)
+-- 9. 게시판 (글, 댓글, 신고)
 -- 게시글 (계급별 게시판)
 CREATE TABLE IF NOT EXISTS `post` (
     post_id BIGINT NOT NULL AUTO_INCREMENT,
@@ -218,6 +218,7 @@ CREATE TABLE IF NOT EXISTS `post` (
     content VARCHAR(1000) NOT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NULL,
+    hidden BOOLEAN NOT NULL DEFAULT FALSE,
 
     PRIMARY KEY (post_id),
     KEY idx_post_board (board_grade, category, post_id),
@@ -243,6 +244,7 @@ CREATE TABLE IF NOT EXISTS `post_comment` (
     user_id BIGINT NOT NULL,
     content VARCHAR(300) NOT NULL,
     created_at DATETIME NOT NULL,
+    hidden BOOLEAN NOT NULL DEFAULT FALSE,
 
     PRIMARY KEY (comment_id),
     KEY idx_post_comment_post (post_id, comment_id),
@@ -259,6 +261,63 @@ CREATE TABLE IF NOT EXISTS `post_comment` (
         REFERENCES `user` (user_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 신고 내역 (같은 사람은 같은 글/댓글을 한 번만 신고할 수 있다)
+CREATE TABLE IF NOT EXISTS `post_report` (
+    report_id BIGINT NOT NULL AUTO_INCREMENT,
+    reporter_user_id BIGINT NOT NULL,
+    target_type VARCHAR(10) NOT NULL,
+    target_id BIGINT NOT NULL,
+    reason VARCHAR(10) NOT NULL,
+    created_at DATETIME NOT NULL,
+
+    PRIMARY KEY (report_id),
+    UNIQUE KEY uk_post_report_once (reporter_user_id, target_type, target_id),
+    KEY idx_post_report_target (target_type, target_id),
+
+    CONSTRAINT fk_post_report_user
+        FOREIGN KEY (reporter_user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_post_report_target_type
+        CHECK (target_type IN ('POST', 'COMMENT')),
+
+    CONSTRAINT chk_post_report_reason
+        CHECK (reason IN ('ABUSE', 'SEXUAL', 'SPAM', 'OTHER'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 10. 친구
+-- 친구 관계 (두 사용자 사이에 한 건. 수락 전 PENDING, 수락 후 ACCEPTED)
+CREATE TABLE IF NOT EXISTS `friendship` (
+    friendship_id BIGINT NOT NULL AUTO_INCREMENT,
+    requester_user_id BIGINT NOT NULL,
+    addressee_user_id BIGINT NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    created_at DATETIME NOT NULL,
+    accepted_at DATETIME NULL,
+
+    PRIMARY KEY (friendship_id),
+    UNIQUE KEY uk_friendship_pair (requester_user_id, addressee_user_id),
+    KEY idx_friendship_addressee (addressee_user_id, status),
+
+    CONSTRAINT fk_friendship_requester
+        FOREIGN KEY (requester_user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_friendship_addressee
+        FOREIGN KEY (addressee_user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_friendship_status
+        CHECK (status IN ('PENDING', 'ACCEPTED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 

@@ -28,4 +28,21 @@ class BannedWordFilterTest {
         assertFalse(filter.containsBanned(null));
         assertFalse(filter.containsBanned("1234"));
     }
+
+    @Test
+    void textFilterBlocksStrongProfanityButNotNormalSentences() {
+        assertTrue(filter.containsBannedText("시발"));
+        assertTrue(filter.containsBannedText("너 진짜 시1발 아니냐"));
+        assertTrue(filter.containsBannedText("이 개새끼야"));
+        assertTrue(filter.containsBannedText("ㅅㅂ"));
+        assertTrue(filter.containsBannedText("오늘도 ㅂㅅ같이 공부함"));
+        assertTrue(filter.containsBannedText("FUCK"));
+
+        assertFalse(filter.containsBannedText("나는 보지 않았다"));
+        assertFalse(filter.containsBannedText("고양이 새끼가 귀여워"));
+        assertFalse(filter.containsBannedText("불이 꺼져서 공부를 못 했다"));
+        assertFalse(filter.containsBannedText("관리자님 감사합니다"));
+        assertFalse(filter.containsBannedText("오늘은 3시간 공부했어요! 다들 화이팅"));
+        assertFalse(filter.containsBannedText(null));
+    }
 }

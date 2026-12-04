@@ -17,7 +17,10 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ActiveProfiles("demo")
@@ -64,5 +67,33 @@ class NicknameRuleApiTest {
 
     private String diagnosis(String nickname) {
         return json.writeValueAsString(Map.of("answers", Collections.nCopies(20, 3), "characterNickname", nickname));
+    }
+
+    @Test
+    void nicknameCanBeChangedWithTheSameRules() throws Exception {
+        String token = signUpAndGetToken();
+        // 설문 전에는 바꿀 수 없다
+        http.perform(patch("/api/users/me/nickname").header("Authorization", "Bearer " + token)
+                        .contentType(APPLICATION_JSON).content(json.writeValueAsString(Map.of("characterNickname", "새이름"))))
+                .andExpect(status().isConflict());
+
+        http.perform(post(DIAGNOSIS).header("Authorization", "Bearer " + token)
+                        .contentType(APPLICATION_JSON).content(diagnosis("처음이름")))
+                .andExpect(status().isOk());
+
+        for (String bad : List.of("시발", "관리자", "별★별", "가", " ")) {
+            http.perform(patch("/api/users/me/nickname").header("Authorization", "Bearer " + token)
+                            .contentType(APPLICATION_JSON).content(json.writeValueAsString(Map.of("characterNickname", bad))))
+                    .andExpect(status().isBadRequest());
+        }
+        http.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.characterNickname").value("처음이름"));
+
+        http.perform(patch("/api/users/me/nickname").header("Authorization", "Bearer " + token)
+                        .contentType(APPLICATION_JSON).content(json.writeValueAsString(Map.of("characterNickname", "  새 이름 "))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.characterNickname").value("새 이름"));
+        http.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.characterNickname").value("새 이름"));
     }
 }

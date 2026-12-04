@@ -228,13 +228,13 @@ async function toggleGoal(goal, checked) {
 
                     className: "task-name"
 
-                }, goal.subject),
+                }, goal.subject || goal.name),
 
                 h("div", {
 
                     className: "task-time"
 
-                }, goal.name)
+                }, goal.subject ? goal.name : "")
 
             ),
 

@@ -1,5 +1,6 @@
 package com.focusgrow.backend.message;
 
+import com.focusgrow.backend.common.BannedWordFilter;
 import com.focusgrow.backend.common.ForbiddenException;
 import com.focusgrow.backend.common.UnauthorizedException;
 import com.focusgrow.backend.user.User;
@@ -30,11 +31,14 @@ public class MessageService {
     private final MessageRepository messages;
     private final UserRepository users;
     private final Clock clock;
+    private final BannedWordFilter bannedWordFilter;
 
-    public MessageService(MessageRepository messages, UserRepository users, Clock clock) {
+    public MessageService(MessageRepository messages, UserRepository users, Clock clock,
+                          BannedWordFilter bannedWordFilter) {
         this.messages = messages;
         this.users = users;
         this.clock = clock;
+        this.bannedWordFilter = bannedWordFilter;
     }
 
     /** 조회 결과. hasMore가 true이면 마지막 쪽지의 ID를 beforeId로 보내 다음 쪽지를 받는다. */
@@ -74,6 +78,9 @@ public class MessageService {
         }
         if (text.codePointCount(0, text.length()) > MAX_CONTENT_LENGTH) {
             throw new IllegalArgumentException("쪽지는 " + MAX_CONTENT_LENGTH + "자 이하여야 합니다.");
+        }
+        if (bannedWordFilter.containsBannedText(text)) {
+            throw new IllegalArgumentException("사용할 수 없는 단어가 포함되어 있어요. 다른 표현으로 바꿔 주세요.");
         }
         return messages.save(new Message(user, user.getGrade(), text, LocalDateTime.now(clock)));
     }

@@ -137,7 +137,7 @@
                 const [g, days] = await Promise.all([FG().goalApi.get(row.goalId), FG().goalApi.getSchedules(row.goalId)]);
                 if (!Array.isArray(days)) throw new Error("일정 응답 형식 오류");
                 const parts = String(g.title || row.title || "").split(" · ");
-                const subject = parts.length > 1 ? parts.shift() : labels[g.subjectId] || "학습";
+                const subject = grade === "ADULT" ? "" : parts.length > 1 ? parts.shift() : labels[g.subjectId] || "학습";
                 return {id:g.goalId ?? row.goalId, grade, category:g.description || row.description || "학습", categoryId:g.categoryId || row.categoryId, startDate:g.startDate, endDate:g.endDate, excludedDates:g.excludedDates || [], goals:[{subject,name:parts.join(" · "),amount:g.totalAmount,unit:g.unit,dailyPlans:days.map(d=>({date:d.date,amount:d.amount,completed:Boolean(d.completed),scheduleId:d.scheduleId}))}]};
             }));
             if (run !== generation || token !== account()) return;
@@ -161,9 +161,9 @@
         }
         if (original && plan.goals.length !== 1) throw new Error("기존 목표의 개수는 수정할 수 없습니다.");
         const bodies = await Promise.all(plan.goals.map(async g => {
-            const body = {title:`${g.subject} · ${g.name}`,startDate:plan.startDate,endDate:plan.endDate,totalAmount:g.amount,unit:g.unit,excludedDates:plan.excludedDates};
+            const body = {title:plan.grade === "ADULT" ? g.name : `${g.subject} · ${g.name}`,startDate:plan.startDate,endDate:plan.endDate,totalAmount:g.amount,unit:g.unit,excludedDates:plan.excludedDates};
             if(plan.grade === "CHILD") body.subjectId=Object.keys(labels).find(k=>labels[k]===g.subject) || await hash(g.subject);
-            if(plan.grade === "ADULT") Object.assign(body,{categoryId:await hash(plan.category),description:plan.category,subjectId:await hash(g.subject)});
+            if(plan.grade === "ADULT") Object.assign(body,{categoryId:await hash(plan.category),description:plan.category});
             return body;
         }));
         if (original) await FG().goalApi.update(original.id,bodies[0]);
@@ -365,9 +365,8 @@
                     form.querySelectorAll(".adult-goal-item")
                 ).map(item => ({
 
-                    subject: item.querySelector(
-                        ".adult-goal-subject"
-                    ).value.trim(),
+                    // 성인은 카테고리 아래에 학습 목표만 둔다(과목 입력 없음)
+                    subject: "",
 
                     name: item.querySelector(
                         ".adult-goal-name"
@@ -831,7 +830,7 @@
 
                     if (inputGoals.some(goal =>
 
-                        !goal.subject ||
+                        (grade !== "ADULT" && !goal.subject) ||
                         !goal.name ||
                         !Number.isSafeInteger(goal.amount) ||
                         goal.amount <= 0
@@ -1002,10 +1001,6 @@
                 );
 
                 plan.goals.forEach((goal, index) => {
-
-                    items[index].querySelector(
-                        ".adult-goal-subject"
-                    ).value = goal.subject;
 
                     items[index].querySelector(
                         ".adult-goal-name"
@@ -1245,7 +1240,7 @@
 
                         h("div", { key: index },
 
-                            `${goal.subject || "과목"} · ` +
+                            (grade === "ADULT" ? "" : `${goal.subject || "과목"} · `) +
 
                             `${goal.name || "학습"} ` +
 
@@ -1313,7 +1308,7 @@
 
                     h("p", { key: index },
 
-                        `${goal.subject} · ${goal.name}` +
+                        (goal.subject ? `${goal.subject} · ${goal.name}` : goal.name) +
 
                         ` — ${goal.amount}${goal.unit}`
 
@@ -1381,7 +1376,7 @@
                     excludedDates,
 
                     onToggleDate: toggleDate,
-                    bounds: { min: find("StartDate").min || "", max: find("StartDate").max || find("EndDate").max || "" },
+                    bounds: { min: find("StartDate").min || FG().getStudyDateKey(), max: find("StartDate").max || find("EndDate").max || "" },
                     onSelectRange: next => {
                         find("StartDate").value = next.startDate;
                         find("EndDate").value = next.endDate;
