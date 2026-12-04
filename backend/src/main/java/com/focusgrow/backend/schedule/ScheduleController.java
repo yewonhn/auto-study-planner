@@ -1,5 +1,6 @@
 package com.focusgrow.backend.schedule;
 import com.focusgrow.backend.common.AuthUserId;
+import com.focusgrow.backend.common.StudyDate;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.*;
 import java.time.*;
@@ -11,7 +12,8 @@ public class ScheduleController {
  public ScheduleController(ScheduleService service,Clock clock){this.service=service;this.clock=clock;}
  @GetMapping("/today")
  public TodayResponse today(@Parameter(hidden = true) @AuthUserId Long userId){
-  return new TodayResponse(LocalDate.now(clock),service.today(userId).stream().map(Item::new).toList());
+  LocalDate date=StudyDate.today(clock);
+  return new TodayResponse(date,service.onDate(userId,date).stream().map(Item::new).toList());
  }
  @GetMapping("/goal/{goalId}")
  public List<GoalScheduleItem> forGoal(@Parameter(hidden = true) @AuthUserId Long userId, @PathVariable Long goalId) {

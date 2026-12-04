@@ -117,6 +117,11 @@
     };
 
     // 오늘 날짜 표시
+    FG.getStudyDateKey = function (date = new Date()) {
+        // 서울은 UTC+9이므로 UTC에 5시간을 더하면 오전 4시에 날짜가 바뀐다.
+        return new Date(date.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    };
+
     FG.updateTodayDate = function () {
 
         const todayDate = FG.$("todayDate");

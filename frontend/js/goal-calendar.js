@@ -70,14 +70,16 @@ const FocusGrowGoalCalendar = (() => {
         const unit = byId("goalUnit").value;
         const base = Math.floor(total / count);
         const extra = total % count;
+        const extraStart = count - extra;
         byId("dailyAmount").textContent = `하루 평균 ${Number((total / count).toFixed(2))}${unit}`;
-        const rows = available.slice(0, Math.min(count, total)).map((date, index) => {
+        const firstAllocatedDay = base === 0 ? extraStart : 0;
+        const rows = available.slice(firstAllocatedDay).map((date, index) => {
             const row = document.createElement("div");
             row.className = "daily-plan-item";
             const day = document.createElement("span");
             day.textContent = date;
             const amount = document.createElement("strong");
-            amount.textContent = `${base + Number(index < extra)}${unit}`;
+            amount.textContent = `${base + Number(index + firstAllocatedDay >= extraStart)}${unit}`;
             row.append(day, amount);
             return row;
         });

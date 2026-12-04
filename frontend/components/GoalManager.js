@@ -117,6 +117,22 @@
         try {
             const list = await FG().goalApi.getAll();
             if (!Array.isArray(list)) throw new Error("목표 목록 응답 형식 오류");
+            if (run !== generation || token !== account()) return;
+            const completedGoals = list.filter(goal => goal.status === "COMPLETED");
+            if (completedGoals.length && typeof window.unlockNextReward === "function") {
+                try {
+                    const app = FG();
+                    const userId = app.getRoomRewardUserId?.() ?? (await app.apiRequest("/users/me"))?.userId;
+                    if (run !== generation || token !== account()) return;
+                    if (userId != null) {
+                        for (const goal of completedGoals) {
+                            window.unlockNextReward(userId, goal.goalId);
+                        }
+                    }
+                } catch (error) {
+                    console.error("[FocusGrow] 공부방 보상 확인 실패:", error);
+                }
+            }
             const result = await Promise.all(list.map(async row => {
                 const [g, days] = await Promise.all([FG().goalApi.get(row.goalId), FG().goalApi.getSchedules(row.goalId)]);
                 if (!Array.isArray(days)) throw new Error("일정 응답 형식 오류");
@@ -202,12 +218,13 @@
         const base = Math.floor(total / dates.length);
 
         const remainder = total % dates.length;
+        const extraStart = dates.length - remainder;
 
         return dates.map((date, index) => ({
 
             date: date,
 
-            amount: base + (index < remainder ? 1 : 0),
+            amount: base + (index >= extraStart ? 1 : 0),
 
             completed: false
 
@@ -301,7 +318,7 @@
 
     function GoalManager({ grade, prefix }) {
 
-        const today = dateKey(new Date());
+        const today = FG().getStudyDateKey();
 
         const [startDate, setStartDate] = useState("");
 
@@ -772,7 +789,6 @@
             syncForm();
 
         }
-
 
         // ========================================
         // 학습 계획 저장

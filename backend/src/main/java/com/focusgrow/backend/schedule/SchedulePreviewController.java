@@ -1,6 +1,7 @@
 package com.focusgrow.backend.schedule;
 
 import com.focusgrow.backend.common.AuthUserId;
+import com.focusgrow.backend.common.StudyDate;
 import com.focusgrow.backend.goal.Goal;
 import com.focusgrow.backend.goal.GoalService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -58,7 +59,7 @@ public class SchedulePreviewController {
             throw new IllegalArgumentException("목표의 시작일과 마감일을 확인해 주세요.");
         }
 
-        LocalDate today = LocalDate.now(clock);
+        LocalDate today = StudyDate.today(clock);
         LocalDate start = goal.getStartDate().isBefore(today) ? today : goal.getStartDate();
         if (start.isAfter(goal.getEndDate())) {
             throw conflict("마감일이 지났습니다. 목표 기간을 수정해 주세요.");

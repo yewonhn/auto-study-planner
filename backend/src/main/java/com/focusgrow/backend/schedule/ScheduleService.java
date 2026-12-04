@@ -18,7 +18,7 @@ public class ScheduleService {
   this.schedules=schedules;this.records=records;this.goals=goals;this.clock=clock;
  }
  public void generate(Goal goal){
-  if (goal.getEndDate().isBefore(LocalDate.now(clock))) {
+  if (goal.getEndDate().isBefore(StudyDate.today(clock))) {
    throw new IllegalArgumentException("마감일이 지난 목표의 일정은 생성할 수 없습니다.");
   }
   ScheduleCalculator.Plan plan;
@@ -41,7 +41,7 @@ public class ScheduleService {
   if(!Collections.disjoint(completedDates,goal.getExcludedDates()))
    throw new ConflictException("완료한 일정의 날짜는 제외할 수 없습니다.");
   completedDates.addAll(goal.getExcludedDates());
-  LocalDate today=LocalDate.now(clock);
+  LocalDate today=StudyDate.today(clock);
   LocalDate start=goal.getStartDate().isAfter(today)?goal.getStartDate():today;
   ScheduleCalculator.Plan plan;
   if(done==goal.getTotalAmount())plan=new ScheduleCalculator.Plan(0,0,List.of());
@@ -88,7 +88,9 @@ public class ScheduleService {
   }
  }
  @Transactional(readOnly=true)
- public List<Schedule> today(Long userId){return schedules.findToday(userId,LocalDate.now(clock));}
+ public List<Schedule> today(Long userId){return onDate(userId,StudyDate.today(clock));}
+ @Transactional(readOnly=true)
+ public List<Schedule> onDate(Long userId,LocalDate date){return schedules.findToday(userId,date);}
  @Transactional(readOnly=true)
  public List<Schedule> forGoal(Long userId, Long goalId) {
   if (goals.findByGoalIdAndUser_UserId(goalId, userId).isEmpty()) {
@@ -110,7 +112,7 @@ public class ScheduleService {
   Schedule schedule=schedules.findLockedById(scheduleId).orElseThrow(()->new NotFoundException("일정을 찾을 수 없습니다."));
   if(schedule.isCompleted())throw new ConflictException("이미 완료된 일정입니다.");
   if(!"IN_PROGRESS".equals(goal.getStatus()))throw new ConflictException("진행 중인 목표만 완료할 수 있습니다.");
-  if(schedule.getDate().isAfter(LocalDate.now(clock)))throw new ConflictException("미래 일정은 완료할 수 없습니다.");
+  if(schedule.getDate().isAfter(StudyDate.today(clock)))throw new ConflictException("미래 일정은 완료할 수 없습니다.");
   LocalDateTime now=LocalDateTime.now(clock);
   schedule.complete(now);records.save(new StudyRecord(schedule,now,studyTime));schedules.flush();
   if(schedules.findByGoal_GoalIdOrderByDateAsc(goalId).stream().allMatch(Schedule::isCompleted))
