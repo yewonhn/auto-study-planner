@@ -302,9 +302,9 @@ class StudySessionApiTest {
 
     @Test
     void listIsPagedWithACursor() throws Exception {
-        String a = accountAtGrade(47, "가");
-        String b = accountAtGrade(60, "나");
-        String c = accountAtGrade(100, "다");
+        String a = accountAtGrade(47, "가나");
+        String b = accountAtGrade(60, "나다");
+        String c = accountAtGrade(100, "다라");
         Set<String> started = new HashSet<>(List.of(start(a, "1"), start(b, "2"), start(c, "3")));
 
         String firstBody = http.perform(get(BASE + "/live?limit=2").header("Authorization", a))
