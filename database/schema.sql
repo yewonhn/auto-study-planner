@@ -290,6 +290,40 @@ CREATE TABLE IF NOT EXISTS `post_report` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
+-- 10. 친구
+-- 친구 관계 (두 사용자 사이에 한 건. 수락 전 PENDING, 수락 후 ACCEPTED)
+CREATE TABLE IF NOT EXISTS `friendship` (
+    friendship_id BIGINT NOT NULL AUTO_INCREMENT,
+    requester_user_id BIGINT NOT NULL,
+    addressee_user_id BIGINT NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    created_at DATETIME NOT NULL,
+    accepted_at DATETIME NULL,
+
+    PRIMARY KEY (friendship_id),
+    UNIQUE KEY uk_friendship_pair (requester_user_id, addressee_user_id),
+    KEY idx_friendship_addressee (addressee_user_id, status),
+
+    CONSTRAINT fk_friendship_requester
+        FOREIGN KEY (requester_user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_friendship_addressee
+        FOREIGN KEY (addressee_user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_friendship_status
+        CHECK (status IN ('PENDING', 'ACCEPTED')),
+
+    CONSTRAINT chk_friendship_not_self
+        CHECK (requester_user_id <> addressee_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
 -- 테이블 목록 확인
 SHOW TABLES;
 SQL

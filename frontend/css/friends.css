@@ -1,0 +1,253 @@
+/* ========================================
+   친구 (사이드 버튼 + 패널)
+   하단 메뉴 위쪽 오른쪽에 떠 있고, 앱 폭(430px) 안에 맞춘다.
+======================================== */
+
+.friend-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 150;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+
+    width: 100%;
+    max-width: var(--app-max-width, 430px);
+    padding: 0 12px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.friend-dock[hidden] {
+    display: none;
+}
+
+.friend-open-btn,
+.friend-panel {
+    pointer-events: auto;
+}
+
+.friend-open-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 6px 10px;
+    border: 3px solid var(--border-dark, #493449);
+    background: var(--bg-card, #FFF4FA);
+    color: var(--text-main, #493449);
+    box-shadow: 3px 3px 0 var(--border-dark, #493449);
+
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.friend-open-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--border-dark, #493449);
+}
+
+.friend-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 18px;
+    padding: 0 4px;
+    border: 2px solid var(--border-dark, #493449);
+    background: #F7B6D2;
+    color: var(--text-main, #493449);
+    font-size: 0.7rem;
+    line-height: 14px;
+    text-align: center;
+}
+
+.friend-badge[hidden] {
+    display: none;
+}
+
+.friend-panel {
+    width: min(100%, 340px);
+    max-height: 60vh;
+    display: flex;
+    flex-direction: column;
+
+    border: 3px solid var(--border-dark, #493449);
+    background: var(--bg-card, #FFF4FA);
+    box-shadow: 4px 4px 0 var(--border-dark, #493449);
+}
+
+.friend-panel[hidden] {
+    display: none;
+}
+
+.friend-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: #C4A7E0;
+    border-bottom: 3px solid var(--border-dark, #493449);
+}
+
+.friend-title {
+    font-family: "Press Start 2P", monospace;
+    font-size: 0.6rem;
+    color: var(--border-dark, #493449);
+}
+
+.friend-close {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border-dark, #493449);
+    background: #fff;
+    color: var(--border-dark, #493449);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.friend-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 2px solid var(--border-color, #C6A9D2);
+}
+
+.friend-tab {
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted, #795C79);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.friend-tab.is-active {
+    background: #E9DCF6;
+    color: var(--text-main, #493449);
+    font-weight: 700;
+}
+
+.friend-body {
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.friend-subtitle {
+    margin: 8px 0 4px;
+    font-size: 0.8rem;
+    color: var(--text-muted, #795C79);
+}
+
+.friend-subtitle:first-child {
+    margin-top: 0;
+}
+
+.friend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.friend-person {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 2px solid var(--border-color, #C6A9D2);
+    background: #fff;
+}
+
+.friend-person-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    min-width: 0;
+}
+
+.friend-name {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.friend-grade {
+    padding: 0 6px;
+    border: 1px solid var(--border-dark, #493449);
+    background: #CBE3F7;
+    font-size: 0.7rem;
+}
+
+.friend-login {
+    font-size: 0.75rem;
+    color: var(--text-muted, #795C79);
+    overflow-wrap: anywhere;
+}
+
+.friend-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.friend-btn {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border: 2px solid var(--border-dark, #493449);
+    background: #F7B6D2;
+    color: var(--text-main, #493449);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.friend-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.friend-btn-danger {
+    background: #fff;
+}
+
+.friend-relation {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--text-muted, #795C79);
+}
+
+.friend-empty {
+    margin: 4px 0;
+    font-size: 0.8rem;
+    color: var(--text-muted, #795C79);
+}
+
+.friend-add {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.friend-search {
+    display: flex;
+    gap: 6px;
+}
+
+.friend-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 2px solid var(--border-input, #9878A5);
+    background: var(--bg-input, #FFFAFD);
+    color: var(--text-main, #493449);
+    font: inherit;
+    font-size: 0.85rem;
+}
