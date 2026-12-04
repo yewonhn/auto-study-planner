@@ -133,6 +133,17 @@ public class FriendService {
                 .toList();
     }
 
+    /** 친구 관계(friendshipId)에서 내 상대방의 userId. 수락된 친구 사이일 때만 허용한다. */
+    @Transactional(readOnly = true)
+    public Long friendUserIdOf(Long userId, Long friendshipId) {
+        requireUser(userId);
+        Friendship f = requireFriendship(friendshipId);
+        if (!f.involves(userId) || f.getStatus() != Friendship.Status.ACCEPTED) {
+            throw new ForbiddenException("친구끼리만 볼 수 있어요.");
+        }
+        return f.otherOf(userId).getUserId();
+    }
+
     /** 두 사람이 서로 친구인지(같이하자 등 다른 기능에서 사용). */
     @Transactional(readOnly = true)
     public boolean areFriends(Long a, Long b) {

@@ -1,7 +1,7 @@
 // ========================================
 // FocusGrow 친구
 // 하단 메뉴 위쪽 오른쪽에 작은 "친구" 버튼을 띄우고, 누르면 패널이 열린다.
-//  - 친구: 내 친구 목록, 끊기
+//  - 친구: 내 친구 목록, 친구의 목표 보기(같이하자), 끊기
 //  - 요청: 받은 요청(수락/거절), 보낸 요청(취소)
 //  - 추가: 아이디로 검색해서 친구 요청 보내기
 // 로그인했고 하단 메뉴가 보이는 화면에서만 버튼이 보인다.
@@ -24,6 +24,7 @@
         received: [],
         sent: [],
         result: null,
+        view: null, // 친구의 목표 보기 화면: { friend, goals }
         busy: false
     };
     let dock, openBtn, badge, panel, body, pollTimer;
@@ -121,13 +122,75 @@
         }
         state.friends.forEach(item => {
             const row = person(item);
-            row.append(button("끊기", "friend-btn friend-btn-danger", async () => {
-                const ok = await FG.confirmAction?.({
-                    message: `${item.characterNickname || item.loginId}님과 친구를 끊을까요?`,
-                    confirmText: "끊기", cancelText: "취소"
-                });
-                if (ok) run(() => api("/" + item.friendshipId, { method: "DELETE" }), "친구를 끊었어요.");
-            }));
+            const actions = el("div", "friend-actions");
+            actions.append(
+                button("목표", "friend-btn", () => openGoals(item)),
+                button("끊기", "friend-btn friend-btn-danger", async () => {
+                    const ok = await FG.confirmAction?.({
+                        message: `${item.characterNickname || item.loginId}님과 친구를 끊을까요?`,
+                        confirmText: "끊기", cancelText: "취소"
+                    });
+                    if (ok) run(() => api("/" + item.friendshipId, { method: "DELETE" }), "친구를 끊었어요.");
+                }));
+            row.append(actions);
+            wrap.append(row);
+        });
+        return wrap;
+    }
+
+    // ---------- 같이하자: 친구의 목표 보기 ----------
+    function shortDate(value) {
+        const [, month, day] = String(value || "").split("-");
+        return month && day ? `${Number(month)}/${Number(day)}` : "";
+    }
+
+    async function openGoals(friend) {
+        if (state.busy) return;
+        state.busy = true;
+        try {
+            const result = await api(`/${friend.friendshipId}/goals`);
+            state.view = { friend, goals: result?.items || [] };
+        } catch (error) {
+            toast(error?.message || "친구의 목표를 불러오지 못했어요.", "error");
+        } finally {
+            state.busy = false;
+            render();
+        }
+    }
+
+    async function joinGoal(friend, goal) {
+        const ok = await FG.confirmAction?.({
+            message: `'${goal.title}' 목표를 내 일정으로 가져올까요?`,
+            description: "마감일은 같고, 친구가 아직 하지 않은 분량만 가져와요.",
+            confirmText: "같이하자", cancelText: "취소"
+        });
+        if (!ok) return;
+        run(async () => {
+            await api(`/${friend.friendshipId}/goals/${goal.goalId}/join`, { method: "POST" });
+            // 목표 설정/홈 화면이 새 목표를 바로 보여 주도록 목록을 새로 불러온다.
+            await window.FocusGrowGoalManager?.refreshServer?.();
+            window.dispatchEvent(new Event("focusgrow:plans-changed"));
+        }, "내 목표에 추가했어요! 목표 설정에서 확인해 보세요.");
+    }
+
+    function renderGoals() {
+        const { friend, goals } = state.view;
+        const wrap = el("div", "friend-list");
+        wrap.append(button("← 친구 목록", "friend-btn friend-back", () => { state.view = null; render(); }));
+        wrap.append(el("h4", "friend-subtitle", `${friend.characterNickname || friend.loginId}님의 목표`));
+        if (!goals.length) {
+            wrap.append(emptyText("진행 중인 목표가 없어요."));
+            return wrap;
+        }
+        goals.forEach(goal => {
+            const row = el("div", "friend-person");
+            const info = el("div", "friend-person-info friend-goal-info");
+            info.append(
+                el("strong", "friend-name", goal.title),
+                el("span", "friend-login",
+                    `${shortDate(goal.startDate)} ~ ${shortDate(goal.endDate)} · ` +
+                    `${goal.completedAmount}/${goal.totalAmount}${goal.unit} (${goal.progress}%)`));
+            row.append(info, button("같이하자", "friend-btn", () => joinGoal(friend, goal)));
             wrap.append(row);
         });
         return wrap;
@@ -227,7 +290,7 @@
             }
         });
         body.replaceChildren(
-            state.tab === "friends" ? renderFriends()
+            state.tab === "friends" ? (state.view ? renderGoals() : renderFriends())
                 : state.tab === "requests" ? renderRequests()
                     : renderAdd());
     }
@@ -241,6 +304,7 @@
     }
 
     function closePanel() {
+        state.view = null;
         panel.hidden = true;
         openBtn.setAttribute("aria-expanded", "false");
     }
@@ -272,7 +336,7 @@
         const tabs = el("div", "friend-tabs");
         tabs.setAttribute("role", "tablist");
         [["friends", "친구"], ["requests", "요청"], ["add", "추가"]].forEach(([key, label]) => {
-            const tab = button(label, "friend-tab", () => { state.tab = key; render(); });
+            const tab = button(label, "friend-tab", () => { state.tab = key; state.view = null; render(); });
             tab.dataset.tab = key;
             tab.setAttribute("role", "tab");
             tabs.append(tab);
@@ -295,7 +359,7 @@
             pollTimer = pollTimer || setInterval(() => { if (!dock.hidden) refresh(); }, 60000);
         } else {
             closePanel();
-            Object.assign(state, { friends: [], received: [], sent: [], result: null, searchText: "" });
+            Object.assign(state, { friends: [], received: [], sent: [], result: null, view: null, searchText: "" });
             updateBadge();
         }
     }

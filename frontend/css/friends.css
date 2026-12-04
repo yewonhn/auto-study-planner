@@ -255,3 +255,14 @@
     font: inherit;
     font-size: 0.85rem;
 }
+
+.friend-back {
+    align-self: flex-start;
+    background: #fff;
+}
+
+.friend-goal-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
