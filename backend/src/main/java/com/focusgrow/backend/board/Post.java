@@ -47,6 +47,10 @@ public class Post {
     /** 한 번도 고치지 않았으면 null. */
     private LocalDateTime updatedAt;
 
+    /** 신고가 쌓여 숨겨진 글이면 true. 목록과 상세에서 보이지 않는다. */
+    @Column(nullable = false)
+    private boolean hidden;
+
     public Post(User user, User.Grade boardGrade, PostCategory category,
                 String title, String content, LocalDateTime createdAt) {
         this.user = user;
@@ -55,6 +59,10 @@ public class Post {
         this.title = title;
         this.content = content;
         this.createdAt = createdAt;
+    }
+
+    void hide() {
+        this.hidden = true;
     }
 
     void edit(String title, String content, LocalDateTime now) {

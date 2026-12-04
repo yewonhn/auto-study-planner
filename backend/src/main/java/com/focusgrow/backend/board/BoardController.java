@@ -98,6 +98,34 @@ public class BoardController {
         service.deleteComment(userId, postId, commentId);
     }
 
+    /** 글 신고. reason: ABUSE(욕설·비방), SEXUAL(선정적), SPAM(도배·광고), OTHER. 3번 쌓이면 hidden=true. */
+    @PostMapping("/{postId}/report")
+    public ReportResponse reportPost(
+            @Parameter(hidden = true) @AuthUserId Long userId,
+            @PathVariable Long postId,
+            @RequestBody ReportRequest request
+    ) {
+        return ReportResponse.of(service.reportPost(userId, postId, request.reason()));
+    }
+
+    @PostMapping("/{postId}/comments/{commentId}/report")
+    public ReportResponse reportComment(
+            @Parameter(hidden = true) @AuthUserId Long userId,
+            @PathVariable Long postId,
+            @PathVariable Long commentId,
+            @RequestBody ReportRequest request
+    ) {
+        return ReportResponse.of(service.reportComment(userId, postId, commentId, request.reason()));
+    }
+
+    public record ReportRequest(PostReport.Reason reason) {}
+
+    public record ReportResponse(boolean reported, boolean hidden) {
+        static ReportResponse of(BoardService.ReportResult result) {
+            return new ReportResponse(true, result.hidden());
+        }
+    }
+
     public record PostWriteRequest(User.Grade boardGrade, PostCategory category, String title, String content) {}
 
     public record PostEditRequest(String title, String content) {}
