@@ -48,32 +48,45 @@
 
         const token = ownerToken;
         const id = ++requestId;
-        try {
-            const [characterData, recordData, userId] = await Promise.all([
-                FG.apiRequest("/character"),
-                FG.apiRequest("/records"),
-                getRoomUserId()
-            ]);
-            if (id !== requestId || token !== FG.getAccessToken() || !FG.state.isLoggedIn) return;
-
-            // 첫 조회(로그인/새로고침)는 알림 없이 현재 레벨을 복원한다.
-            const previousLevel = character == null ? null : Number(character.level);
-            character = characterData;
-            summary = recordData;
-            roomUserId = userId;
-
-            FG.updateExperience(false);
-            const currentLevel = FG.growthState.level;
-            if (Number.isFinite(previousLevel) && previousLevel >= 1 && currentLevel > previousLevel) {
-                FG.showLevelUpModal?.(currentLevel, []);
+        // 각 조회는 독립적으로 처리한다. 기록 API 장애가 레벨 조회를 막지 않는다.
+        const current = () => id === requestId && token === FG.getAccessToken() && FG.state.isLoggedIn;
+        const characterTask = (async () => {
+            try {
+                const data = await FG.apiRequest("/character");
+                if (!current()) return;
+                if (!Number.isInteger(data?.level) || data.level < 1 ||
+                    !Number.isInteger(data?.experience) || data.experience < 0) {
+                    throw new Error("캐릭터 성장 응답 형식 오류");
+                }
+                const previousLevel = character?.level;
+                character = data;
+                FG.updateExperience(false);
+                if (Number.isInteger(previousLevel) && data.level > previousLevel) {
+                    FG.showLevelUpModal?.(data.level, []);
+                }
+            } catch (error) {
+                if (current()) console.error("캐릭터 성장 정보 조회 실패:", error);
             }
-
-            FG.renderStudyRecords();
-            FG.updateMyPage();
-            window.dispatchEvent(new Event("focusgrow:records-changed"));
-        } catch (error) {
-            console.error("서버 학습 정보 조회 실패:", error);
-        }
+        })();
+        const recordsTask = (async () => {
+            try {
+                const data = await FG.apiRequest("/records");
+                if (!current()) return;
+                summary = data;
+                FG.renderStudyRecords?.();
+                FG.renderProfileStats?.();
+                window.dispatchEvent(new Event("focusgrow:records-changed"));
+            } catch (error) {
+                if (current()) console.error("학습 기록 조회 실패:", error);
+            }
+        })();
+        const roomTask = (async () => {
+            const userId = await getRoomUserId();
+            if (!current()) return;
+            roomUserId = userId;
+            FG.updateRoomItems?.();
+        })();
+        await Promise.allSettled([characterTask, recordsTask, roomTask]);
     };
 
     FG.initServerStats = function () {
@@ -86,6 +99,7 @@
             const totalExp = Number(character?.experience) || 0;
             const level = Number(character?.level) || 1;
             FG.growthState = {
+                available: character != null,
                 completedCount: FG.getCompletedGoalCount(),
                 taskExp: 0,
                 studyExp: totalExp,

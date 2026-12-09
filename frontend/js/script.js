@@ -32,17 +32,17 @@
     "js/auth.js",
     "js/assessment.js",
     "js/onboarding.js",
-    "js/room-rewards.js", // 신규 추가
-    "js/growth.js",
+    "js/room-rewards.js?v=3", // 신규 추가
+    "js/growth.js?v=3",
     "js/timer.js?v=2",
     "js/records.js",
-    "js/mypage.js",
+    "js/mypage.js?v=3",
     "js/board.js",
     "js/friends.js",
     "js/files.js",
     "js/study-docs.js",
     "js/ranking.js",
-    "js/server-stats.js"
+    "js/server-stats.js?v=3"
 
 ];
 
