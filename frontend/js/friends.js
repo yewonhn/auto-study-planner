@@ -340,6 +340,8 @@
 
     // ---------- 열기/닫기 ----------
     function openPanel() {
+        // 자료함 패널과 겹치지 않게 자료함은 닫는다.
+        document.querySelector(".file-dock .friend-close")?.click();
         panel.hidden = false;
         openBtn.setAttribute("aria-expanded", "true");
         render();

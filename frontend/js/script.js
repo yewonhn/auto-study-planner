@@ -39,6 +39,7 @@
     "js/mypage.js",
     "js/board.js",
     "js/friends.js",
+    "js/files.js",
     "js/ranking.js",
     "js/server-stats.js"
 

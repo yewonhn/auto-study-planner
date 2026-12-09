@@ -321,6 +321,36 @@ CREATE TABLE IF NOT EXISTS `friendship` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
+-- ====================================
+-- 11. 사용자 파일 (자료함 / 인증 사진). 파일 내용은 서버 폴더 또는 S3에 있다.
+-- ====================================
+CREATE TABLE IF NOT EXISTS `user_file` (
+    file_id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    content_type VARCHAR(100) NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    storage_key VARCHAR(255) NOT NULL,
+    schedule_id BIGINT NULL,
+    created_at DATETIME NOT NULL,
+
+    PRIMARY KEY (file_id),
+    UNIQUE KEY uk_user_file_storage_key (storage_key),
+    KEY idx_user_file_user_kind (user_id, kind),
+    KEY idx_user_file_schedule (user_id, schedule_id),
+
+    CONSTRAINT fk_user_file_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_user_file_kind
+        CHECK (kind IN ('MATERIAL', 'PROOF'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
 -- 테이블 목록 확인
 SHOW TABLES;
 SQL
