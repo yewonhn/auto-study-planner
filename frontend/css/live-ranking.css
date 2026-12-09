@@ -972,3 +972,43 @@
 .live-friends-dot { width: 8px; height: 8px; flex: 0 0 8px; background: var(--color-primary); border: 1px solid var(--border-dark); }
 .live-friends-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .live-friends-duration { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); font-variant-numeric: tabular-nums; }
+/* 친구 닉네임 및 계급 */
+.live-friends-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.live-friends-info .live-friends-name {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.live-friends-grade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    border: 1px solid #796680;
+    border-radius: 0;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #493449;
+    background: #eee9f1;
+}
+
+.live-friends-grade[data-grade="BABY"] {
+    background: #f6d5e5;
+}
+
+.live-friends-grade[data-grade="CHILD"] {
+    background: #e2d2f3;
+}
+
+.live-friends-grade[data-grade="ADULT"] {
+    background: #d6e2f8;
+}
