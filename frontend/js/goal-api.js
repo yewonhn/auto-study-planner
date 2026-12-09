@@ -53,6 +53,14 @@
             });
         },
 
+        // 자연어 학습 목표 AI 분석 (DB 저장 없음)
+        analyzeWithAI(prompt, grade) {
+            return FG.apiRequest("/ai/goals/analyze", {
+                method: "POST",
+                body: { prompt, grade }
+            });
+        },
+
         // 오늘의 학습 일정
         getToday() {
             return FG.apiRequest("/schedules/today");

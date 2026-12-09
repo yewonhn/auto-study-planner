@@ -66,6 +66,35 @@
     <!-- 어린이 전용 학습 계획 입력 -->
     <form id="childGoalForm">
 
+        <!-- AI 자연어 학습 목표 분석 -->
+        <section class="ai-goal-assistant">
+            <div class="ai-goal-heading">
+                <strong>✨ AI 학습 목표 도우미</strong>
+                <span>원하는 공부 계획을 문장으로 입력해 보세요.</span>
+            </div>
+
+            <textarea
+                id="childAiPrompt"
+                rows="3"
+                maxlength="2000"
+                placeholder="예: 다음 달 말까지 한국사 인강 20강을 듣고 싶어요. 주말은 공부하지 않을래요."
+            ></textarea>
+
+            <button
+                type="button"
+                id="childAiAnalyzeBtn"
+                class="ai-goal-button"
+            >AI로 학습 계획 분석하기</button>
+
+            <p
+                id="childAiStatus"
+                class="ai-goal-status"
+                role="status"
+                aria-live="polite"
+            ></p>
+        </section>
+
+
         <!-- 과목 직접 입력 -->
         <div class="form-group">
 

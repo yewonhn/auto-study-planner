@@ -646,6 +646,210 @@
         }, []);
 
 
+
+        // ========================================
+        // AI 자연어 학습 목표 분석
+        // 분석 결과는 입력란에만 반영하며 저장하지 않는다.
+        // ========================================
+        useEffect(() => {
+
+            const button = find("AiAnalyzeBtn");
+            const promptInput = find("AiPrompt");
+            const status = find("AiStatus");
+
+            if (!button || !promptInput || !status) return;
+
+            async function handleAiAnalyze() {
+
+                const prompt = promptInput.value.trim();
+
+                if (!prompt) {
+                    status.textContent = "학습 계획을 문장으로 입력해 주세요.";
+                    status.dataset.type = "error";
+                    promptInput.focus();
+                    return;
+                }
+
+                button.disabled = true;
+                status.textContent = "AI가 학습 계획을 분석하고 있습니다...";
+                status.dataset.type = "loading";
+
+                try {
+
+                    const response = await FG().goalApi.analyzeWithAI(
+                        prompt,
+                        grade
+                    );
+
+                    if (!response || typeof response !== "object") {
+                        throw new Error("AI 응답 형식이 올바르지 않습니다.");
+                    }
+
+                    const responseGoals = Array.isArray(response.goals)
+                        ? response.goals
+                        : [];
+
+                    // 성인: 카테고리 및 여러 학습 목표
+                    if (grade === "ADULT") {
+
+                        if (response.category) {
+                            find("Category").value = response.category;
+                        }
+
+                        if (responseGoals.length > 0) {
+
+                            const container = find("GoalItems");
+
+                            let items = Array.from(
+                                container.querySelectorAll(".adult-goal-item")
+                            );
+
+                            // 기존 입력 행을 하나만 남긴다.
+                            items.slice(1).forEach(item => item.remove());
+
+                            // 분석된 목표 수만큼 입력 행 추가
+                            for (let i = 1; i < responseGoals.length; i++) {
+                                addAdultGoal();
+                            }
+
+                            items = Array.from(
+                                container.querySelectorAll(".adult-goal-item")
+                            );
+
+                            responseGoals.forEach((goal, index) => {
+
+                                const item = items[index];
+                                if (!item) return;
+
+                                const name = item.querySelector(".adult-goal-name");
+                                const amount = item.querySelector(".adult-goal-amount");
+                                const unit = item.querySelector(".adult-goal-unit");
+
+                                if (goal.name != null) {
+                                    name.value = goal.name;
+                                }
+
+                                if (goal.amount != null) {
+                                    amount.value = goal.amount;
+                                }
+
+                                if (goal.unit) {
+                                    const exists = Array.from(unit.options)
+                                        .some(option => option.value === goal.unit);
+
+                                    if (exists) unit.value = goal.unit;
+                                }
+
+                            });
+
+                            updateRemoveButtons();
+                        }
+
+                    } else if (responseGoals.length > 0) {
+
+                        // 아기 / 어린이: 과목 및 단일 목표
+                        const goal = responseGoals[0];
+
+                        if (goal.subject != null) {
+                            find("Subject").value = goal.subject;
+                        }
+
+                        if (goal.name != null) {
+                            find("GoalName").value = goal.name;
+                        }
+
+                        if (goal.amount != null) {
+                            find("GoalAmount").value = goal.amount;
+                        }
+
+                        if (goal.unit) {
+                            const unit = find("GoalUnit");
+                            const exists = Array.from(unit.options)
+                                .some(option => option.value === goal.unit);
+
+                            if (exists) unit.value = goal.unit;
+                        }
+
+                    }
+
+                    // 분석된 날짜만 기존 입력란에 반영
+                    if (response.startDate) {
+                        find("StartDate").value = response.startDate;
+                    }
+
+                    if (response.endDate) {
+                        find("EndDate").value = response.endDate;
+                    }
+
+                    find("EndDate").min = find("StartDate").value;
+
+                    // 제외 날짜는 날짜 범위가 모두 분석된 경우 반영
+                    if (
+                        response.startDate &&
+                        response.endDate &&
+                        Array.isArray(response.excludedDates)
+                    ) {
+                        setExcludedDates(response.excludedDates);
+                    }
+
+                    // 기존 달력 및 학습 계획 미리보기 상태 동기화
+                    syncForm();
+
+                    // AI가 정상적으로 응답하면 기존 프롬프트 삭제
+                    promptInput.value = "";
+
+                    const missing = Array.isArray(response.missingFields)
+                        ? response.missingFields.filter(Boolean)
+                        : [];
+
+                    if (response.complete && missing.length === 0) {
+
+                        status.textContent =
+                            "분석이 완료되었습니다. 입력 내용을 확인한 뒤 기존 저장 버튼을 눌러 주세요.";
+
+                        status.dataset.type = "success";
+
+                    } else {
+
+                        const missingText = missing.length
+                            ? "추가로 필요한 정보: " + missing.join(", ") + ". "
+                            : "";
+
+                        const question = response.clarificationQuestion ||
+                            "빠진 정보를 직접 입력하거나 내용을 보충해 다시 분석해 주세요.";
+
+                        status.textContent = missingText + question;
+                        status.dataset.type = "warning";
+
+                    }
+
+                } catch (error) {
+
+                    console.error("[FocusGrow] AI 목표 분석 오류:", error);
+
+                    status.textContent =
+                        error.message ||
+                        "AI 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+
+                    status.dataset.type = "error";
+
+                } finally {
+
+                    button.disabled = false;
+
+                }
+
+            }
+
+            button.addEventListener("click", handleAiAnalyze);
+
+            return () => {
+                button.removeEventListener("click", handleAiAnalyze);
+            };
+
+        }, []);
+
+
         // ========================================
         // 날짜별 학습량 생성
         // ========================================

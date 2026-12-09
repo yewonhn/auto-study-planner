@@ -1680,3 +1680,94 @@
 #adultAddCategoryBtn {
     display: none !important;
 }
+
+/* ========================================
+   AI 자연어 학습 목표 도우미
+======================================== */
+.ai-goal-assistant {
+    margin: 12px 0 20px;
+    padding: 16px;
+    background: rgba(216, 197, 240, 0.35);
+    border: 2px solid #493449;
+    box-shadow: 3px 3px 0 #493449;
+}
+
+.ai-goal-assistant .ai-goal-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+    color: #493449;
+}
+
+.ai-goal-assistant .ai-goal-heading strong {
+    font-size: 15px;
+}
+
+.ai-goal-assistant .ai-goal-heading span {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ai-goal-assistant textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 82px;
+    padding: 10px;
+    resize: vertical;
+    background: #fff8fc;
+    color: #493449;
+    border: 2px solid #9A77B0;
+    border-radius: 0;
+    font: inherit;
+    font-size: 13px;
+}
+
+.ai-goal-assistant .ai-goal-button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: #8056A6;
+    color: #fff4fa;
+    border: 2px solid #493449;
+    border-radius: 0;
+    box-shadow: 2px 2px 0 #493449;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ai-goal-assistant .ai-goal-button:hover:not(:disabled) {
+    background: #9A77B0;
+}
+
+.ai-goal-assistant .ai-goal-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.ai-goal-assistant .ai-goal-status {
+    margin: 10px 0 0;
+    color: #493449;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.ai-goal-assistant .ai-goal-status:empty {
+    display: none;
+}
+
+.ai-goal-assistant .ai-goal-status[data-type="error"] {
+    color: #a32950;
+}
+
+.ai-goal-assistant .ai-goal-status[data-type="success"] {
+    color: #28613b;
+}
+
+.ai-goal-assistant .ai-goal-status[data-type="loading"] {
+    opacity: .75;
+}
+
