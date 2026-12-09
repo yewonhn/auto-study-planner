@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 파일 업로드 API. 모든 요청에 Authorization: Bearer JWT 가 필요하고, 본인 파일만 다룰 수 있다.
- *  POST   /api/files               multipart(file, kind=MATERIAL|PROOF, goalId=자료의 목표(선택), scheduleId=인증 사진의 일정(선택))
+ *  POST   /api/files               multipart(file, kind=MATERIAL, goalId=자료를 붙일 목표(선택))
  *  GET    /api/files?kind=...&goalId=...  내 파일 목록(goalId는 선택)
  *  GET    /api/files/{id}/content  파일 내용(이미지/PDF)
  *  PUT    /api/files/{id}/content  필기를 합친 PDF로 교체 저장(기존 내용 삭제)
@@ -36,10 +36,10 @@ public class FileController {
     }
 
     public record FileResponse(Long fileId, String kind, String originalName, String contentType,
-                               long sizeBytes, Long scheduleId, Long goalId, LocalDateTime createdAt) {
+                               long sizeBytes, Long goalId, LocalDateTime createdAt) {
         static FileResponse of(UserFile f) {
             return new FileResponse(f.getFileId(), f.getKind().name(), f.getOriginalName(), f.getContentType(),
-                    f.getSizeBytes(), f.getScheduleId(), f.getGoalId(), f.getCreatedAt());
+                    f.getSizeBytes(), f.getGoalId(), f.getCreatedAt());
         }
     }
 
@@ -51,13 +51,12 @@ public class FileController {
             @Parameter(hidden = true) @AuthUserId Long userId,
             @RequestParam(value = "file", required = false) MultipartFile file,
             @RequestParam String kind,
-            @RequestParam(required = false) Long scheduleId,
             @RequestParam(required = false) Long goalId
     ) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("파일을 선택해 주세요.");
         }
-        return FileResponse.of(service.upload(userId, kind, scheduleId, goalId, file.getOriginalFilename(), file.getBytes()));
+        return FileResponse.of(service.upload(userId, kind, goalId, file.getOriginalFilename(), file.getBytes()));
     }
 
     /** 필기를 합친 새 PDF로 자료를 바꿔 저장한다(기존 내용은 삭제). */

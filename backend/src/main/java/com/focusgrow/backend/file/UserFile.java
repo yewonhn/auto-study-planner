@@ -16,8 +16,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class UserFile {
 
-    /** MATERIAL = 공부할 때 볼 자료, PROOF = 목표 인증 사진. */
-    public enum Kind { MATERIAL, PROOF }
+    /** MATERIAL = 공부할 때 볼 자료. */
+    public enum Kind { MATERIAL }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,9 +45,6 @@ public class UserFile {
     @Column(nullable = false, length = 255, unique = true)
     private String storageKey;
 
-    /** 인증 사진이 붙은 일정(선택). 외래키는 두지 않는다(일정이 지워져도 사진은 남는다). */
-    private Long scheduleId;
-
     /** 자료를 연결한 학습 목표(선택). 외래키는 두지 않는다(목표가 지워져도 자료는 남는다). */
     private Long goalId;
 
@@ -55,14 +52,13 @@ public class UserFile {
     private LocalDateTime createdAt;
 
     public UserFile(User user, Kind kind, String originalName, String contentType, long sizeBytes,
-                    String storageKey, Long scheduleId, Long goalId, LocalDateTime createdAt) {
+                    String storageKey, Long goalId, LocalDateTime createdAt) {
         this.user = user;
         this.kind = kind;
         this.originalName = originalName;
         this.contentType = contentType;
         this.sizeBytes = sizeBytes;
         this.storageKey = storageKey;
-        this.scheduleId = scheduleId;
         this.goalId = goalId;
         this.createdAt = createdAt;
     }

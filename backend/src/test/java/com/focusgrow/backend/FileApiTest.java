@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** 자료함/인증 사진 업로드. 파일은 테스트용 임시 폴더(local 저장소)에 저장된다. */
+/** 학습 자료 업로드. 파일은 테스트용 임시 폴더(local 저장소)에 저장된다. */
 @ActiveProfiles("demo")
 @SpringBootTest
 @Import(PlanningIntegrationTest.FixedTime.class)
@@ -85,9 +85,6 @@ class FileApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].fileId").value(id));
-        // 인증 사진 목록에는 나오지 않는다
-        http.perform(get("/api/files").param("kind", "PROOF").header("Authorization", me))
-                .andExpect(jsonPath("$.items.length()").value(0));
 
         byte[] opened = http.perform(get("/api/files/" + id + "/content").header("Authorization", me))
                 .andExpect(status().isOk())
@@ -104,10 +101,11 @@ class FileApiTest {
         String me = account();
         // 이름은 png, 내용은 글자: 거절
         upload(me, "MATERIAL", "fake.png", "hello".getBytes(), null).andExpect(status().isBadRequest());
-        // 인증 사진은 이미지만
-        upload(me, "PROOF", "a.pdf", PDF, null).andExpect(status().isBadRequest());
-        upload(me, "PROOF", "a.png", PNG, null).andExpect(status().isCreated())
+        // 이미지도 자료로 올릴 수 있다
+        upload(me, "MATERIAL", "a.png", PNG, null).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.contentType").value("image/png"));
+        // 인증 사진 같은 다른 종류는 없다
+        upload(me, "PROOF", "a.png", PNG, null).andExpect(status().isBadRequest());
         // 종류가 이상하면 거절
         upload(me, "OTHER", "a.png", PNG, null).andExpect(status().isBadRequest());
         // 빈 파일, 10MB 초과
@@ -134,33 +132,15 @@ class FileApiTest {
     }
 
     @Test
-    void proofCanBeAttachedToMyOwnScheduleOnly() throws Exception {
-        String me = account();
-        String other = account();
-        long mySchedule = scheduleOf(me);
-        long othersSchedule = scheduleOf(other);
-
-        upload(me, "PROOF", "p.png", PNG, othersSchedule).andExpect(status().isNotFound());
-        upload(me, "MATERIAL", "p.pdf", PDF, mySchedule).andExpect(status().isBadRequest());
-        for (int i = 0; i < 3; i++) {
-            upload(me, "PROOF", "p" + i + ".png", PNG, mySchedule).andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.scheduleId").value(mySchedule));
-        }
-        // 일정 하나에 3장까지
-        upload(me, "PROOF", "p4.png", PNG, mySchedule).andExpect(status().isBadRequest());
-    }
-
-    @Test
     void materialCanBeLinkedToMyGoalOnly() throws Exception {
         String me = account();
         String other = account();
         long myGoal = goalOf(me);
         long othersGoal = goalOf(other);
 
-        upload(me, "MATERIAL", "m.pdf", PDF, null, myGoal).andExpect(status().isCreated())
+        upload(me, "MATERIAL", "m.pdf", PDF, myGoal).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.goalId").value(myGoal));
-        upload(me, "MATERIAL", "x.pdf", PDF, null, othersGoal).andExpect(status().isNotFound());
-        upload(me, "PROOF", "p.png", PNG, null, myGoal).andExpect(status().isBadRequest());
+        upload(me, "MATERIAL", "x.pdf", PDF, othersGoal).andExpect(status().isNotFound());
 
         http.perform(get("/api/files").param("kind", "MATERIAL").param("goalId", String.valueOf(myGoal))
                         .header("Authorization", me))
@@ -175,7 +155,7 @@ class FileApiTest {
         String me = account();
         String other = account();
         long goal = goalOf(me);
-        long id = json.readTree(upload(me, "MATERIAL", "교재.pdf", PDF, null, goal).andExpect(status().isCreated())
+        long id = json.readTree(upload(me, "MATERIAL", "교재.pdf", PDF, goal).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString()).get("fileId").asLong();
         byte[] edited = "%PDF-1.7\n% edited with notes\n1 0 obj\n<<>>\nendobj\n".getBytes();
 
@@ -201,12 +181,11 @@ class FileApiTest {
     // ---------- 도우미 ----------
 
     private org.springframework.test.web.servlet.ResultActions upload(
-            String bearer, String kind, String name, byte[] data, Long scheduleId, Long goalId) throws Exception {
+            String bearer, String kind, String name, byte[] data, Long goalId) throws Exception {
         var request = multipart("/api/files")
                 .file(new MockMultipartFile("file", name, "application/octet-stream", data))
                 .param("kind", kind)
                 .header("Authorization", bearer);
-        if (scheduleId != null) request.param("scheduleId", String.valueOf(scheduleId));
         if (goalId != null) request.param("goalId", String.valueOf(goalId));
         return http.perform(request);
     }
@@ -218,11 +197,6 @@ class FileApiTest {
                         .header("Authorization", bearer);
     }
 
-    private org.springframework.test.web.servlet.ResultActions upload(
-            String bearer, String kind, String name, byte[] data, Long scheduleId) throws Exception {
-        return upload(bearer, kind, name, data, scheduleId, null);
-    }
-
     private long goalOf(String bearer) throws Exception {
         String body = http.perform(post("/api/goals").header("Authorization", bearer)
                         .contentType(APPLICATION_JSON)
@@ -231,18 +205,6 @@ class FileApiTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return json.readTree(body).get("goalId").asLong();
-    }
-
-    /** 목표를 하나 만들고 그 첫 일정의 ID를 돌려준다. */
-    private long scheduleOf(String bearer) throws Exception {
-        String body = http.perform(post("/api/goals").header("Authorization", bearer)
-                        .contentType(APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("title", "국어", "startDate", "2026-10-27",
-                                "endDate", "2026-10-29", "totalAmount", 10, "unit", "page"))))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        long goalId = json.readTree(body).get("goalId").asLong();
-        return schedules.findByGoal_GoalIdOrderByDateAsc(goalId).get(0).getScheduleId();
     }
 
     private String account() throws Exception {

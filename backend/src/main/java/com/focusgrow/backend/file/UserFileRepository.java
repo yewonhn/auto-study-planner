@@ -24,7 +24,4 @@ public interface UserFileRepository extends JpaRepository<UserFile, Long> {
 
     @Query("select coalesce(sum(f.sizeBytes), 0) from UserFile f where f.user.userId = :userId")
     long totalSizeByUser(@Param("userId") Long userId);
-
-    @Query("select count(f) from UserFile f where f.user.userId = :userId and f.scheduleId = :scheduleId")
-    long countByUserAndSchedule(@Param("userId") Long userId, @Param("scheduleId") Long scheduleId);
 }

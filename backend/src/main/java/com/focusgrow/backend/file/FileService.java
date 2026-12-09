@@ -2,7 +2,6 @@ package com.focusgrow.backend.file;
 
 import com.focusgrow.backend.common.NotFoundException;
 import com.focusgrow.backend.goal.GoalRepository;
-import com.focusgrow.backend.schedule.ScheduleRepository;
 import com.focusgrow.backend.user.User;
 import com.focusgrow.backend.user.UserRepository;
 import org.springframework.stereotype.Service;
@@ -18,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 자료(공부할 때 볼 PDF/이미지)와 인증 사진 업로드.
+ * 자료(공부할 때 볼 PDF/이미지) 업로드.
  *  - 파일은 올린 본인만 볼 수 있다(남의 파일은 404). 친구에게도 공개하지 않는다.
  *  - 형식은 파일 앞부분(매직 바이트)으로 확인한다. 이름의 확장자나 브라우저가 알려 준 형식은 믿지 않는다.
  */
@@ -28,20 +27,17 @@ public class FileService {
     public static final long MAX_FILE_BYTES = 10L * 1024 * 1024;          // 파일 하나 10MB
     public static final long MAX_TOTAL_BYTES = 200L * 1024 * 1024;        // 사용자당 총 200MB
     public static final int MAX_FILES = 50;                               // 사용자당 50개
-    public static final int MAX_PROOFS_PER_SCHEDULE = 3;                  // 일정 하나당 인증 사진 3장
 
     private final UserFileRepository files;
     private final UserRepository users;
-    private final ScheduleRepository schedules;
     private final GoalRepository goals;
     private final FileStorage storage;
     private final Clock clock;
 
-    public FileService(UserFileRepository files, UserRepository users, ScheduleRepository schedules,
+    public FileService(UserFileRepository files, UserRepository users,
                        GoalRepository goals, FileStorage storage, Clock clock) {
         this.files = files;
         this.users = users;
-        this.schedules = schedules;
         this.goals = goals;
         this.storage = storage;
         this.clock = clock;
@@ -51,7 +47,7 @@ public class FileService {
     public record Download(String originalName, String contentType, long size, InputStream content) {}
 
     @Transactional
-    public UserFile upload(Long userId, String kindText, Long scheduleId, Long goalId, String originalName, byte[] data) {
+    public UserFile upload(Long userId, String kindText, Long goalId, String originalName, byte[] data) {
         UserFile.Kind kind = parseKind(kindText);
         if (data == null || data.length == 0) {
             throw new IllegalArgumentException("파일을 선택해 주세요.");
@@ -63,16 +59,6 @@ public class FileService {
         if (contentType == null) {
             throw new IllegalArgumentException("이미지(JPG, PNG, GIF, WEBP)와 PDF만 올릴 수 있어요.");
         }
-        boolean image = contentType.startsWith("image/");
-        if (kind == UserFile.Kind.PROOF && !image) {
-            throw new IllegalArgumentException("인증 사진은 이미지만 올릴 수 있어요.");
-        }
-        if (kind == UserFile.Kind.MATERIAL && scheduleId != null) {
-            throw new IllegalArgumentException("자료에는 일정을 연결할 수 없어요.");
-        }
-        if (kind == UserFile.Kind.PROOF && goalId != null) {
-            throw new IllegalArgumentException("인증 사진에는 목표를 연결할 수 없어요. 일정을 연결해 주세요.");
-        }
         if (goalId != null) {
             goals.findByGoalIdAndUser_UserId(goalId, userId).orElseThrow(() -> new NotFoundException("목표를 찾을 수 없습니다."));
         }
@@ -82,18 +68,11 @@ public class FileService {
         if (files.totalSizeByUser(userId) + data.length > MAX_TOTAL_BYTES) {
             throw new IllegalArgumentException("저장 공간(200MB)이 부족해요. 안 쓰는 파일을 지워 주세요.");
         }
-        if (scheduleId != null) {
-            Long scheduleGoalId = schedules.findGoalId(scheduleId).orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
-            goals.findByGoalIdAndUser_UserId(scheduleGoalId, userId).orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
-            if (files.countByUserAndSchedule(userId, scheduleId) >= MAX_PROOFS_PER_SCHEDULE) {
-                throw new IllegalArgumentException("인증 사진은 일정 하나에 " + MAX_PROOFS_PER_SCHEDULE + "장까지 올릴 수 있어요.");
-            }
-        }
 
         User user = users.findById(userId).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
         String key = userId + "/" + UUID.randomUUID() + extensionOf(contentType);
         UserFile saved = files.save(new UserFile(user, kind, cleanName(originalName), contentType,
-                data.length, key, scheduleId, goalId, LocalDateTime.now(clock)));
+                data.length, key, goalId, LocalDateTime.now(clock)));
         try {
             storage.save(key, new ByteArrayInputStream(data), data.length, contentType);
         } catch (IOException e) {
@@ -115,7 +94,7 @@ public class FileService {
     @Transactional
     public UserFile replace(Long userId, Long fileId, byte[] data) {
         UserFile file = files.findOwned(fileId, userId).orElseThrow(() -> new NotFoundException("파일을 찾을 수 없습니다."));
-        if (file.getKind() != UserFile.Kind.MATERIAL || !"application/pdf".equals(file.getContentType())) {
+        if (!"application/pdf".equals(file.getContentType())) {
             throw new IllegalArgumentException("PDF 자료만 수정해서 저장할 수 있어요.");
         }
         if (data == null || data.length == 0) {
@@ -165,7 +144,7 @@ public class FileService {
         try {
             return UserFile.Kind.valueOf(text == null ? "" : text.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("파일 종류는 MATERIAL 또는 PROOF 여야 해요.");
+            throw new IllegalArgumentException("파일 종류는 MATERIAL 이어야 해요.");
         }
     }
 

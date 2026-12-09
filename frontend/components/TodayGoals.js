@@ -238,23 +238,6 @@ async function toggleGoal(goal, checked) {
 
             ),
 
-            // 끝낸 목표에는 인증 사진을 남길 수 있다
-            goal.completed && goal.scheduleId != null && window.FocusGrowFiles
-                ? h("button", {
-
-                    type: "button",
-
-                    className: "proof-btn",
-
-                    title: "인증 사진 올리기",
-
-                    "aria-label": goal.name + " 인증 사진 올리기",
-
-                    onClick: () => window.FocusGrowFiles.uploadProof(goal.scheduleId)
-
-                }, "📷 인증")
-                : null,
-
             h("span", {
 
                 className: "tag"
