@@ -16,3 +16,16 @@
         --app-padding: 48px;
     }
 }
+
+/* 넓은 화면에서도 공부방(캐릭터 방)은 원래 크기(430px)로 가운데에 둔다 */
+@media (min-width: 768px) {
+    .room-section #pixelRoom {
+        background: transparent;
+    }
+
+    #pixelRoom #rewardRoom {
+        max-width: 430px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
