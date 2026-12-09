@@ -1,103 +1,90 @@
-/* ========================================
-   테마 (Pink / White / Green)
-   색 자체는 js/theme.js가 바꾼다. 여기에는 테마 고르기 창과 테마별 추가 꾸밈만 둔다.
-======================================== */
-
-/* 테마 고르기 창 (MY > 테마 변경) */
+/* FocusGrow — existing three themes, refined palettes and retro picker.
+   Only theme colors / picker styling; main layout and image sources are unchanged. */
+html[data-theme="white"] {
+    --bg-body: #E8E5E0; --bg-app: #F7F5F1; --bg-card: #FFFEFB;
+    --bg-input: #FFFFFF; --bg-soft: #EEECE7;
+    --color-primary: #615B65; --color-primary-dark: #3C393E;
+    --color-primary-hover: #49444D; --color-primary-light: #E6E2E0;
+    --color-accent: #817788; --text-main: #3C393E; --text-secondary: #535058;
+    --text-muted: #68636B; --text-label: #3C393E; --text-light: #68636B;
+    --text-white: #FFFFFF; --border-color: #C9C4BF; --border-input: #817B82;
+    --border-dark: #3C393E; --color-beige: #E9DFD3; --color-neutral: #EAE7E4;
+    --color-danger: #9A3D4D; --color-danger-light: #F8E1E4; --color-reward: #78552A;
+    --rank-baby-bg: #F0E6DD; --rank-baby-text: #684C43;
+    --rank-child-bg: #DEE5ED; --rank-child-text: #3F5267;
+    --rank-adult-bg: #E5E0EC; --rank-adult-text: #534560;
+}
+html[data-theme="green"] {
+    --bg-body: #182F29; --bg-app: #203B32; --bg-card: #28483E;
+    --bg-input: #19372F; --bg-soft: #365649;
+    --color-primary: #B7D5B3; --color-primary-dark: #E8F2DF;
+    --color-primary-hover: #D0E3C7; --color-primary-light: #365549;
+    --color-accent: #E9D69A; --text-main: #EDF3E4; --text-secondary: #D6E4D4;
+    --text-muted: #BFD1BE; --text-label: #EDF3E4; --text-light: #BFD1BE;
+    --text-white: #142B24; --border-color: #71917C; --border-input: #A0B8A0;
+    --border-dark: #BDD2B9; --color-beige: #485747; --color-neutral: #364E43;
+    --color-danger: #FFC5C5; --color-danger-light: #63434A; --color-reward: #E9D69A;
+    --rank-baby-bg: #584749; --rank-baby-text: #FFD6DB;
+    --rank-child-bg: #354F60; --rank-child-text: #D9E9FB;
+    --rank-adult-bg: #4C4B64; --rank-adult-text: #EAE0FA;
+}
 .theme-picker {
-    position: fixed;
-    inset: 0;
-    z-index: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(40, 28, 40, 0.55);
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(28, 22, 32, .62);
+    overscroll-behavior: contain;
 }
-
 .theme-card {
-    width: 100%;
-    max-width: 360px;
-    border: 3px solid var(--border-dark, #493449);
-    background: var(--bg-card, #FFF4FA);
-    color: var(--text-main, #493449);
-    box-shadow: 4px 4px 0 var(--border-dark, #493449);
+    width: 100%; max-width: 390px; max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+    border: 3px solid var(--border-dark); background: var(--bg-card);
+    color: var(--text-main); box-shadow: 5px 5px 0 var(--border-dark);
 }
-
 .theme-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-bottom: 3px solid var(--border-dark, #493449);
-    background: var(--color-primary-light, #E9DCF6);
-    font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-bottom: 3px solid var(--border-dark);
+    background: var(--color-primary-light); color: var(--text-main);
+    font: 700 12px monospace; letter-spacing: .04em;
 }
-
 .theme-close {
-    width: 28px;
-    height: 28px;
-    border: 2px solid var(--border-dark, #493449);
-    background: var(--bg-card, #FFF4FA);
-    color: var(--text-main, #493449);
-    font: inherit;
-    cursor: pointer;
+    width: 30px; height: 30px; border: 2px solid var(--border-dark);
+    background: var(--bg-card); color: var(--text-main); font: inherit;
+    font-size: 20px; line-height: 1; cursor: pointer;
 }
-
-.theme-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-}
-
+.theme-intro { padding: 16px 15px 4px; }
+.theme-intro h2 { margin: 0 0 6px; font-size: 19px; color: var(--text-main); }
+.theme-intro p, .theme-note { color: var(--text-muted); font-size: 12px; line-height: 1.55; }
+.theme-list { display: flex; flex-direction: column; gap: 10px; padding: 12px 15px; }
 .theme-option {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 2px solid var(--border-color, #C6A9D2);
-    background: var(--bg-input, #FFFAFD);
-    color: var(--text-main, #493449);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
+    display: flex; align-items: center; gap: 10px; padding: 10px;
+    min-height: 77px; border: 2px solid var(--border-color); border-radius: 0;
+    background: var(--bg-input); color: var(--text-main); font: inherit;
+    text-align: left; cursor: pointer; width: 100%;
+    transition: background-color .15s, box-shadow .15s;
 }
-
-.theme-option.is-selected {
-    border-color: var(--border-dark, #493449);
-    box-shadow: 3px 3px 0 var(--border-dark, #493449);
-}
-
+.theme-option:hover, .theme-option.is-selected { background: var(--bg-soft); border-color: var(--border-dark); }
+.theme-option.is-selected { box-shadow: 3px 3px 0 var(--border-dark); }
+.theme-option:focus-visible, .theme-close:focus-visible { outline: 2px dashed var(--color-primary); outline-offset: 3px; }
 .theme-swatches {
-    display: inline-flex;
-    flex-shrink: 0;
-    border: 2px solid #493449;
+    display: grid; place-items: center; flex-shrink: 0; width: 75px; height: 55px;
+    background: var(--preview-paper); border: 2px solid var(--preview-ink); color: var(--preview-ink);
 }
-
-.theme-swatches i {
-    display: block;
-    width: 22px;
-    height: 34px;
+.theme-mini-window { display: block; width: 53px; height: 38px; position: relative;
+    border: 2px solid var(--preview-ink); box-shadow: 2px 2px 0 var(--preview-ink); }
+.theme-mini-window i { display: block; height: 9px; background: var(--preview-accent); border-bottom: 2px solid var(--preview-ink); }
+.theme-mini-window b { display: block; width: 30px; height: 3px; margin: 5px 0 0 5px; background: var(--preview-ink); }
+.theme-mini-window em { display: block; width: 24px; height: 7px; margin: 4px 0 0 5px; background: var(--preview-accent); border: 1px solid var(--preview-ink); }
+.theme-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.theme-text strong { color: var(--text-main); font-size: 15px; }
+.theme-text small { font-size: 11px; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+.theme-mark { flex: 0 0 22px; height: 22px; line-height: 18px; text-align: center; border: 2px solid var(--border-color); font-size: 14px; font-weight: 700; }
+.is-selected .theme-mark { border-color: var(--border-dark); color: var(--text-main); background: var(--color-primary-light); }
+.theme-note { margin: 0; padding: 0 15px 16px; }
+@media (prefers-reduced-motion: reduce) { .theme-option { transition: none; } }
+html[data-theme="white"] body {
+    background-image: linear-gradient(90deg, rgba(90, 83, 79, .045) 1px, transparent 1px), linear-gradient(rgba(90, 83, 79, .045) 1px, transparent 1px);
+    background-size: 24px 24px;
 }
-
-.theme-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.theme-text small {
-    font-size: 0.78rem;
-    color: var(--text-muted, #795C79);
-}
-
-.theme-mark {
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
 /* Green: 칠판 느낌의 질감 (색은 theme.js가 초록/분필색으로 바꾼다) */
 html[data-theme="green"] body {
     background-image:
@@ -116,11 +103,11 @@ html[data-theme="green"] .app {
 }
 
 html[data-theme="white"] #roomBackground {
-    filter: grayscale(1) contrast(1.05) brightness(1.05);
+    filter: grayscale(.80) sepia(.10) contrast(1.02) brightness(1.06);
 }
 
 html[data-theme="green"] #roomBackground {
-    filter: sepia(1) hue-rotate(75deg) saturate(0.75) brightness(0.8) contrast(1.05);
+    filter: sepia(.75) hue-rotate(60deg) saturate(.72) brightness(.88) contrast(1.02);
 }
 
 /* 환영 화면 배경 그림: 창(로그인 버튼)은 그대로 두고 그림만 바꾸려고 가상 요소로 한 번 더 깐다 */
@@ -139,9 +126,9 @@ html[data-theme="green"] .welcome-page::before {
 }
 
 html[data-theme="white"] .welcome-page::before {
-    filter: grayscale(1) contrast(1.05) brightness(1.05);
+    filter: grayscale(.80) sepia(.10) contrast(1.02) brightness(1.06);
 }
 
 html[data-theme="green"] .welcome-page::before {
-    filter: sepia(1) hue-rotate(75deg) saturate(0.75) brightness(0.8) contrast(1.05);
+    filter: sepia(.75) hue-rotate(60deg) saturate(.72) brightness(.88) contrast(1.02);
 }

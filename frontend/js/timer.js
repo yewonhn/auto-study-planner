@@ -558,132 +558,34 @@
     // ========================================
 
     FG.updateTimerStatus = function () {
-
         const state = FG.timerState;
-
         const status = $("timerStatus");
-        const pauseBtn = $("pauseTimerBtn");
         const startBtn = $("startStudyBtn");
         const endBtn = $("endTimerBtn");
-
-
-        if (
-            !status ||
-            !pauseBtn ||
-            !startBtn ||
-            !endBtn
-        ) {
-
-            return;
-
-        }
-
-
-        // 서버 요청 처리 중
+        if (!status || !startBtn || !endBtn) return;
 
         if (requestInProgress) {
-
-            status.textContent =
-
-                "공부 상태를 처리하고 있어요.";
-
+            status.textContent = "공부 상태를 처리하고 있어요.";
             startBtn.disabled = true;
-            pauseBtn.disabled = true;
             endBtn.disabled = true;
-
             return;
-
         }
-
-
         startBtn.disabled = false;
-
-
-        // 공부 시작 전
-
         if (!state.active) {
-
-            status.textContent =
-
-                "공부를 시작해 보세요!";
-
-            pauseBtn.textContent =
-
-                "⏸ 일시정지";
-
-            startBtn.textContent =
-
-                "▶ 공부 시작하기";
-
-            pauseBtn.disabled = true;
+            status.textContent = "공부를 시작해 보세요!";
+            startBtn.textContent = "▶ 공부 시작하기";
             endBtn.disabled = true;
-
             return;
-
         }
-
-
-        // 공부 진행 중
-
-        startBtn.textContent =
-
-            "공부 화면으로 돌아가기";
-
+        startBtn.textContent = "공부 화면으로 돌아가기";
         endBtn.disabled = false;
-
-
-        // 서버 연동 모드
-
         if (serverConfig.enabled) {
-
-            pauseBtn.disabled = true;
-
-            pauseBtn.textContent =
-
-                "⏸ 일시정지 미지원";
-
-
-            status.textContent =
-
-                state.serverConnected
-
-                    ? "집중 공부 중 🌱"
-
-                    : "서버 연결 확인 중";
-
-
-            return;
-
-        }
-
-
-        // 로컬 테스트 모드
-
-        pauseBtn.disabled = false;
-
-
-        if (FG.isTimerPaused()) {
-
-            status.textContent =
-
-                "잠시 쉬는 중";
-
-            pauseBtn.textContent =
-
-                "▶ 계속 공부하기";
-
+            status.textContent = state.serverConnected
+                ? "집중 공부 중 🌱" : "서버 연결 확인 중";
         } else {
-
-            status.textContent =
-
-                "집중 공부 중 (로컬 테스트)";
-
-            pauseBtn.textContent =
-
-                "⏸ 일시정지";
-
+            status.textContent = FG.isTimerPaused()
+                ? "잠시 쉬는 중" : "집중 공부 중 (로컬 테스트)";
         }
-
     };
 
 
@@ -1308,17 +1210,6 @@
             "click",
 
             FG.startTimer
-
-        );
-
-
-        // 일시정지 버튼
-
-        $("pauseTimerBtn").addEventListener(
-
-            "click",
-
-            FG.toggleTimerPause
 
         );
 

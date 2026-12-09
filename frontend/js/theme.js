@@ -2,7 +2,7 @@
 // FocusGrow 테마 (Pink / White / Green)
 // MY > "테마 변경"에서 고른다. 고른 테마는 이 기기(브라우저)에 저장된다.
 //  - Pink : 기본 디자인(CSS 그대로)
-//  - White: 깔끔한 무채색
+//  - White: 따뜻한 종이와 연필
 //  - Green: 초록 칠판
 // White/Green은 CSS 파일을 따로 만들지 않고, 불러온 CSS의 색을 테마 규칙으로 바꿔서 적용한다.
 // 그래서 새로 만드는 CSS의 색도 자동으로 테마를 따라간다(JS로 직접 칠하는 색은 제외).
@@ -13,11 +13,11 @@
 
     const KEY = "focusGrowTheme";
     const THEMES = [
-        { id: "pink", name: "Pink", desc: "기본 · 핑크 레트로", preview: ["#FCEAF4", "#76518C", "#493449"] },
-        { id: "white", name: "White", desc: "깔끔한 무채색", preview: ["#FFFFFF", "#D9D9D9", "#1F1F1F"] },
-        { id: "green", name: "Green", desc: "초록 칠판", preview: ["#2B4A3B", "#F2F5EE", "#E9D66B"] }
+        { id: "pink", name: "Pink", desc: "딸기 우유 · 파스텔 레트로", preview: ["#FFF4FA", "#F6C8D9", "#493449"] },
+        { id: "white", name: "White", desc: "종이 노트 · 차분한 크림 화이트", preview: ["#FFFEFB", "#E1DDD8", "#3C393E"] },
+        { id: "green", name: "Green", desc: "초록 칠판 · 은은한 분필색", preview: ["#28483E", "#B7D5B3", "#E9D69A"] }
     ];
-    const THEME_COLORS = { pink: "#C4A7E0", white: "#FFFFFF", green: "#2B4A3B" };
+    const THEME_COLORS = { pink: "#C4A7E0", white: "#F2EFE9", green: "#203B32" };
     const root = document.documentElement;
 
     function stored() {
@@ -102,7 +102,7 @@
         if (theme === "white") {
             // 빨간 계열 진한 색(삭제/경고)은 약하게 남겨 구분이 되게 한다. 나머지는 무채색.
             const danger = (h >= 330 || h <= 15) && s >= 0.3 && l >= 0.25 && l <= 0.6;
-            return danger ? fromHsl(356, 0.5, 0.4, color.a) : fromHsl(0, 0, curve(WHITE_L, l), color.a);
+            return danger ? fromHsl(356, 0.5, 0.4, color.a) : fromHsl(42, l > 0.65 ? 0.10 : 0.035, curve(WHITE_L, l), color.a);
         }
         // green: 밝기를 뒤집어 어두운 칠판 + 분필색으로 만든다. 반투명한 어두운 색(그림자/어두운 막)은 그대로 둔다.
         if (color.a < 1 && l < 0.35 && (ctx.shadow || ctx.background)) return color;
@@ -162,6 +162,7 @@
 
     function applyTheme(theme) {
         for (const sheet of document.styleSheets) {
+            if (/themes\.css(?:[?#]|$)/.test(sheet.href || "")) continue;
             try { walk(sheet.cssRules, theme); } catch (e) { /* 다른 사이트의 CSS(글꼴)는 건너뛴다 */ }
         }
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -186,15 +187,27 @@
 
     // ---------- 테마 고르기 창 ----------
     let picker = null;
+    let previousFocus = null;
 
     function closePicker() {
         picker?.remove();
         picker = null;
         document.removeEventListener("keydown", onKey);
+        previousFocus?.focus?.({ preventScroll: true });
+        previousFocus = null;
     }
 
     function onKey(event) {
-        if (event.key === "Escape") closePicker();
+        if (!picker) return;
+        if (event.key === "Escape") { event.preventDefault(); closePicker(); return; }
+        if (event.key !== "Tab") return;
+        const buttons = [...picker.querySelectorAll("button:not(:disabled)")];
+        if (!buttons.length) return;
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (!picker.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        }
     }
 
     function renderPicker() {
@@ -207,11 +220,14 @@
             option.setAttribute("aria-pressed", String(theme.id === current));
             const swatches = document.createElement("span");
             swatches.className = "theme-swatches";
-            theme.preview.forEach(color => {
-                const dot = document.createElement("i");
-                dot.style.background = color; // 미리보기 색은 테마와 상관없이 고정
-                swatches.append(dot);
-            });
+            swatches.setAttribute("aria-hidden", "true");
+            swatches.style.setProperty("--preview-paper", theme.preview[0]);
+            swatches.style.setProperty("--preview-accent", theme.preview[1]);
+            swatches.style.setProperty("--preview-ink", theme.preview[2]);
+            const mini = document.createElement("span");
+            mini.className = "theme-mini-window";
+            mini.innerHTML = '<i></i><b></b><em></em>';
+            swatches.append(mini);
             const text = document.createElement("span");
             text.className = "theme-text";
             const name = document.createElement("strong");
@@ -226,6 +242,7 @@
             option.addEventListener("click", () => {
                 setTheme(theme.id);
                 renderPicker();
+                picker?.querySelector(".theme-option.is-selected")?.focus({ preventScroll: true });
                 window.FocusGrow?.showToast?.(`${theme.name} 테마로 바꿨어요.`, "success");
             });
             list.append(option);
@@ -234,6 +251,7 @@
 
     function openPicker() {
         if (picker) return;
+        previousFocus = document.activeElement;
         picker = document.createElement("div");
         picker.className = "theme-picker";
         picker.setAttribute("role", "dialog");
@@ -245,7 +263,7 @@
         const head = document.createElement("div");
         head.className = "theme-head";
         const title = document.createElement("span");
-        title.textContent = "테마 변경";
+        title.textContent = "THEME SELECT.EXE";
         const close = document.createElement("button");
         close.type = "button";
         close.className = "theme-close";
@@ -253,13 +271,20 @@
         close.setAttribute("aria-label", "닫기");
         close.addEventListener("click", closePicker);
         head.append(title, close);
+        const intro = document.createElement("div");
+        intro.className = "theme-intro";
+        intro.innerHTML = '<h2>나만의 공부 테마</h2><p>오늘의 기분에 맞게 골라 보세요.</p>';
         const list = document.createElement("div");
         list.className = "theme-list";
-        card.append(head, list);
+        const footer = document.createElement("p");
+        footer.className = "theme-note";
+        footer.textContent = "선택한 테마는 이 브라우저에 저장돼요.";
+        card.append(head, intro, list, footer);
         picker.append(card);
         document.body.append(picker);
         document.addEventListener("keydown", onKey);
         renderPicker();
+        picker.querySelector(".theme-option.is-selected")?.focus({ preventScroll: true });
     }
 
     // MY의 "테마 변경" 버튼(화면이 나중에 만들어져도 동작하도록 문서 전체에서 듣는다)

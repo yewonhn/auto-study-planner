@@ -947,3 +947,28 @@
 .live-ranking [hidden] {
     display: none !important;
 }
+
+
+/* Accepted friends studying now — theme-aware separate panel. */
+.live-ranking .live-friends-panel, #liveRankingSection .live-friends-panel {
+    margin: 16px 0 18px;
+    border: 2px solid var(--border-dark);
+    background: var(--bg-card);
+    color: var(--text-main);
+    box-shadow: 3px 3px 0 var(--border-dark);
+    text-align: left;
+}
+.live-friends-title {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 12px; background: var(--color-primary-light);
+    border-bottom: 2px solid var(--border-dark); font-size: 13px;
+    color: var(--text-main);
+}
+.live-friends-title span { font-size: 11px; flex-shrink: 0; }
+.live-friends-note { padding: 14px 12px; font-size: 12px; color: var(--text-muted); }
+.live-friends-list { list-style: none; margin: 0; padding: 8px 10px; max-height: 260px; overflow-y: auto; }
+.live-friends-item { display: flex; align-items: center; gap: 8px; padding: 9px 5px; font-size: 13px; }
+.live-friends-item + .live-friends-item { border-top: 1px dashed var(--border-color); }
+.live-friends-dot { width: 8px; height: 8px; flex: 0 0 8px; background: var(--color-primary); border: 1px solid var(--border-dark); }
+.live-friends-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.live-friends-duration { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); font-variant-numeric: tabular-nums; }

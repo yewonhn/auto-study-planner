@@ -26,7 +26,7 @@
 @import url("./css/timer.css");
 
 /* 실시간 집중 공부 랭킹 */
-@import url("./css/live-ranking.css");
+@import url("./css/live-ranking.css?v=2");
 
 /* 학습 기록 */
 @import url("./css/records.css");

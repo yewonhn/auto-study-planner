@@ -22,11 +22,11 @@
             "page/onboarding.html",
             "page/home.html",
 
-            "goals/baby.html",
-            "goals/child.html",
-            "goals/adult.html",
+            "goals/baby.html?v=2",
+            "goals/child.html?v=2",
+            "goals/adult.html?v=2",
 
-            "page/timer.html",
+            "page/timer.html?v=2",
             "page/mypage.html",
             "page/board.html",
             "page/ranking.html"
@@ -106,7 +106,7 @@
 
             script.id = "focusGrowMainScript";
 
-            script.src = "js/script.js";
+            script.src = "js/script.js?v=2";
 
 
             script.onload = () => {

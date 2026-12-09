@@ -34,7 +34,7 @@
     "js/onboarding.js",
     "js/room-rewards.js", // 신규 추가
     "js/growth.js",
-    "js/timer.js",
+    "js/timer.js?v=2",
     "js/records.js",
     "js/mypage.js",
     "js/board.js",

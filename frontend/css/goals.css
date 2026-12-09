@@ -1771,3 +1771,20 @@
     opacity: .75;
 }
 
+
+/* 미달성 목표: 기존 카드의 너비/배치는 유지한다. */
+.plan-recovery {
+    margin-top: 12px; padding: 10px; border: 2px solid var(--border-color);
+    border-left: 4px solid var(--color-danger); background: var(--bg-soft);
+    color: var(--text-main);
+}
+.plan-recovery > strong { display: block; color: var(--color-danger); font-size: 13px; overflow-wrap: anywhere; }
+.plan-recovery > p { font-size: 12px; line-height: 1.5; margin: 6px 0; color: var(--text-main); }
+.plan-replan-btn { display: block; width: 100%; padding: 10px; margin-top: 8px;
+    border: 2px solid var(--border-dark); border-radius: 0; color: var(--text-main);
+    background: var(--color-primary-light); font: inherit; font-size: 12px;
+    font-weight: bold; cursor: pointer; box-shadow: 2px 2px 0 var(--border-dark); }
+.plan-replan-btn:hover:not(:disabled) { background: var(--bg-card); }
+.plan-replan-btn:focus-visible { outline: 2px dashed var(--color-primary); outline-offset: 3px; }
+.plan-replan-btn:disabled, .saved-plan-actions button:disabled { opacity: .6; cursor: wait; }
+.ai-goal-assistant .ai-goal-status[data-type="warning"] { color: var(--color-reward); }

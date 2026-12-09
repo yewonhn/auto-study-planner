@@ -8,7 +8,7 @@
 
     const h = React.createElement;
 
-    const { useState, useEffect } = React;
+    const { useState, useEffect, useRef } = React;
 
     const FG = () => window.FocusGrow;
     function showToast(message, type = "success") {
@@ -18,6 +18,7 @@
     }
 
     let plans = [], owner = null, generation = 0;
+    let replanPending = false;
     const account = () => FG()?.state?.isLoggedIn ? FG().getAccessToken?.() || null : null;
     const notify = () => window.dispatchEvent(new Event("focusgrow:plans-changed"));
     const labels = {english:"영어",math:"수학",korean:"국어",history:"한국사",science:"과학",programming:"코딩",major:"전공",other:"기타"};
@@ -138,7 +139,7 @@
                 if (!Array.isArray(days)) throw new Error("일정 응답 형식 오류");
                 const parts = String(g.title || row.title || "").split(" · ");
                 const subject = grade === "ADULT" ? "" : parts.length > 1 ? parts.shift() : labels[g.subjectId] || "학습";
-                return {id:g.goalId ?? row.goalId, grade, category:g.description || row.description || "학습", categoryId:g.categoryId || row.categoryId, startDate:g.startDate, endDate:g.endDate, excludedDates:g.excludedDates || [], goals:[{subject,name:parts.join(" · "),amount:g.totalAmount,unit:g.unit,dailyPlans:days.map(d=>({date:d.date,amount:d.amount,completed:Boolean(d.completed),scheduleId:d.scheduleId}))}]};
+                return {id:g.goalId ?? row.goalId, grade, category:g.description || row.description || "학습", categoryId:g.categoryId || row.categoryId, startDate:g.startDate, endDate:g.endDate, excludedDates:g.excludedDates || [], goals:[{serverId:g.goalId ?? row.goalId,status:g.status || row.status,subject,name:parts.join(" · "),amount:g.totalAmount,unit:g.unit,dailyPlans:days.map(d=>({date:d.date,amount:d.amount,completed:Boolean(d.completed),scheduleId:d.scheduleId}))}]};
             }));
             if (run !== generation || token !== account()) return;
             // Group adult goals with matching category and period for display.
@@ -149,7 +150,8 @@
                 else { const group=grouped.get(k); group.goals.push(...p.goals); group.serverIds.push(p.id); }
             }
             plans = [...grouped.values()]; notify();
-        } catch(e) { if(run === generation && token === account()) { console.error("[FocusGrow] 학습 계획 조회 오류", e); showToast("학습 계획 조회 실패: " + e.message,"error"); } }
+            return true;
+        } catch(e) { if(run === generation && token === account()) { console.error("[FocusGrow] 학습 계획 조회 오류", e); showToast("학습 계획 조회 실패: " + e.message,"error"); } return false; }
     }
     async function persistPlan(plan, original) {
         if (!account()) throw new Error("로그인이 필요합니다.");
@@ -173,10 +175,75 @@
         return created?.goalId ?? null;
     }
 
+    function validDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const timestamp = Date.parse(value + "T00:00:00Z");
+        return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
+    }
+
+    function setGoalUnit(select, unit) {
+        const value = typeof unit === "string" ? unit.trim() : "";
+        if (!value || value.length > 30) {
+            select.value = "";
+            return;
+        }
+        if (!Array.from(select.options).some(option => option.value === value)) {
+            const option = new Option(value, value);
+            option.dataset.aiUnit = "true";
+            select.add(option);
+        }
+        select.value = value;
+    }
+
+    function readAiResult(response, grade) {
+        if (!response || typeof response !== "object" || !Array.isArray(response.goals)) {
+            throw new Error("AI 응답 형식이 올바르지 않습니다.");
+        }
+        if (grade !== "ADULT" && response.goals.length > 1) {
+            throw new Error("아기·어린이 계급은 한 번에 하나의 목표만 등록할 수 있어요. 문장을 한 목표씩 나누어 주세요.");
+        }
+        const text = value => typeof value === "string" ? value.trim() : "";
+        const missing = new Set(Array.isArray(response.missingFields) ? response.missingFields.filter(x => typeof x === "string" && x.trim()) : []);
+        const goals = response.goals.map(item => {
+            if (!item || typeof item !== "object") throw new Error("AI 목표 응답 형식이 올바르지 않습니다.");
+            const subject = text(item.subject), name = text(item.name), unit = text(item.unit);
+            const amount = Number.isInteger(item.amount) && item.amount > 0 && item.amount <= 2147483647 ? item.amount : null;
+            if (grade !== "ADULT" && !subject) missing.add("과목");
+            if (!name) missing.add("목표명");
+            if (amount === null) missing.add("학습량");
+            if (!unit || unit.length > 30) missing.add("단위");
+            if ((grade === "ADULT" ? name : subject + " · " + name).length > 255) missing.add("목표명 길이(255자 이하)");
+            return { subject, name, amount, unit: unit.length <= 30 ? unit : "" };
+        });
+        if (!goals.length) missing.add("학습 목표");
+        const category = text(response.category);
+        if (grade === "ADULT" && !category) missing.add("목표 분류");
+        const startDate = validDate(response.startDate) ? response.startDate : "";
+        let endDate = validDate(response.endDate) ? response.endDate : "";
+        if (!startDate) missing.add("시작일");
+        if (!endDate) missing.add("종료일");
+        if (startDate && endDate && (endDate < startDate || (Date.parse(endDate) - Date.parse(startDate)) / 86400000 >= 3650)) {
+            endDate = "";
+            missing.add("올바른 종료일(최대 3650일)");
+        }
+        if (endDate && endDate < FG().getStudyDateKey()) {
+            endDate = "";
+            missing.add("아직 지나지 않은 종료일");
+        }
+        const excludedDates = [...new Set((Array.isArray(response.excludedDates) ? response.excludedDates : []).filter(date => startDate && endDate && validDate(date) && date >= startDate && date <= endDate))].sort();
+        if (startDate && endDate && excludedDates.length >= getDates(startDate, endDate).length) missing.add("최소 하루의 학습일");
+        return { goals, category, startDate, endDate, excludedDates, missing: [...missing], question: text(response.clarificationQuestion), complete: response.complete === true && missing.size === 0 };
+    }
+
+    function missedDays(goal, date) {
+        return goal.status === "IN_PROGRESS" ? goal.dailyPlans.filter(day => !day.completed && day.amount > 0 && day.date < date) : [];
+    }
+
     // 공부 기간에 포함되는 날짜 계산
     function getDates(start, end) {
 
-        if (!start || !end || start > end) {
+        if (!validDate(start) || !validDate(end) || start > end ||
+            (Date.parse(end) - Date.parse(start)) / 86400000 >= 3650) {
 
             return [];
 
@@ -338,12 +405,31 @@
 
         const [editingId, setEditingId] =
             useState(null);
-
+        const aiRequest = useRef(null);
+        const [replanning, setReplanning] = useState(false);
 
         const find = name =>
             document.getElementById(prefix + name);
 
         const form = find("GoalForm");
+
+        function cancelAiAnalysis(clearStatus = false) {
+            const request = aiRequest.current;
+            if (request) {
+                aiRequest.current = null;
+                request.controller.abort();
+                find("AiAnalyzeBtn").disabled = false;
+                find("GoalSaveBtn").disabled = false;
+            }
+            const status = find("AiStatus");
+            if (status && clearStatus) {
+                status.textContent = "";
+                delete status.dataset.type;
+            } else if (status && request) {
+                status.textContent = "입력이 변경되어 분석을 취소했어요. 다시 분석해 주세요.";
+                status.dataset.type = "warning";
+            }
+        }
 
         const allDates = getDates(startDate, endDate);
 
@@ -466,8 +552,9 @@
         // 성인 학습 목표 입력창 추가
         // ========================================
 
-        function addAdultGoal() {
+        function addAdultGoal(event) {
 
+            if (event) cancelAiAnalysis();
             const container = find("GoalItems");
 
             const original = container.querySelector(
@@ -533,6 +620,7 @@
 
             function handleInput(event) {
 
+                cancelAiAnalysis();
                 if (event.target === find("StartDate")) {
 
                     const start = find("StartDate").value;
@@ -554,6 +642,7 @@
 
             function handleClick(event) {
 
+                if (event.target.closest(".adult-remove-goal-btn")) cancelAiAnalysis();
                 if (
                     grade === "ADULT" &&
                     event.target.closest(
@@ -660,190 +749,85 @@
             if (!button || !promptInput || !status) return;
 
             async function handleAiAnalyze() {
-
+                if (aiRequest.current || button.disabled || find("GoalSaveBtn").disabled) return;
                 const prompt = promptInput.value.trim();
-
-                if (!prompt) {
-                    status.textContent = "학습 계획을 문장으로 입력해 주세요.";
+                if (!prompt || prompt.length > 2000) {
+                    status.textContent = "학습 계획을 1~2000자로 입력해 주세요.";
                     status.dataset.type = "error";
                     promptInput.focus();
                     return;
                 }
-
+                const token = account();
+                if (!token || FG().state.currentGrade !== grade) return;
+                const request = { controller: new AbortController() };
+                aiRequest.current = request;
                 button.disabled = true;
+                find("GoalSaveBtn").disabled = true;
                 status.textContent = "AI가 학습 계획을 분석하고 있습니다...";
                 status.dataset.type = "loading";
-
+                const current = () => aiRequest.current === request && token === account()
+                    && FG().state.currentGrade === grade && !form.hidden && !form.closest(".goal-page")?.hidden;
                 try {
-
-                    const response = await FG().goalApi.analyzeWithAI(
-                        prompt,
-                        grade
-                    );
-
-                    if (!response || typeof response !== "object") {
-                        throw new Error("AI 응답 형식이 올바르지 않습니다.");
-                    }
-
-                    const responseGoals = Array.isArray(response.goals)
-                        ? response.goals
-                        : [];
-
-                    // 성인: 카테고리 및 여러 학습 목표
+                    const response = await FG().goalApi.analyzeWithAI(prompt, grade, request.controller.signal);
+                    if (!current()) return;
+                    const result = readAiResult(response, grade);
+                    const items = result.goals.length ? result.goals : [{ subject: "", name: "", amount: null, unit: "" }];
+                    // Missing fields must not inherit a previous analysis or a default unit.
                     if (grade === "ADULT") {
-
-                        if (response.category) {
-                            find("Category").value = response.category;
-                        }
-
-                        if (responseGoals.length > 0) {
-
-                            const container = find("GoalItems");
-
-                            let items = Array.from(
-                                container.querySelectorAll(".adult-goal-item")
-                            );
-
-                            // 기존 입력 행을 하나만 남긴다.
-                            items.slice(1).forEach(item => item.remove());
-
-                            // 분석된 목표 수만큼 입력 행 추가
-                            for (let i = 1; i < responseGoals.length; i++) {
-                                addAdultGoal();
-                            }
-
-                            items = Array.from(
-                                container.querySelectorAll(".adult-goal-item")
-                            );
-
-                            responseGoals.forEach((goal, index) => {
-
-                                const item = items[index];
-                                if (!item) return;
-
-                                const name = item.querySelector(".adult-goal-name");
-                                const amount = item.querySelector(".adult-goal-amount");
-                                const unit = item.querySelector(".adult-goal-unit");
-
-                                if (goal.name != null) {
-                                    name.value = goal.name;
-                                }
-
-                                if (goal.amount != null) {
-                                    amount.value = goal.amount;
-                                }
-
-                                if (goal.unit) {
-                                    const exists = Array.from(unit.options)
-                                        .some(option => option.value === goal.unit);
-
-                                    if (exists) unit.value = goal.unit;
-                                }
-
-                            });
-
-                            updateRemoveButtons();
-                        }
-
-                    } else if (responseGoals.length > 0) {
-
-                        // 아기 / 어린이: 과목 및 단일 목표
-                        const goal = responseGoals[0];
-
-                        if (goal.subject != null) {
-                            find("Subject").value = goal.subject;
-                        }
-
-                        if (goal.name != null) {
-                            find("GoalName").value = goal.name;
-                        }
-
-                        if (goal.amount != null) {
-                            find("GoalAmount").value = goal.amount;
-                        }
-
-                        if (goal.unit) {
-                            const unit = find("GoalUnit");
-                            const exists = Array.from(unit.options)
-                                .some(option => option.value === goal.unit);
-
-                            if (exists) unit.value = goal.unit;
-                        }
-
-                    }
-
-                    // 분석된 날짜만 기존 입력란에 반영
-                    if (response.startDate) {
-                        find("StartDate").value = response.startDate;
-                    }
-
-                    if (response.endDate) {
-                        find("EndDate").value = response.endDate;
-                    }
-
-                    find("EndDate").min = find("StartDate").value;
-
-                    // 제외 날짜는 날짜 범위가 모두 분석된 경우 반영
-                    if (
-                        response.startDate &&
-                        response.endDate &&
-                        Array.isArray(response.excludedDates)
-                    ) {
-                        setExcludedDates(response.excludedDates);
-                    }
-
-                    // 기존 달력 및 학습 계획 미리보기 상태 동기화
-                    syncForm();
-
-                    // AI가 정상적으로 응답하면 기존 프롬프트 삭제
-                    promptInput.value = "";
-
-                    const missing = Array.isArray(response.missingFields)
-                        ? response.missingFields.filter(Boolean)
-                        : [];
-
-                    if (response.complete && missing.length === 0) {
-
-                        status.textContent =
-                            "분석이 완료되었습니다. 입력 내용을 확인한 뒤 기존 저장 버튼을 눌러 주세요.";
-
-                        status.dataset.type = "success";
-
+                        find("Category").value = result.category;
+                        const container = find("GoalItems");
+                        Array.from(container.querySelectorAll(".adult-goal-item")).slice(1).forEach(item => item.remove());
+                        for (let i = 1; i < items.length; i++) addAdultGoal();
+                        const fields = container.querySelectorAll(".adult-goal-item");
+                        items.forEach((goal, index) => {
+                            fields[index].querySelector(".adult-goal-name").value = goal.name;
+                            fields[index].querySelector(".adult-goal-amount").value = goal.amount ?? "";
+                            setGoalUnit(fields[index].querySelector(".adult-goal-unit"), goal.unit);
+                        });
+                        updateRemoveButtons();
                     } else {
-
-                        const missingText = missing.length
-                            ? "추가로 필요한 정보: " + missing.join(", ") + ". "
-                            : "";
-
-                        const question = response.clarificationQuestion ||
-                            "빠진 정보를 직접 입력하거나 내용을 보충해 다시 분석해 주세요.";
-
-                        status.textContent = missingText + question;
-                        status.dataset.type = "warning";
-
+                        const goal = items[0];
+                        find("Subject").value = goal.subject;
+                        find("GoalName").value = goal.name;
+                        find("GoalAmount").value = goal.amount ?? "";
+                        setGoalUnit(find("GoalUnit"), goal.unit);
                     }
-
+                    find("StartDate").value = result.startDate;
+                    find("EndDate").value = result.endDate;
+                    find("EndDate").min = result.startDate;
+                    setExcludedDates(result.excludedDates);
+                    syncForm();
+                    // Keep the original prompt so the user can append missing information and retry.
+                    if (result.complete) {
+                        status.textContent = "분석 완료! 내용을 확인한 뒤 학습 계획 저장을 눌러 주세요.";
+                        status.dataset.type = "success";
+                    } else {
+                        status.textContent = (result.missing.length ? "추가 확인: " + result.missing.join(", ") + ". " : "")
+                            + (result.question || "빠진 정보를 직접 입력하거나 원래 문장에 추가해 다시 분석해 주세요.");
+                        status.dataset.type = "warning";
+                    }
                 } catch (error) {
-
+                    if (!current() || error.name === "AbortError") return;
                     console.error("[FocusGrow] AI 목표 분석 오류:", error);
-
-                    status.textContent =
-                        error.message ||
-                        "AI 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
-
+                    status.textContent = error.message || "AI 분석 중 오류가 발생했습니다. 다시 시도해 주세요.";
                     status.dataset.type = "error";
-
                 } finally {
-
-                    button.disabled = false;
-
+                    if (aiRequest.current === request) {
+                        aiRequest.current = null;
+                        button.disabled = false;
+                        find("GoalSaveBtn").disabled = false;
+                        if (!current() && status.dataset.type === "loading") {
+                            status.textContent = "";
+                            delete status.dataset.type;
+                        }
+                    }
                 }
-
             }
 
             button.addEventListener("click", handleAiAnalyze);
 
             return () => {
+                cancelAiAnalysis(true);
                 button.removeEventListener("click", handleAiAnalyze);
             };
 
@@ -937,6 +921,7 @@
         // ========================================
 
         function changeTab(showSaved) {
+            if (showSaved) cancelAiAnalysis(true);
 
             const newTab = find("NewPlanTab");
             const myTab = find("MyPlansTab");
@@ -962,8 +947,11 @@
 
         // 입력창 초기화
         function resetForm() {
-
+            cancelAiAnalysis(true);
+            form.querySelectorAll("option[data-ai-unit]").forEach(option => option.remove());
             form.reset();
+            const assistant = form.querySelector(".ai-goal-assistant");
+            if (assistant) assistant.hidden = false;
 
             setEditingId(null);
 
@@ -1037,14 +1025,15 @@
                     if (inputGoals.some(goal =>
 
                         (grade !== "ADULT" && !goal.subject) ||
-                        !goal.name ||
+                        !goal.name || !goal.unit || goal.unit.length > 30 ||
+                        (grade === "ADULT" ? goal.name : `${goal.subject} · ${goal.name}`).length > 255 ||
                         !Number.isSafeInteger(goal.amount) ||
-                        goal.amount <= 0
+                        goal.amount <= 0 || goal.amount > 2147483647
 
                     )) {
 
                         showToast(
-                            "과목, 목표, 학습량을 확인해 주세요.",
+                            "과목, 목표, 학습량, 단위를 확인해 주세요.",
                             "error"
                         );
 
@@ -1199,8 +1188,9 @@
         }
 
         function editPlan(plan) {
-
             resetForm();
+            const assistant = form.querySelector(".ai-goal-assistant");
+            if (assistant) assistant.hidden = true;
 
             if (grade === "ADULT") {
 
@@ -1226,9 +1216,7 @@
                         ".adult-goal-amount"
                     ).value = goal.amount;
 
-                    items[index].querySelector(
-                        ".adult-goal-unit"
-                    ).value = goal.unit;
+                    setGoalUnit(items[index].querySelector(".adult-goal-unit"), goal.unit);
 
                 });
                 setCategoryPeriodOnly(plan.serverIds.length > 1);
@@ -1243,7 +1231,7 @@
 
                 find("GoalAmount").value = goal.amount;
 
-                find("GoalUnit").value = goal.unit;
+                setGoalUnit(find("GoalUnit"), goal.unit);
 
             }
 
@@ -1269,6 +1257,34 @@
 
         }
 
+
+        async function replanGoal(goal, plan) {
+            if (replanPending || !account()) return;
+            if (FG().isTimerActive?.()) {
+                showToast("공부를 종료한 뒤 일정을 재산정해 주세요.", "error");
+                return;
+            }
+            const token = account(), date = FG().getStudyDateKey();
+            if (goal.serverId == null || !missedDays(goal, date).length || plan.endDate < date) return;
+            if (!window.confirm("완료 기록은 유지하고, 미완료 분량을 오늘부터 마감일까지 다시 배정할까요?")) return;
+            replanPending = true;
+            setReplanning(true);
+            let saved = false;
+            try {
+                await FG().goalApi.replan(goal.serverId);
+                saved = true;
+                if (account() !== token) return;
+                const refreshed = await refreshServer();
+                if (account() !== token) return;
+                if (refreshed) showToast("미완료 일정이 재산정되었어요.");
+                else showToast("재산정은 완료됐지만 화면 갱신에 실패했어요. 목표 화면을 다시 열어 주세요.", "error");
+            } catch (error) {
+                if (account() === token) showToast((saved ? "화면 갱신 실패: " : "재산정 실패: ") + (error?.message || "다시 시도해 주세요."), "error");
+            } finally {
+                replanPending = false;
+                setReplanning(false);
+            }
+        }
 
         // 학습 계획 삭제
         async function deletePlan(id) {
@@ -1479,21 +1495,11 @@
 
         const planCards = gradePlans.map(plan => {
 
-            const dailyPlans = plan.goals.flatMap(
-                goal => goal.dailyPlans
-            );
-
-            const completed = dailyPlans.filter(
-                day => day.completed
-            ).length;
-
-            const progress = dailyPlans.length
-
-                ? Math.round(
-                    completed / dailyPlans.length * 100
-                )
-
-                : 0;
+            // For mixed units in adult categories, average each goal's completion ratio.
+            const progress = plan.goals.length ? Math.round(plan.goals.reduce((sum, goal) => {
+                const done = goal.dailyPlans.filter(day => day.completed).reduce((n, day) => n + day.amount, 0);
+                return sum + Math.max(0, Math.min(1, done / (goal.amount || 1)));
+            }, 0) / plan.goals.length * 100) : 0;
 
 
             return h("div", {
@@ -1542,6 +1548,22 @@
 
                 h("p", null, `진행률 ${progress}%`),
 
+                ...plan.goals.map((goal, index) => {
+                    const missed = missedDays(goal, today);
+                    if (!missed.length) return null;
+                    const expired = plan.endDate < today;
+                    const amount = missed.reduce((sum, day) => sum + day.amount, 0);
+                    return h("div", { key: `missed-${goal.serverId ?? index}`, className: "plan-recovery" },
+                        h("strong", null, "미달성 일정 · " + goal.name),
+                        h("p", null, `${missed.length}일 · ${amount}${goal.unit} 미완료`),
+                        h("p", null, expired ? "마감일이 지났어요. 수정에서 종료일을 연장해 주세요." : "완료 기록은 보존하고 남은 분량을 다시 배정해요."),
+                        expired ? null : h("button", {
+                            type: "button", className: "plan-replan-btn", disabled: replanning || goal.serverId == null,
+                            onClick: () => replanGoal(goal, plan)
+                        }, replanning ? "재산정 중…" : "남은 일정 재산정")
+                    );
+                }),
+
                 h("div", {
 
                     className: "saved-plan-actions"
@@ -1552,6 +1574,7 @@
 
                         type: "button",
 
+                        disabled: replanning,
                         onClick: () => editPlan(plan)
 
                     }, "수정"),
@@ -1560,6 +1583,7 @@
 
                         type: "button",
 
+                        disabled: replanning,
                         onClick: () => deletePlan(plan.id)
 
                     }, "삭제")
@@ -1594,6 +1618,7 @@
                     onToggleDate: toggleDate,
                     bounds: { min: find("StartDate").min || FG().getStudyDateKey(), max: find("StartDate").max || find("EndDate").max || "" },
                     onSelectRange: next => {
+                        cancelAiAnalysis();
                         find("StartDate").value = next.startDate;
                         find("EndDate").value = next.endDate;
                         setExcludedDates(next.excludedDates);
