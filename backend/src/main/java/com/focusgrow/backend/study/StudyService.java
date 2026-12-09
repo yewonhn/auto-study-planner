@@ -20,6 +20,7 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -117,6 +118,15 @@ public class StudyService {
         List<StudySession> items = hasMore ? rest.subList(0, size) : rest;
         String next = hasMore ? Cursor.encode(items.getLast()) : null;
         return new LivePage(OffsetDateTime.now(clock), all.size(), items, next);
+    }
+
+    /** 친구의 활성 세션만 반환한다. 친구 ID는 인증된 호출자를 기준으로 서버에서 조회한 값이다. */
+    public LivePage liveFriends(Long userId, Set<Long> friendIds) {
+        requireGradedUser(userId);
+        List<StudySession> items = store.listActive().stream()
+                .filter(s -> !userId.equals(s.userId()) && friendIds.contains(s.userId()))
+                .toList();
+        return new LivePage(OffsetDateTime.now(clock), items.size(), items, null);
     }
 
     /** 내 일정이고, 아직 끝나지 않았고, 오늘이거나 지난 일정이어야 시작할 수 있다. */
