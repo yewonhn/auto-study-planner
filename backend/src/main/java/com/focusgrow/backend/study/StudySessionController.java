@@ -1,6 +1,7 @@
 package com.focusgrow.backend.study;
 
 import com.focusgrow.backend.common.AuthUserId;
+import com.focusgrow.backend.friend.FriendshipRepository;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** 실시간 공부 현황 API. 모든 요청에 Authorization: Bearer JWT 가 필요하다. */
 @RestController
@@ -28,15 +31,18 @@ public class StudySessionController {
     private final java.time.Clock clock;
     private final StudyLiveBroadcaster broadcaster;
     private final StudyLiveTicketService tickets;
+    private final FriendshipRepository friendships;
 
     public StudySessionController(
             StudyService service, java.time.Clock clock,
-            StudyLiveBroadcaster broadcaster, StudyLiveTicketService tickets
+            StudyLiveBroadcaster broadcaster, StudyLiveTicketService tickets,
+            FriendshipRepository friendships
     ) {
         this.service = service;
         this.clock = clock;
         this.broadcaster = broadcaster;
         this.tickets = tickets;
+        this.friendships = friendships;
     }
 
     @PostMapping("/start")
@@ -88,6 +94,20 @@ public class StudySessionController {
         return new LiveResponse(page.serverTime(), page.totalCount(), items, page.nextCursor());
     }
 
+    /** 내 수락된 친구 중 현재 공부 중인 사람 전체. TOP 10과 별도이며 개인정보를 추가로 노출하지 않는다. */
+    @GetMapping("/live/friends")
+    public LiveResponse liveFriends(@Parameter(hidden = true) @AuthUserId Long userId) {
+        Set<Long> friendIds = friendships.findFriends(userId).stream()
+                .map(f -> f.otherOf(userId).getUserId())
+                .collect(Collectors.toSet());
+        StudyService.LivePage page = service.liveFriends(userId, friendIds);
+        List<FriendLiveItem> items = page.items().stream()
+                .map(s -> new FriendLiveItem(s.sessionId(), s.characterNickname(), s.pledge(), s.startedAt(),
+                        false, s.grade() == null ? null : s.grade().name()))
+                .toList();
+        return new FriendLiveResponse(page.serverTime(), page.totalCount(), items, page.nextCursor());
+    }
+
     /** WebSocket 접속용 티켓(60초 유효). 접속 주소 뒤에 ?ticket=값 으로 붙인다. */
     @PostMapping("/live-ticket")
     public LiveTicketResponse liveTicket(@Parameter(hidden = true) @AuthUserId Long userId) {
@@ -121,4 +141,10 @@ public class StudySessionController {
     public record LiveItem(String sessionId, String characterNickname, String pledge, OffsetDateTime startedAt, boolean mine) {}
 
     public record LiveResponse(OffsetDateTime serverTime, int totalCount, List<LiveItem> items, String nextCursor) {}
+
+    /** 친구 목록용: LiveItem과 같은 필드에 계급(grade: BABY/CHILD/ADULT)만 더했다. */
+    public record FriendLiveItem(String sessionId, String characterNickname, String pledge,
+                                 OffsetDateTime startedAt, boolean mine, String grade) {}
+
+    public record FriendLiveResponse(OffsetDateTime serverTime, int totalCount, List<FriendLiveItem> items, String nextCursor) {}
 }
