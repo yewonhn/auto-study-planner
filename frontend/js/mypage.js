@@ -65,53 +65,13 @@
 
     // ========================================
     // 3. 프로필 기본 정보 표시
+    // 계급과 캐릭터는 navigation.js의 공통 함수에서 함께 갱신한다.
     // ========================================
-
-    
-// ========================================
-// 3. 프로필 기본 정보 표시
-// ========================================
-
-// ========================================
-// 3. 프로필 기본 정보 표시
-// ========================================
-
-FG.renderProfile = function () {
-
-    // 사용자 닉네임 표시
-    const nickname = $("mypageNickname");
-
-    if (nickname) {
-        nickname.textContent = FG.getNickname();
-    }
-
-    // 현재 사용자 계급 가져오기
-    const currentGrade = String(
-        FG.state.currentGrade ?? ""
-    ).trim().toUpperCase();
-
-    // 계급별 표시 정보
-    const gradeMap = {
-        BABY: "👶 아기",
-        CHILD: "🧒 어린이",
-        ADULT: "🧑 성인"
+    FG.renderProfile = function () {
+        const nickname = $("mypageNickname");
+        if (nickname) nickname.textContent = FG.getNickname();
+        FG.updateMyPageAvatar?.();
     };
-
-    const gradeBadge = $("mypageGrade");
-
-    if (gradeBadge) {
-
-        gradeBadge.textContent =
-            gradeMap[currentGrade] || "미분류";
-
-        if (gradeMap[currentGrade]) {
-            gradeBadge.dataset.rank =
-                currentGrade.toLowerCase();
-        } else {
-            delete gradeBadge.dataset.rank;
-        }
-    }
-};
 
 
     // ========================================
@@ -212,10 +172,7 @@ FG.renderProfile = function () {
 
     FG.updateMyPage = function () {
 
-        // 캐릭터 표시
-        FG.updateMyPageAvatar?.();
-
-        // 닉네임 및 계급 표시
+        // 닉네임, 계급 및 캐릭터 표시
         FG.renderProfile();
 
         // 레벨 및 경험치

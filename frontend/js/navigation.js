@@ -244,8 +244,6 @@
 
 FG.updateMyPageAvatar = function () {
 
-    const grade = FG.getCurrentGradeSetting();
-
     const image =
         document.getElementById("mypageCharacterImage");
 
@@ -290,8 +288,7 @@ FG.updateMyPageAvatar = function () {
 
     // 현재 학습 계급 확인
     const rank =
-        String(grade?.rank || FG.state.currentGrade || "")
-            .toLowerCase();
+        String(FG.state.currentGrade || "").trim().toLowerCase();
 
 
     // 계급이 없는 경우 기본 캐릭터 표시
@@ -310,10 +307,16 @@ FG.updateMyPageAvatar = function () {
         avatar.label
     );
 
-    badge.textContent = avatar.label;
+    const gradeText = document.getElementById("mypageGrade");
+    if (gradeText) gradeText.textContent = avatar.label;
 
-    badge.dataset.rank = rank;
-    frame.dataset.rank = rank;
+    if (avatarSettings[rank]) {
+        badge.dataset.rank = rank;
+        frame.dataset.rank = rank;
+    } else {
+        delete badge.dataset.rank;
+        delete frame.dataset.rank;
+    }
 
 
     // 이전 이미지 이벤트 초기화
@@ -522,7 +525,6 @@ FG.updateMyPageAvatar = function () {
         $("myPage").hidden = false;
 
         FG.updateMyPage();
-        FG.updateMyPageAvatar();
         FG.renderStudyRecords();
 
     }

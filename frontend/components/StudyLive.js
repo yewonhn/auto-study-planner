@@ -413,6 +413,8 @@
     function StudyLive({ active }) {
 
         const [users, setUsers] = useState([]);
+        const [friendUsers, setFriendUsers] = useState([]);
+        const [friendStatus, setFriendStatus] = useState("loading");
 
         const [totalCount, setTotalCount] =
             useState(null);
@@ -455,6 +457,8 @@
             if (!active) {
 
                 setUsers([]);
+                setFriendUsers([]);
+                setFriendStatus("loading");
                 setTotalCount(null);
                 setStatus("offline");
                 setLoading(false);
@@ -480,6 +484,8 @@
             let connectingSocket = false;
 
             let hasSnapshot = false;
+            let friendsRefreshing = false;
+            let friendsPending = false;
 
 
             const controller = new AbortController();
@@ -488,6 +494,8 @@
 
 
             setLoading(true);
+            setFriendUsers([]);
+            setFriendStatus("loading");
             setError(false);
             setStatus("connecting");
 
@@ -495,6 +503,43 @@
             // ========================================
             // 12. 서버 회원 목록 갱신
             // ========================================
+
+            // A separate authenticated snapshot includes all active accepted friends,
+            // not just the first ten. An unavailable endpoint never breaks TOP 10.
+            async function refreshFriends() {
+                if (disposed) return;
+                if (friendsRefreshing) {
+                    friendsPending = true;
+                    return;
+                }
+                friendsRefreshing = true;
+                try {
+                    const data = await requestApi("/api/study-sessions/live/friends", { signal });
+                    if (disposed) return;
+                    if (!Array.isArray(data?.items)) throw new Error("Invalid friend snapshot");
+                    const seen = new Set();
+                    const valid = data.items.filter(user => {
+                        if (!user || !user.sessionId || user.mine || seen.has(user.sessionId) ||
+                            !Number.isFinite(new Date(user.startedAt).getTime())) return false;
+                        seen.add(user.sessionId);
+                        return true;
+                    });
+                    valid.sort((a,b) => new Date(a.startedAt) - new Date(b.startedAt) ||
+                        String(a.sessionId).localeCompare(String(b.sessionId)));
+                    setFriendUsers(valid);
+                    setFriendStatus("ready");
+                } catch (err) {
+                    if (disposed || err.name === "AbortError") return;
+                    setFriendUsers([]);
+                    setFriendStatus("error");
+                } finally {
+                    friendsRefreshing = false;
+                    if (friendsPending && !disposed) {
+                        friendsPending = false;
+                        void refreshFriends();
+                    }
+                }
+            }
 
             async function refreshUsers() {
 
@@ -511,7 +556,7 @@
                 }
 
                 refreshing = true;
-
+                void refreshFriends();
 
                 try {
 
@@ -1164,6 +1209,23 @@
 
             ),
 
+
+            // Friends are a separate view; the global TOP 10 remains unchanged.
+            active && h("section", { className: "live-friends-panel", "aria-label": "지금 공부 중인 친구" },
+                h("div", { className: "live-friends-title" },
+                    h("strong", null, "지금 공부 중인 친구"),
+                    h("span", null, friendStatus === "ready" ? `${friendUsers.length}명` : "FRIENDS")),
+                friendStatus === "loading" ? h("p", { className: "live-friends-note" }, "친구 공부 현황을 확인하고 있어요.") :
+                friendStatus === "error" ? h("p", { className: "live-friends-note" }, "친구 공부 현황을 불러올 수 없어요.") :
+                !friendUsers.length ? h("p", { className: "live-friends-note" }, "지금 공부 중인 친구가 없어요.") :
+                h("ul", { className: "live-friends-list" }, friendUsers.map(user =>
+                    h("li", { key: user.sessionId, className: "live-friends-item" },
+                        h("span", { className: "live-friends-dot", "aria-hidden": "true" }),
+                        h("strong", { className: "live-friends-name" }, user.characterNickname || "친구"),
+                        h("span", { className: "live-friends-duration" }, formatDuration(getElapsedSeconds(user.startedAt, now)))
+                    )
+                ))
+            ),
 
             // TOP 10 제목
 
