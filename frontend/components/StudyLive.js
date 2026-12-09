@@ -1221,7 +1221,21 @@
                 h("ul", { className: "live-friends-list" }, friendUsers.map(user =>
                     h("li", { key: user.sessionId, className: "live-friends-item" },
                         h("span", { className: "live-friends-dot", "aria-hidden": "true" }),
-                        h("strong", { className: "live-friends-name" }, user.characterNickname || "친구"),
+                        h("div", { className: "live-friends-info" },
+                        h("strong", { className: "live-friends-name" },
+                            user.characterNickname || "친구"
+                        ),
+                        h("span", {
+                            className: "live-friends-grade",
+                            "data-grade": user.grade
+                        },
+                            ({
+                                BABY: "아기",
+                                CHILD: "어린이",
+                                ADULT: "어른"
+                            })[user.grade] || "미분류"
+                        )
+                    ),
                         h("span", { className: "live-friends-duration" }, formatDuration(getElapsedSeconds(user.startedAt, now)))
                     )
                 ))
