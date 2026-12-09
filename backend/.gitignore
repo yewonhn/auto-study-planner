@@ -38,3 +38,6 @@ out/
 
 ### FocusGrow secrets ###
 src/main/resources/local-secret.properties
+
+# 업로드한 파일(로컬 저장 시)
+uploads/

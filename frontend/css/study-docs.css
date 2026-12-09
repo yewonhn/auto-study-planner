@@ -1,0 +1,231 @@
+/* ========================================
+   공부 자료 화면
+   넓은 화면에서 "공부 시작하기" 후: 기존 화면은 왼쪽 1/4, 자료(PDF 필기)는 오른쪽 3/4.
+   좁은 화면(모바일)에서는 이 분할 없이 아래쪽 "자료 읽기" 바만 나온다.
+======================================== */
+
+body.docs-split {
+    --app-max-width: 25vw;
+}
+
+body.docs-split .app {
+    width: 25vw;
+    max-width: 25vw;
+    margin: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+body.docs-split .top-menu {
+    left: 0;
+    transform: none;
+    width: 25vw;
+    max-width: 25vw;
+}
+
+/* 떠 있는 친구/자료 버튼은 분할 화면에서는 숨긴다(자료 화면과 겹친다) */
+body.docs-split .friend-dock {
+    display: none;
+}
+
+.docs-pane {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 300;
+    width: 75vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #EFE6F8;
+    border-left: 3px solid var(--border-dark, #493449);
+    box-sizing: border-box;
+}
+
+.docs-head,
+.docs-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--border-color, #C6A9D2);
+    background: var(--bg-card, #FFF4FA);
+}
+
+.docs-select {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 2px solid var(--border-dark, #493449);
+    background: #fff;
+    color: var(--text-main, #493449);
+    font: inherit;
+}
+
+.docs-dirty {
+    font-size: 0.8rem;
+    color: #c0392b;
+    white-space: nowrap;
+}
+
+.docs-btn {
+    padding: 6px 10px;
+    border: 2px solid var(--border-dark, #493449);
+    background: #fff;
+    color: var(--text-main, #493449);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.docs-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.docs-btn.is-active {
+    background: #F7B6D2;
+    font-weight: 700;
+}
+
+.docs-btn-primary {
+    background: var(--border-dark, #493449);
+    color: #fff;
+}
+
+.docs-palette,
+.docs-sizes {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+}
+
+.docs-swatch {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #fff;
+    outline: 2px solid var(--border-color, #C6A9D2);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.docs-swatch.is-active {
+    outline: 3px solid var(--border-dark, #493449);
+}
+
+.docs-pane.is-readonly .docs-palette,
+.docs-pane.is-readonly .docs-sizes {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.docs-pages {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.docs-message {
+    margin: 40px 0;
+    color: var(--text-muted, #795C79);
+    text-align: center;
+}
+
+.docs-page {
+    position: relative;
+    flex-shrink: 0;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(73, 52, 73, 0.3);
+}
+
+.docs-page-canvas,
+.docs-page-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.docs-page-overlay {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.docs-pane.tool-text .docs-page-overlay {
+    cursor: text;
+}
+
+.docs-pane.tool-erase .docs-page-overlay {
+    cursor: cell;
+}
+
+.docs-page.is-rotated::after {
+    content: "회전된 페이지는 필기할 수 없어요";
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 0.7rem;
+    color: #795C79;
+}
+
+.docs-page-no {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    font-size: 0.7rem;
+    color: #795C79;
+    pointer-events: none;
+}
+
+.docs-textbox {
+    position: absolute;
+    z-index: 3;
+    min-width: 120px;
+    max-width: 90%;
+    padding: 0;
+    border: 1px dashed #888;
+    background: rgba(255, 255, 255, 0.85);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.25;
+    resize: both;
+}
+
+.docs-image {
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+}
+
+/* 모바일: 읽기만. 새 창에서 연다 */
+.docs-mobile-bar {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 250;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border: 3px solid var(--border-dark, #493449);
+    background: var(--bg-card, #FFF4FA);
+    box-shadow: 3px 3px 0 var(--border-dark, #493449);
+}
+
+.docs-mobile-label {
+    font-size: 0.85rem;
+    white-space: nowrap;
+}

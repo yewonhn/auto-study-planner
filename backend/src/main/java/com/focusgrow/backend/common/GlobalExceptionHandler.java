@@ -47,6 +47,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingParameter(Exception e) { return build(HttpStatus.BAD_REQUEST, "필수 조회 조건이 없습니다."); }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(Exception e) { return build(HttpStatus.PAYLOAD_TOO_LARGE, "파일은 10MB까지 올릴 수 있어요."); }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
         e.printStackTrace(); // 개발 중 원인 확인용 (콘솔에 출력)

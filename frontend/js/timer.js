@@ -222,6 +222,24 @@
     // 6. 서버 공부 종료
     // ========================================
 
+    // 공부 끝낸 뒤 얻은 경험치를 안내하려고, 종료 전후의 누적 경험치를 서버에서 읽어 비교한다.
+    async function readTotalExp() {
+        try {
+            const character = await FG.apiRequest("/character");
+            const value = Number(character?.experience);
+            return Number.isFinite(value) ? value : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    async function announceEarnedExp(before) {
+        if (before === null) return;
+        const after = await readTotalExp();
+        if (after === null || after <= before) return;
+        FG.showToast(`✨ 경험치 +${after - before} EXP 획득!`);
+    }
+
     async function stopServerSession() {
 
         return requestApi(
@@ -885,6 +903,8 @@
 
         FG.updateTimerStatus();
 
+        // 공부하는 목표(자료 화면을 열 때 쓴다)
+        let startedGoalId = null;
 
         try {
 
@@ -906,6 +926,7 @@
                 }
 
                 const selected = tasks[0];
+                startedGoalId = selected?.goalId ?? null;
 
                 if (!selected || !FG.state.isLoggedIn || ownerToken !== FG.getAccessToken?.()) return false;
 
@@ -940,6 +961,9 @@
             FG.renderTimer();
 
             FG.showPage("timer");
+
+            // 목표에 올려 둔 학습 자료가 있으면 옆 화면에 연다(없으면 아무 일도 없다)
+            window.FocusGrowStudyDocs?.open?.({ goalId: startedGoalId });
 
             return true;
 
@@ -1110,6 +1134,8 @@
 
         let recordSaved = false;
 
+        let expBefore = null;
+
 
         try {
 
@@ -1135,6 +1161,8 @@
 
 
                 // 서버가 공부 시간 확정 및 기록 저장
+
+                expBefore = await readTotalExp();
 
                 const data = await stopServerSession();
 
@@ -1188,6 +1216,8 @@
                         : "🌱 공부 기록을 저장했어요!"
 
                 );
+
+                announceEarnedExp(expBefore);
 
             } else if (save && seconds > 0) {
 

@@ -198,7 +198,6 @@ CREATE TABLE IF NOT EXISTS `goal_excluded_date` (
 CREATE TABLE IF NOT EXISTS `study_session_record` (
     session_id VARCHAR(40) NOT NULL,
     user_id BIGINT NOT NULL,
-    schedule_id BIGINT NULL,
     study_date DATE NOT NULL,
     study_seconds BIGINT NOT NULL,
 
@@ -318,6 +317,36 @@ CREATE TABLE IF NOT EXISTS `friendship` (
 
     CONSTRAINT chk_friendship_status
         CHECK (status IN ('PENDING', 'ACCEPTED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- ====================================
+-- 11. 학습 자료 파일. 파일 내용은 서버 폴더 또는 S3에 있다.
+-- ====================================
+CREATE TABLE IF NOT EXISTS `user_file` (
+    file_id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    content_type VARCHAR(100) NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    storage_key VARCHAR(255) NOT NULL,
+    goal_id BIGINT NULL,
+    created_at DATETIME NOT NULL,
+
+    PRIMARY KEY (file_id),
+    UNIQUE KEY uk_user_file_storage_key (storage_key),
+    KEY idx_user_file_user_kind (user_id, kind),
+    KEY idx_user_file_goal (user_id, goal_id),
+
+    CONSTRAINT fk_user_file_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user` (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_user_file_kind
+        CHECK (kind IN ('MATERIAL'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
