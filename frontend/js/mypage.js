@@ -79,46 +79,8 @@
     // ========================================
 
     FG.renderProfileGrowth = function () {
-
-        // 최신 성장 정보 계산
-        const growth = FG.calculateGrowth();
-
-        const level = $("mypageLevel");
-        const expText = $("mypageExpText");
-        const expProgress = $("mypageExpProgress");
-
-
-        // 레벨별 성장 칭호
-        const levelName = FG.getLevelName(growth.level);
-
-
-        // 현재 레벨 및 성장 칭호
-        if (level) {
-
-            level.textContent =
-                `Lv.${growth.level} ${levelName}`;
-
-        }
-
-
-        // 현재 경험치
-        if (expText) {
-
-            expText.textContent =
-                `${growth.currentExp} / ${FG.MAX_EXP} EXP`;
-
-        }
-
-
-        // 경험치 진행 막대
-        if (expProgress) {
-
-            const percent =
-                growth.currentExp / FG.MAX_EXP * 100;
-
-            expProgress.style.width = `${percent}%`;
-
-        }
+        FG.calculateGrowth();
+        FG.renderGrowth();
     };
 
 

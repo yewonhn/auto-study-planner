@@ -77,15 +77,24 @@ FG.getLevelName = function (level) {
             const element = $(id);
             if (element) element.textContent = value;
         }
-        setText("roomLevel", `Lv.${growth.level}`);
-        setText("userLevel", `Lv.${growth.level} ${growth.levelName}`);
-        setText("currentExp", growth.currentExp);
+        // 홈과 마이페이지는 같은 성장 스냅샷을 한 번에 렌더링한다.
+        const available = growth.available !== false;
+        const levelText = available ? `Lv.${growth.level} ${growth.levelName}` : "Lv. —";
+        const expText = available ? growth.currentExp : "—";
+        const percent = available ? growth.currentExp / FG.MAX_EXP * 100 : 0;
+        setText("roomLevel", available ? `Lv.${growth.level}` : "Lv. —");
+        setText("userLevel", levelText);
+        setText("mypageLevel", levelText);
+        setText("currentExp", expText);
         setText("maxExp", FG.MAX_EXP);
-        const progressBar = $("expProgressBar");
-        if (progressBar) {
-            progressBar.style.width = `${growth.currentExp / FG.MAX_EXP * 100}%`;
+        setText("mypageExpText", `${expText} / ${FG.MAX_EXP} EXP`);
+        for (const id of ["expProgressBar", "mypageExpProgress"]) {
+            const bar = $(id);
+            if (bar) bar.style.width = `${percent}%`;
         }
-        setText("nextLevelText", `Lv.${growth.level} · 다음 레벨까지 ${FG.MAX_EXP - growth.currentExp} EXP`);
+        setText("nextLevelText", available
+            ? `Lv.${growth.level} · 다음 레벨까지 ${FG.MAX_EXP - growth.currentExp} EXP`
+            : "성장 정보 확인 중 · 조회 실패 시 다시 접속해 주세요.");
     };
 
     FG.isRoomItemUnlocked = function (item) {

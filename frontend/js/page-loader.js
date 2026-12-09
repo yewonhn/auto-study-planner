@@ -106,7 +106,7 @@
 
             script.id = "focusGrowMainScript";
 
-            script.src = "js/script.js?v=2";
+            script.src = "js/script.js?v=3";
 
 
             script.onload = () => {

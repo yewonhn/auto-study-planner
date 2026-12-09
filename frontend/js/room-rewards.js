@@ -59,6 +59,7 @@ let happyUntil = 0;
 let happyOwner = null;
 const MOTIONS = ["wave", "study", "walk", "happy"];
 const MOTION_DURATION = 2500;
+const WALK_DURATION = 3120; // 4프레임 × 130ms × 6회
 
 function roomSessionKey() {
     const fg = window.FocusGrow;
@@ -85,7 +86,8 @@ function applyRoomMotion(motion) {
     const element = document.getElementById("characterReward");
     if (!element || !roomCharacter || !isCurrentRoomOwner()) return;
     const base = ASSET_PATH + roomCharacter.file;
-    const path = motion === "idle" ? base :
+    const reducedWalk = motion === "walk" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const path = motion === "idle" || reducedWalk ? base :
         ASSET_PATH + roomCharacter.file.replace(/\.png$/i, "") + "/" + motion + ".gif";
     if (element.src !== path) {
         element.onerror = motion === "idle" ? null : () => {
@@ -94,7 +96,7 @@ function applyRoomMotion(motion) {
         };
         element.src = path;
     }
-    const walking = motion === "walk";
+    const walking = motion === "walk" && !reducedWalk;
     if (walking && !element.classList.contains("walking")) {
         void element.offsetWidth;
         element.classList.add("walking");
@@ -163,9 +165,10 @@ function renderRoomRewards(userId) {
     restoreRoomMotion();
 }
 
-// ACTION.EXE 버튼: 2.5초 재생 후 현재 공부/대기 상태로 복귀.
+// ACTION.EXE 버튼: 액션 재생 후 현재 공부/대기 상태로 복귀.
 function playCharacterMotion(motion) {
     if (!roomCharacter || !isCurrentRoomOwner() || !MOTIONS.includes(motion)) return;
+    if (motion === "walk" && temporaryMotion === "walk") return;
     clearRoomMotion();
     happyUntil = 0;
     happyOwner = null;
@@ -174,7 +177,7 @@ function playCharacterMotion(motion) {
     motionTimer = setTimeout(() => {
         clearRoomMotion();
         restoreRoomMotion();
-    }, MOTION_DURATION);
+    }, motion === "walk" ? WALK_DURATION : MOTION_DURATION);
 }
 
 // 타이머 상태 연결. STUDY는 타이머가 종료될 때까지 지속한다.

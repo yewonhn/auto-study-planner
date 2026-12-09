@@ -385,33 +385,25 @@
 /* 걷기 애니메이션 */
 
 #rewardRoom > .character-reward.walking {
-    animation: roomWalk 2.5s ease-in-out;
+    /* 위치는 일정한 속도로, 바라보는 방향은 방향 전환 순간에만 변경한다. */
+    animation: roomWalk 3.12s linear both, roomWalkFacing 3.12s steps(1, end) both;
 }
 
 @keyframes roomWalk {
+    0%, 100% { left: 50%; }
+    25% { left: 39%; }
+    75% { left: 61%; }
+}
 
-    0% {
-        left: 50%;
-    }
-
-    25% {
-        left: 34%;
-    }
-
-    75% {
-        left: 65%;
-    }
-
-    100% {
-        left: 50%;
-    }
+/* 원본 GIF는 오른쪽을 바라본다. 왼쪽 이동 구간에서만 좌우 반전. */
+@keyframes roomWalkFacing {
+    0% { transform: translateX(-50%) scaleX(-1); }
+    25% { transform: translateX(-50%) scaleX(1); }
+    75%, 100% { transform: translateX(-50%) scaleX(-1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    #rewardRoom > .character-reward.walking {
-        animation: none;
-    }
+    #rewardRoom > .character-reward.walking { animation: none; }
 }
 
 /* 액션 패널 및 잠금 화면 */
