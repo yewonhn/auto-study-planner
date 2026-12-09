@@ -1,6 +1,7 @@
 package com.focusgrow.backend;
 
 import com.focusgrow.backend.friend.FriendshipRepository;
+import com.focusgrow.backend.study.InMemoryStudyPresenceStore;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,8 @@ class FriendApiTest {
     private WebApplicationContext context;
     @Autowired
     private FriendshipRepository friendshipRepository;
+    @Autowired
+    private InMemoryStudyPresenceStore presence;
     private MockMvc http;
 
     @BeforeEach
@@ -155,6 +158,39 @@ class FriendApiTest {
                         .content(body(Map.of("loginId", loginId, "password", PASSWORD))))
                 .andExpect(status().isCreated());
         request(me, loginId).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void liveFriendsOnlyIncludesAcceptedActiveFriendsEvenWithSameNickname() throws Exception {
+        String live = "/api/study-sessions/live/friends";
+        Account me = account("내친구목록", 5);
+        Account friend = account("같은닉네임", 3);
+        Account stranger = account("같은닉네임", 3);
+        Account pending = account("요청대기", 3);
+        try {
+            http.perform(get(live)).andExpect(status().isUnauthorized());
+            long id = request(me, friend.loginId()).andExpect(status().isCreated()).id();
+            postAccept(friend, id).andExpect(status().isOk());
+            request(me, pending.loginId()).andExpect(status().isCreated());
+            String friendSession = null;
+            for (Account who : new Account[]{friend, stranger, pending, me}) {
+                String response = http.perform(post("/api/study-sessions/start")
+                        .header("Authorization", who.bearer()))
+                        .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+                if (who.equals(friend)) friendSession = json.readTree(response).get("sessionId").asText();
+            }
+            getAs(me, live).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items.length()").value(1))
+                    .andExpect(jsonPath("$.items[0].sessionId").value(friendSession))
+                    .andExpect(jsonPath("$.items[0].grade").exists())
+                    .andExpect(jsonPath("$.items[0].loginId").doesNotExist())
+                    .andExpect(jsonPath("$.items[0].userId").doesNotExist());
+            remove(me, id).andExpect(status().isNoContent());
+            getAs(me, live).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items.length()").value(0));
+        } finally {
+            presence.clear();
+        }
     }
 
     // ---------- helpers ----------

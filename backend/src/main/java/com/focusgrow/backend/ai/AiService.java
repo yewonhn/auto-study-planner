@@ -33,7 +33,7 @@ public class AiService {
     private static final List<String> DEFAULT_FALLBACK_MODELS =
             List.of(
                     "gemini-3.5-flash-lite",
-                    "gemini-3.5-flash-lite"
+                    "gemini-3.1-flash-lite"
             );
 
     private final String apiKey;
