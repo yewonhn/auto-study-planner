@@ -83,8 +83,8 @@ public class FileService {
             throw new IllegalArgumentException("저장 공간(200MB)이 부족해요. 안 쓰는 파일을 지워 주세요.");
         }
         if (scheduleId != null) {
-            Long goalId = schedules.findGoalId(scheduleId).orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
-            goals.findByGoalIdAndUser_UserId(goalId, userId).orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
+            Long scheduleGoalId = schedules.findGoalId(scheduleId).orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
+            goals.findByGoalIdAndUser_UserId(scheduleGoalId, userId).orElseThrow(() -> new NotFoundException("일정을 찾을 수 없습니다."));
             if (files.countByUserAndSchedule(userId, scheduleId) >= MAX_PROOFS_PER_SCHEDULE) {
                 throw new IllegalArgumentException("인증 사진은 일정 하나에 " + MAX_PROOFS_PER_SCHEDULE + "장까지 올릴 수 있어요.");
             }
