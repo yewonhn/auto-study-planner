@@ -222,6 +222,24 @@
     // 6. 서버 공부 종료
     // ========================================
 
+    // 공부 끝낸 뒤 얻은 경험치를 안내하려고, 종료 전후의 누적 경험치를 서버에서 읽어 비교한다.
+    async function readTotalExp() {
+        try {
+            const character = await FG.apiRequest("/character");
+            const value = Number(character?.experience);
+            return Number.isFinite(value) ? value : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    async function announceEarnedExp(before) {
+        if (before === null) return;
+        const after = await readTotalExp();
+        if (after === null || after <= before) return;
+        FG.showToast(`✨ 경험치 +${after - before} EXP 획득!`);
+    }
+
     async function stopServerSession() {
 
         return requestApi(
@@ -1116,6 +1134,8 @@
 
         let recordSaved = false;
 
+        let expBefore = null;
+
 
         try {
 
@@ -1141,6 +1161,8 @@
 
 
                 // 서버가 공부 시간 확정 및 기록 저장
+
+                expBefore = await readTotalExp();
 
                 const data = await stopServerSession();
 
@@ -1194,6 +1216,8 @@
                         : "🌱 공부 기록을 저장했어요!"
 
                 );
+
+                announceEarnedExp(expBefore);
 
             } else if (save && seconds > 0) {
 
