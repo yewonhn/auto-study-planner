@@ -769,6 +769,17 @@
                     && FG().state.currentGrade === grade && !form.hidden && !form.closest(".goal-page")?.hidden;
                 try {
                     const response = await FG().goalApi.analyzeWithAI(prompt, grade, request.controller.signal);
+                    console.log("[AI] 응답:", response);
+
+                    console.table({
+                        requestValid: aiRequest.current === request,
+                        tokenValid: token === account(),
+                        gradeValid: FG().state.currentGrade === grade,
+                        formVisible: !form.hidden,
+                        pageVisible: !form.closest(".goal-page")?.hidden,
+                        currentValid: current()
+                    });
+                    
                     if (!current()) return;
                     const result = readAiResult(response, grade);
                     const items = result.goals.length ? result.goals : [{ subject: "", name: "", amount: null, unit: "" }];
