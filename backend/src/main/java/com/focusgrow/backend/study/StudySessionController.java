@@ -96,7 +96,7 @@ public class StudySessionController {
 
     /** 내 수락된 친구 중 현재 공부 중인 사람 전체. TOP 10과 별도이며 개인정보를 추가로 노출하지 않는다. */
     @GetMapping("/live/friends")
-    public LiveResponse liveFriends(@Parameter(hidden = true) @AuthUserId Long userId) {
+    public FriendLiveResponse liveFriends(@Parameter(hidden = true) @AuthUserId Long userId) {
         Set<Long> friendIds = friendships.findFriends(userId).stream()
                 .map(f -> f.otherOf(userId).getUserId())
                 .collect(Collectors.toSet());
