@@ -333,12 +333,14 @@ CREATE TABLE IF NOT EXISTS `user_file` (
     size_bytes BIGINT NOT NULL,
     storage_key VARCHAR(255) NOT NULL,
     schedule_id BIGINT NULL,
+    goal_id BIGINT NULL,
     created_at DATETIME NOT NULL,
 
     PRIMARY KEY (file_id),
     UNIQUE KEY uk_user_file_storage_key (storage_key),
     KEY idx_user_file_user_kind (user_id, kind),
     KEY idx_user_file_schedule (user_id, schedule_id),
+    KEY idx_user_file_goal (user_id, goal_id),
 
     CONSTRAINT fk_user_file_user
         FOREIGN KEY (user_id)

@@ -157,7 +157,7 @@
         if (original?.serverIds.length > 1) {
             const { startDate, endDate, excludedDates } = plan;
             await FG().goalApi.updateCategoryPeriod(original.id, { startDate, endDate, excludedDates });
-            return;
+            return original.serverIds[0] ?? null;
         }
         if (original && plan.goals.length !== 1) throw new Error("기존 목표의 개수는 수정할 수 없습니다.");
         const bodies = await Promise.all(plan.goals.map(async g => {
@@ -166,9 +166,11 @@
             if(plan.grade === "ADULT") Object.assign(body,{categoryId:await hash(plan.category),description:plan.category});
             return body;
         }));
-        if (original) await FG().goalApi.update(original.id,bodies[0]);
-        else if(plan.grade === "ADULT") await FG().goalApi.createCategoryPlans(bodies);
-        else await FG().goalApi.create(bodies[0]);
+        // 학습 자료를 붙일 목표 번호를 돌려준다(여러 개를 한 번에 만들면 첫 번째 목표에 붙인다).
+        if (original) { await FG().goalApi.update(original.id,bodies[0]); return original.id; }
+        if(plan.grade === "ADULT") { const created = await FG().goalApi.createCategoryPlans(bodies); return created?.[0]?.goalId ?? null; }
+        const created = await FG().goalApi.create(bodies[0]);
+        return created?.goalId ?? null;
     }
 
     // 공부 기간에 포함되는 날짜 계산
@@ -929,8 +931,18 @@
                     }
 
 
-                    await persistPlan(newPlan, original);
+                    const materialInput = form.querySelector(".plan-material-input");
+                    const materialFile = materialInput?.files?.[0] || null;
+                    const goalIdForMaterial = await persistPlan(newPlan, original);
                     persisted = true;
+                    // 학습 자료(선택): 목표가 저장된 뒤에 올린다. 자료 올리기가 실패해도 목표는 저장된 상태다.
+                    if (materialFile && goalIdForMaterial != null) {
+                        try {
+                            await window.FocusGrowFiles.uploadMaterial(materialFile, goalIdForMaterial);
+                        } catch (uploadError) {
+                            showToast("목표는 저장됐지만 자료를 올리지 못했어요: " + (uploadError?.message || "") + " (자료함에서 다시 올릴 수 있어요)", "error");
+                        }
+                    }
                     resetForm(); changeTab(true);
                     await refreshServer();
                     // 신규 목표는 계급별 QUEST 알림, 수정은 저장 완료 알림

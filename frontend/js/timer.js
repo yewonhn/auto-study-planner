@@ -885,6 +885,8 @@
 
         FG.updateTimerStatus();
 
+        // 공부하는 목표(자료 화면을 열 때 쓴다)
+        let startedGoalId = null;
 
         try {
 
@@ -906,6 +908,7 @@
                 }
 
                 const selected = tasks[0];
+                startedGoalId = selected?.goalId ?? null;
 
                 if (!selected || !FG.state.isLoggedIn || ownerToken !== FG.getAccessToken?.()) return false;
 
@@ -940,6 +943,9 @@
             FG.renderTimer();
 
             FG.showPage("timer");
+
+            // 목표에 올려 둔 학습 자료가 있으면 옆 화면에 연다(없으면 아무 일도 없다)
+            window.FocusGrowStudyDocs?.open?.({ goalId: startedGoalId });
 
             return true;
 

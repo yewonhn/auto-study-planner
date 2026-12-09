@@ -48,11 +48,14 @@ public class UserFile {
     /** 인증 사진이 붙은 일정(선택). 외래키는 두지 않는다(일정이 지워져도 사진은 남는다). */
     private Long scheduleId;
 
+    /** 자료를 연결한 학습 목표(선택). 외래키는 두지 않는다(목표가 지워져도 자료는 남는다). */
+    private Long goalId;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
     public UserFile(User user, Kind kind, String originalName, String contentType, long sizeBytes,
-                    String storageKey, Long scheduleId, LocalDateTime createdAt) {
+                    String storageKey, Long scheduleId, Long goalId, LocalDateTime createdAt) {
         this.user = user;
         this.kind = kind;
         this.originalName = originalName;
@@ -60,6 +63,13 @@ public class UserFile {
         this.sizeBytes = sizeBytes;
         this.storageKey = storageKey;
         this.scheduleId = scheduleId;
+        this.goalId = goalId;
         this.createdAt = createdAt;
+    }
+
+    /** 필기를 합쳐 다시 저장할 때: 내용(크기, 보관 키)을 새것으로 바꾼다. */
+    public void replaceContent(String storageKey, long sizeBytes) {
+        this.storageKey = storageKey;
+        this.sizeBytes = sizeBytes;
     }
 }

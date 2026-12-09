@@ -51,7 +51,7 @@ public class FileService {
     public record Download(String originalName, String contentType, long size, InputStream content) {}
 
     @Transactional
-    public UserFile upload(Long userId, String kindText, Long scheduleId, String originalName, byte[] data) {
+    public UserFile upload(Long userId, String kindText, Long scheduleId, Long goalId, String originalName, byte[] data) {
         UserFile.Kind kind = parseKind(kindText);
         if (data == null || data.length == 0) {
             throw new IllegalArgumentException("파일을 선택해 주세요.");
@@ -70,6 +70,12 @@ public class FileService {
         if (kind == UserFile.Kind.MATERIAL && scheduleId != null) {
             throw new IllegalArgumentException("자료에는 일정을 연결할 수 없어요.");
         }
+        if (kind == UserFile.Kind.PROOF && goalId != null) {
+            throw new IllegalArgumentException("인증 사진에는 목표를 연결할 수 없어요. 일정을 연결해 주세요.");
+        }
+        if (goalId != null) {
+            goals.findByGoalIdAndUser_UserId(goalId, userId).orElseThrow(() -> new NotFoundException("목표를 찾을 수 없습니다."));
+        }
         if (files.countByUser(userId) >= MAX_FILES) {
             throw new IllegalArgumentException("파일은 최대 " + MAX_FILES + "개까지 올릴 수 있어요. 안 쓰는 파일을 지워 주세요.");
         }
@@ -87,7 +93,7 @@ public class FileService {
         User user = users.findById(userId).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
         String key = userId + "/" + UUID.randomUUID() + extensionOf(contentType);
         UserFile saved = files.save(new UserFile(user, kind, cleanName(originalName), contentType,
-                data.length, key, scheduleId, LocalDateTime.now(clock)));
+                data.length, key, scheduleId, goalId, LocalDateTime.now(clock)));
         try {
             storage.save(key, new ByteArrayInputStream(data), data.length, contentType);
         } catch (IOException e) {
@@ -97,8 +103,44 @@ public class FileService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserFile> list(Long userId, String kindText) {
-        return files.findMine(userId, parseKind(kindText));
+    public List<UserFile> list(Long userId, String kindText, Long goalId) {
+        UserFile.Kind kind = parseKind(kindText);
+        return goalId == null ? files.findMine(userId, kind) : files.findMineByGoal(userId, kind, goalId);
+    }
+
+    /**
+     * 필기를 합쳐 만든 새 PDF로 자료를 바꿔 저장한다: 새 내용을 저장하고 기존 내용은 지운다.
+     * 파일 번호, 이름, 연결된 목표는 그대로다. 자료(PDF)만 바꿀 수 있고, 새 파일도 PDF여야 한다.
+     */
+    @Transactional
+    public UserFile replace(Long userId, Long fileId, byte[] data) {
+        UserFile file = files.findOwned(fileId, userId).orElseThrow(() -> new NotFoundException("파일을 찾을 수 없습니다."));
+        if (file.getKind() != UserFile.Kind.MATERIAL || !"application/pdf".equals(file.getContentType())) {
+            throw new IllegalArgumentException("PDF 자료만 수정해서 저장할 수 있어요.");
+        }
+        if (data == null || data.length == 0) {
+            throw new IllegalArgumentException("파일을 선택해 주세요.");
+        }
+        if (data.length > MAX_FILE_BYTES) {
+            throw new IllegalArgumentException("파일은 10MB까지 올릴 수 있어요.");
+        }
+        if (!"application/pdf".equals(detectType(data))) {
+            throw new IllegalArgumentException("PDF 파일만 저장할 수 있어요.");
+        }
+        long others = files.totalSizeByUser(userId) - file.getSizeBytes();
+        if (others + data.length > MAX_TOTAL_BYTES) {
+            throw new IllegalArgumentException("저장 공간(200MB)이 부족해요. 안 쓰는 파일을 지워 주세요.");
+        }
+        String oldKey = file.getStorageKey();
+        String newKey = userId + "/" + UUID.randomUUID() + ".pdf";
+        try {
+            storage.save(newKey, new ByteArrayInputStream(data), data.length, "application/pdf");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e); // 기존 내용은 그대로 남는다
+        }
+        file.replaceContent(newKey, data.length);
+        storage.delete(oldKey);
+        return file;
     }
 
     @Transactional(readOnly = true)

@@ -25,6 +25,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import org.springframework.http.HttpMethod;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -149,16 +150,87 @@ class FileApiTest {
         upload(me, "PROOF", "p4.png", PNG, mySchedule).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void materialCanBeLinkedToMyGoalOnly() throws Exception {
+        String me = account();
+        String other = account();
+        long myGoal = goalOf(me);
+        long othersGoal = goalOf(other);
+
+        upload(me, "MATERIAL", "m.pdf", PDF, null, myGoal).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.goalId").value(myGoal));
+        upload(me, "MATERIAL", "x.pdf", PDF, null, othersGoal).andExpect(status().isNotFound());
+        upload(me, "PROOF", "p.png", PNG, null, myGoal).andExpect(status().isBadRequest());
+
+        http.perform(get("/api/files").param("kind", "MATERIAL").param("goalId", String.valueOf(myGoal))
+                        .header("Authorization", me))
+                .andExpect(jsonPath("$.items.length()").value(1));
+        http.perform(get("/api/files").param("kind", "MATERIAL").param("goalId", String.valueOf(othersGoal))
+                        .header("Authorization", me))
+                .andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @Test
+    void editedPdfReplacesTheOldContent() throws Exception {
+        String me = account();
+        String other = account();
+        long goal = goalOf(me);
+        long id = json.readTree(upload(me, "MATERIAL", "교재.pdf", PDF, null, goal).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("fileId").asLong();
+        byte[] edited = "%PDF-1.7\n% edited with notes\n1 0 obj\n<<>>\nendobj\n".getBytes();
+
+        http.perform(replace(id, me, "교재.pdf", edited)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.fileId").value(id))
+                .andExpect(jsonPath("$.originalName").value("교재.pdf"))
+                .andExpect(jsonPath("$.goalId").value(goal))
+                .andExpect(jsonPath("$.sizeBytes").value(edited.length));
+        // 열어 보면 수정한 내용이고, 기존 내용은 더 이상 없다
+        assertArrayEquals(edited, http.perform(get("/api/files/" + id + "/content").header("Authorization", me))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+        http.perform(get("/api/files").param("kind", "MATERIAL").header("Authorization", me))
+                .andExpect(jsonPath("$.items.length()").value(1));
+
+        // PDF가 아니거나 남의 파일이면 바꿀 수 없다
+        http.perform(replace(id, me, "x.pdf", "hello".getBytes())).andExpect(status().isBadRequest());
+        http.perform(replace(id, other, "x.pdf", edited)).andExpect(status().isNotFound());
+        long image = json.readTree(upload(me, "MATERIAL", "p.png", PNG, null).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("fileId").asLong();
+        http.perform(replace(image, me, "x.pdf", edited)).andExpect(status().isBadRequest());
+    }
+
     // ---------- 도우미 ----------
 
     private org.springframework.test.web.servlet.ResultActions upload(
-            String bearer, String kind, String name, byte[] data, Long scheduleId) throws Exception {
+            String bearer, String kind, String name, byte[] data, Long scheduleId, Long goalId) throws Exception {
         var request = multipart("/api/files")
                 .file(new MockMultipartFile("file", name, "application/octet-stream", data))
                 .param("kind", kind)
                 .header("Authorization", bearer);
         if (scheduleId != null) request.param("scheduleId", String.valueOf(scheduleId));
+        if (goalId != null) request.param("goalId", String.valueOf(goalId));
         return http.perform(request);
+    }
+
+    private org.springframework.test.web.servlet.RequestBuilder replace(
+            long id, String bearer, String name, byte[] data) {
+        return multipart(HttpMethod.PUT, "/api/files/" + id + "/content")
+                        .file(new MockMultipartFile("file", name, "application/pdf", data))
+                        .header("Authorization", bearer);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions upload(
+            String bearer, String kind, String name, byte[] data, Long scheduleId) throws Exception {
+        return upload(bearer, kind, name, data, scheduleId, null);
+    }
+
+    private long goalOf(String bearer) throws Exception {
+        String body = http.perform(post("/api/goals").header("Authorization", bearer)
+                        .contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("title", "국어", "startDate", "2026-10-27",
+                                "endDate", "2026-10-29", "totalAmount", 10, "unit", "page"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return json.readTree(body).get("goalId").asLong();
     }
 
     /** 목표를 하나 만들고 그 첫 일정의 ID를 돌려준다. */

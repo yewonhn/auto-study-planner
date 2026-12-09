@@ -68,12 +68,13 @@
         return (await response.json()).items || [];
     }
 
-    async function uploadFile(file, kind, scheduleId) {
+    async function uploadFile(file, kind, scheduleId, goalId) {
         if (file.size > MAX_BYTES) throw new Error("파일은 10MB까지 올릴 수 있어요.");
         const form = new FormData();
         form.append("file", file);
         form.append("kind", kind);
         if (scheduleId != null) form.append("scheduleId", String(scheduleId));
+        if (goalId != null) form.append("goalId", String(goalId));
         return (await request("", { method: "POST", body: form })).json();
     }
 
@@ -320,7 +321,14 @@
         syncVisibility();
     }
 
-    window.FocusGrowFiles = { uploadProof };
+    // 목표 저장 화면에서 부른다: 고른 자료를 그 목표의 학습 자료로 올린다.
+    async function uploadMaterial(file, goalId) {
+        const result = await uploadFile(file, "MATERIAL", null, goalId);
+        toast("학습 자료를 올렸어요! 공부를 시작하면 옆 화면에서 볼 수 있어요.", "success");
+        return result;
+    }
+
+    window.FocusGrowFiles = { uploadProof, uploadMaterial, listFiles, request };
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
     } else {
