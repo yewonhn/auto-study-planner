@@ -1,0 +1,147 @@
+/* ========================================
+   테마 (Pink / White / Green)
+   색 자체는 js/theme.js가 바꾼다. 여기에는 테마 고르기 창과 테마별 추가 꾸밈만 둔다.
+======================================== */
+
+/* 테마 고르기 창 (MY > 테마 변경) */
+.theme-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(40, 28, 40, 0.55);
+}
+
+.theme-card {
+    width: 100%;
+    max-width: 360px;
+    border: 3px solid var(--border-dark, #493449);
+    background: var(--bg-card, #FFF4FA);
+    color: var(--text-main, #493449);
+    box-shadow: 4px 4px 0 var(--border-dark, #493449);
+}
+
+.theme-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 3px solid var(--border-dark, #493449);
+    background: var(--color-primary-light, #E9DCF6);
+    font-weight: 700;
+}
+
+.theme-close {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border-dark, #493449);
+    background: var(--bg-card, #FFF4FA);
+    color: var(--text-main, #493449);
+    font: inherit;
+    cursor: pointer;
+}
+
+.theme-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.theme-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 2px solid var(--border-color, #C6A9D2);
+    background: var(--bg-input, #FFFAFD);
+    color: var(--text-main, #493449);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.theme-option.is-selected {
+    border-color: var(--border-dark, #493449);
+    box-shadow: 3px 3px 0 var(--border-dark, #493449);
+}
+
+.theme-swatches {
+    display: inline-flex;
+    flex-shrink: 0;
+    border: 2px solid #493449;
+}
+
+.theme-swatches i {
+    display: block;
+    width: 22px;
+    height: 34px;
+}
+
+.theme-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.theme-text small {
+    font-size: 0.78rem;
+    color: var(--text-muted, #795C79);
+}
+
+.theme-mark {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+/* Green: 칠판 느낌의 질감 (색은 theme.js가 초록/분필색으로 바꾼다) */
+html[data-theme="green"] body {
+    background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.06), transparent 55%),
+        radial-gradient(ellipse at 80% 90%, rgba(255, 255, 255, 0.04), transparent 50%);
+    background-attachment: fixed;
+}
+
+html[data-theme="green"] .app {
+    box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.06), inset 0 0 60px rgba(0, 0, 0, 0.25);
+}
+
+/* 그림(픽셀아트) 배경도 테마 색을 따라가게 한다. 캐릭터/고양이/소품 그림은 원래 색 그대로 둔다. */
+.welcome-page {
+    isolation: isolate;
+}
+
+html[data-theme="white"] #roomBackground {
+    filter: grayscale(1) contrast(1.05) brightness(1.05);
+}
+
+html[data-theme="green"] #roomBackground {
+    filter: sepia(1) hue-rotate(75deg) saturate(0.75) brightness(0.8) contrast(1.05);
+}
+
+/* 환영 화면 배경 그림: 창(로그인 버튼)은 그대로 두고 그림만 바꾸려고 가상 요소로 한 번 더 깐다 */
+html[data-theme="white"] .welcome-page,
+html[data-theme="green"] .welcome-page {
+    background-image: none;
+}
+
+html[data-theme="white"] .welcome-page::before,
+html[data-theme="green"] .welcome-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("../assets/pixel/welcome-background.png") center / cover no-repeat;
+}
+
+html[data-theme="white"] .welcome-page::before {
+    filter: grayscale(1) contrast(1.05) brightness(1.05);
+}
+
+html[data-theme="green"] .welcome-page::before {
+    filter: sepia(1) hue-rotate(75deg) saturate(0.75) brightness(0.8) contrast(1.05);
+}

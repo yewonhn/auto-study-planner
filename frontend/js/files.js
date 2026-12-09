@@ -10,6 +10,7 @@
     if (!FG || window.focusGrowFilesLoaded) return;
     window.focusGrowFilesLoaded = true;
 
+    const SHOW_DOCK = false;
     const MAX_BYTES = 10 * 1024 * 1024;
     const TABS = [
         { kind: "MATERIAL", label: "자료", accept: "application/pdf,image/jpeg,image/png,image/gif,image/webp", empty: "아직 올린 자료가 없어요.\n교재 PDF나 사진을 올려 두면 공부하면서 볼 수 있어요." },
@@ -298,7 +299,7 @@
             try {
                 await uploadFile(file, "PROOF", scheduleId);
                 toast("인증 사진을 올렸어요! 자료함의 인증 탭에서 볼 수 있어요.", "success");
-                if (!panel.hidden && state.kind === "PROOF") refresh();
+                if (panel && !panel.hidden && state.kind === "PROOF") refresh();
             } catch (error) {
                 toast(error.message || "인증 사진을 올리지 못했어요.", "error");
             }
@@ -307,6 +308,9 @@
     }
 
     function init() {
+        // 왼쪽 위 "자료" 버튼과 패널은 쓰지 않는다(자료는 목표 저장 화면에서 올리고, 공부 시작 때 연다).
+        // 아래 코드는 이후에 자료/인증 사진 관리 화면을 다시 만들 때 쓸 수 있도록 남겨 둔다.
+        if (!SHOW_DOCK) return;
         build();
         const nav = document.querySelector(".top-menu");
         if (nav) {
