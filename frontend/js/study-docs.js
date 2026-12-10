@@ -29,9 +29,9 @@
     const S = {
         open: false, files: [], matched: new Set(), file: null, bytes: null, pdf: null,
         pages: [], tool: "pen", color: COLORS[0].value, sizeIndex: 1,
-        history: [], dirty: false, saving: false, loadToken: 0
+        history: [], dirty: false, saving: false, editing: false, loadToken: 0
     };
-    let pane, pagesBox, select, saveBtn, dirtyMark, toolButtons = {}, undoBtn, observer, watchTimer, mobileBar;
+    let pane, pagesBox, select, saveBtn, editBtn, closeBtn, dirtyMark, toolButtons = {}, undoBtn, observer, watchTimer, mobileBar;
 
     // ---------- 도우미 ----------
     function el(tag, className, text) {
@@ -126,7 +126,8 @@
     function setDirty(value) {
         S.dirty = value;
         if (dirtyMark) dirtyMark.hidden = !value;
-        if (undoBtn) undoBtn.disabled = !S.history.length;
+        if (undoBtn) undoBtn.disabled = !S.editing || S.saving || !S.history.length;
+        if (saveBtn) saveBtn.disabled = !S.editing || S.saving;
     }
 
     function pointOf(page, event) {
@@ -155,6 +156,7 @@
     }
 
     function undo() {
+        if (!S.editing || S.saving) return;
         const entry = S.history.pop();
         if (!entry) return;
         if (entry.t === "add") {
@@ -206,7 +208,7 @@
         const overlay = page.overlay;
         let current = null;
         overlay.addEventListener("pointerdown", event => {
-            if (!S.pdf || event.button > 0) return;
+            if (!S.pdf || !S.editing || S.saving || event.button > 0 || current) return;
             const point = pointOf(page, event);
             if (S.tool === "text") {
                 event.preventDefault();
@@ -254,6 +256,8 @@
         observer = null;
         try { S.pdf?.destroy?.(); } catch (e) { /* 이미 닫힘 */ }
         S.pdf = null;
+        S.bytes = null;
+        S.editing = false;
         S.pages = [];
         S.history = [];
         pagesBox?.replaceChildren();
@@ -261,15 +265,33 @@
     }
 
     function setEditable(editable) {
-        for (const key of ["pen", "hl", "text", "erase"]) toolButtons[key].disabled = !editable;
-        undoBtn.disabled = true;
-        saveBtn.disabled = !editable;
-        pane.classList.toggle("is-readonly", !editable);
+        S.editing = Boolean(editable && S.pdf && !S.saving);
+        for (const key of ["pen", "hl", "text", "erase"]) toolButtons[key].disabled = !S.editing;
+        undoBtn.disabled = !S.editing || !S.history.length;
+        saveBtn.disabled = !S.editing || S.saving;
+        editBtn.disabled = !S.pdf || S.saving;
+        editBtn.textContent = S.editing ? "편집 취소" : "편집하기";
+        editBtn.setAttribute("aria-pressed", String(S.editing));
+        pane.classList.toggle("is-readonly", !S.editing);
+        S.pages.forEach(page => { page.overlay.style.pointerEvents = S.editing && page.editable ? "auto" : "none"; });
+    }
+
+    async function toggleEdit() {
+        if (!S.pdf || S.saving) return;
+        if (!S.editing) { setEditable(true); return; }
+        if (document.activeElement?.classList.contains("docs-textbox")) document.activeElement.blur();
+        if (!(await confirmLoseChanges())) return;
+        if (S.saving || !S.pdf) return;
+        S.pages.forEach(page => { page.strokes = []; redraw(page); });
+        S.history = [];
+        setDirty(false);
+        setEditable(false);
     }
 
     async function openFile(file) {
         clearDocument();
         S.file = file;
+        setEditable(false);
         const token = S.loadToken;
         pagesBox.replaceChildren(el("p", "docs-message", "자료를 불러오는 중..."));
         try {
@@ -292,7 +314,8 @@
             if (token !== S.loadToken) { pdf.destroy?.(); return; }
             S.pdf = pdf;
             await buildPages(pdf, token);
-            setEditable(true);
+            if (token !== S.loadToken) return;
+            setEditable(false);
         } catch (error) {
             if (token !== S.loadToken) return;
             pagesBox.replaceChildren(el("p", "docs-message", error.message || "자료를 열지 못했어요."));
@@ -325,6 +348,7 @@
             const page = { n, pdfPage, viewport, wrap, canvas, overlay, strokes: [], rendered: false,
                 editable: !pdfPage.rotate };
             wrap._page = page;
+            overlay.style.pointerEvents = "none";
             if (page.editable) attachDrawing(page); else wrap.classList.add("is-rotated");
             S.pages.push(page);
             pagesBox.append(wrap);
@@ -351,9 +375,17 @@
     }
 
     async function save() {
-        if (S.saving || !S.pdf || !S.file) return false;
+        if (S.saving || !S.pdf || !S.file || !S.editing) return false;
+        if (document.activeElement?.classList.contains("docs-textbox")) document.activeElement.blur();
         if (!S.dirty) { toast("바꾼 내용이 없어요.", "warning"); return true; }
         S.saving = true;
+        const file = S.file;
+        const token = S.loadToken;
+        const accountToken = FG.getAccessToken?.();
+        select.disabled = editBtn.disabled = closeBtn.disabled = true;
+        pane.classList.add("is-readonly");
+        undoBtn.disabled = true;
+        Object.values(toolButtons).forEach(b => { b.disabled = true; });
         saveBtn.textContent = "저장 중...";
         saveBtn.disabled = true;
         try {
@@ -371,12 +403,14 @@
                 pdfPage.drawImage(image, { x: 0, y: 0, width, height });
             }
             const out = await pdfDoc.save();
+            if (out.byteLength > 10 * 1024 * 1024) throw new Error("편집한 PDF가 10MB를 초과했어요.");
+            if (token !== S.loadToken || accountToken !== FG.getAccessToken?.()) throw new Error("로그인 또는 자료가 변경되었어요.");
             const form = new FormData();
-            form.append("file", new Blob([out], { type: "application/pdf" }), S.file.originalName);
-            const saved = await (await files().request(`/${S.file.fileId}/content`, { method: "PUT", body: form })).json();
-            Object.assign(S.file, saved);
+            form.append("file", new Blob([out], { type: "application/pdf" }), file.originalName);
+            const saved = await (await files().request(`/${file.fileId}/content`, { method: "PUT", body: form })).json();
+            Object.assign(file, saved);
             toast("필기를 합쳐서 저장했어요!", "success");
-            await openFile(S.file); // 합쳐진 PDF를 새로 연다(저장된 필기는 그림으로 합쳐져 있다)
+            await openFile(file); // 합쳐진 PDF를 새로 읽기 모드로 연다
             return true;
         } catch (error) {
             toast(error.message || "저장하지 못했어요.", "error");
@@ -384,7 +418,8 @@
         } finally {
             S.saving = false;
             saveBtn.textContent = "저장";
-            saveBtn.disabled = !S.pdf;
+            select.disabled = closeBtn.disabled = false;
+            setEditable(S.editing);
         }
     }
 
@@ -405,6 +440,7 @@
         select = el("select", "docs-select");
         select.setAttribute("aria-label", "자료 선택");
         select.addEventListener("change", async () => {
+            if (S.saving) { select.value = String(S.file.fileId); return; }
             const next = S.files.find(f => String(f.fileId) === select.value);
             if (!next || next === S.file) return;
             if (await confirmLoseChanges()) openFile(next);
@@ -413,7 +449,9 @@
         dirtyMark = el("span", "docs-dirty", "● 저장 안 됨");
         dirtyMark.hidden = true;
         saveBtn = button("저장", "docs-btn docs-btn-primary", save);
-        head.append(select, dirtyMark, saveBtn, button("닫기", "docs-btn", () => close()));
+        editBtn = button("편집하기", "docs-btn", toggleEdit);
+        closeBtn = button("닫기", "docs-btn", () => close());
+        head.append(select, dirtyMark, editBtn, saveBtn, closeBtn);
 
         const tools = el("div", "docs-tools");
         [["pen", "✏️ 펜"], ["hl", "🖍 형광펜"], ["text", "T 글상자"], ["erase", "지우개"]].forEach(([key, label]) => {
@@ -534,13 +572,15 @@
 
     // 공부가 끝나면 자료 화면도 닫는다(저장 안 한 필기는 자동 저장한다).
     async function watchStudy() {
-        if (!S.open || FG.timerState?.active) return;
+        if (!S.open || S.saving || FG.timerState?.active) return;
+        if (document.activeElement?.classList.contains("docs-textbox")) document.activeElement.blur();
         if (S.dirty && !(await save())) return; // 저장에 실패하면 필기가 사라지지 않게 열어 둔다
         close(true);
     }
 
     async function close(force) {
-        if (!S.open && !mobileBar) return;
+        if (S.saving || (!S.open && !mobileBar)) return;
+        if (document.activeElement?.classList.contains("docs-textbox")) document.activeElement.blur();
         if (!force && !(await confirmLoseChanges())) return;
         clearInterval(watchTimer);
         watchTimer = null;
