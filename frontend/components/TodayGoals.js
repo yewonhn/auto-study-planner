@@ -73,6 +73,23 @@
 
     }
 
+    // 과거 미달성 학습 일정 조회
+    function getMissedGoals(plans) {
+        const today = window.FocusGrow.getStudyDateKey();
+        const grade = getGrade();
+
+        return plans
+            .filter(plan => plan.grade === grade)
+            .flatMap(plan => plan.goals)
+            .filter(goal => goal.status === "IN_PROGRESS")
+            .flatMap(goal =>
+                goal.dailyPlans.filter(day =>
+                    !day.completed &&
+                    day.amount > 0 &&
+                    day.date < today
+                )
+            );
+    }
 
     
 // 중복 완료 요청 방지
@@ -256,82 +273,53 @@ async function toggleGoal(goal, checked) {
             goal => goal.completed
         ).length;
 
-        const allCompleted = goals.every(
-            goal => goal.completed
+        const remainingGoals = goals.filter(
+            goal => !goal.completed
         );
 
+        // 모두 완료한 카테고리는 기본 목록에서 숨김
+        if (remainingGoals.length === 0) {
+            return null;
+        }
+
         return h("div", {
-
             className: "adult-category-card"
-
         },
 
             h("div", {
-
                 className: "adult-category-header"
-
             },
 
                 h("input", {
-
                     type: "checkbox",
-
-                    checked: allCompleted,
-
+                    checked: false,
                     disabled: true,
-
                     "aria-label": category + " 전체 완료"
-
                 }),
 
-                h("strong", null,
-
-                    "📂 " + category
-
-                ),
+                h("strong", null, "📂 " + category),
 
                 h("span", null,
-
                     `${completedCount}/${goals.length}`
-
                 )
-
             ),
 
             h("progress", {
-
                 className: "category-progress",
-
                 max: goals.length,
-
                 value: completedCount
-
             }),
 
-            ...goals.map(goal =>
-
+            ...remainingGoals.map(goal =>
                 h(GoalItem, {
-
-                    key: `${goal.planId}-${goal.goalIndex}`,
-
+                    key: String(
+                        goal.scheduleId ??
+                        `${goal.planId}-${goal.goalIndex}-${goal.date}`
+                    ),
                     goal: goal
-
                 })
-
-            ),
-
-            allCompleted
-
-                ? h("p", {
-
-                    className: "category-completed"
-
-                }, "🎉 오늘의 카테고리 목표 달성!")
-
-                : null
-
+            )
         );
-
     }
 
 
@@ -442,83 +430,174 @@ async function toggleGoal(goal, checked) {
         }, [completedCount, goals.length]);
 
 
-        // 오늘 등록된 목표가 없는 경우
-        if (goals.length === 0) {
+        // 오늘의 완료 및 미완료 일정 분리
+        const remainingGoals = goals.filter(
+            goal => !goal.completed
+        );
 
-            return h("p", {
+        const completedGoals = goals.filter(
+            goal => goal.completed
+        );
 
-                className: "plan-empty"
+        // 과거 미달성 일정 조회
+        const missedGoals = getMissedGoals(plans);
 
-            }, "오늘 등록된 학습 목표가 없어요.");
+        const isAdult = getGrade() === "ADULT";
 
+        // 학습 일정 고유 키
+        function goalKey(goal) {
+            return String(
+                goal.scheduleId ??
+                `${goal.planId}-${goal.goalIndex}-${goal.date}`
+            );
         }
 
+        // 성인 카테고리별 학습 목표 분류
+        const categories = new Map();
 
-        // 성인: 카테고리별 목표 분류
-        if (getGrade() === "ADULT") {
-
-            const categories = new Map();
+        if (isAdult) {
 
             goals.forEach(goal => {
 
-                const category =
-                    goal.category || "기타";
+                const category = goal.category || "기타";
 
                 if (!categories.has(category)) {
-
                     categories.set(category, []);
-
                 }
 
                 categories.get(category).push(goal);
-
             });
-
-            return h(
-
-                React.Fragment,
-
-                null,
-
-                ...Array.from(categories.entries())
-                    .map(([category, categoryGoals]) =>
-
-                        h(CategoryItem, {
-
-                            key: category,
-
-                            category: category,
-
-                            goals: categoryGoals
-
-                        })
-
-                    )
-
-            );
-
         }
 
+        // 오늘의 학습 일정 표시
+        let activeContent;
 
-        // 아기와 어린이: 개별 목표 표시
-        return h(
+        if (goals.length === 0) {
 
-            React.Fragment,
+            activeContent = h("p", {
+                className: "plan-empty"
+            }, "오늘 등록된 학습 목표가 없어요.");
 
-            null,
+        } else if (remainingGoals.length === 0) {
 
-            ...goals.map(goal =>
+            // 오늘의 모든 학습 일정 완료
+            activeContent = h("div", {
+                className: "quest-clear"
+            },
 
+                h("strong", {
+                    className: "quest-clear-title"
+                }, "QUEST CLEAR!"),
+
+                h("p", null,
+                    "오늘의 학습을 모두 완료했어요!"
+                ),
+
+                h("small", null,
+                    `${completedGoals.length}/${goals.length} 완료`
+                )
+            );
+
+        } else if (isAdult) {
+
+            // 성인: 카테고리별 미완료 일정 표시
+            activeContent = Array.from(categories.entries())
+                .filter(([, categoryGoals]) =>
+                    categoryGoals.some(goal => !goal.completed)
+                )
+                .map(([category, categoryGoals]) =>
+                    h(CategoryItem, {
+                        key: category,
+                        category: category,
+                        goals: categoryGoals
+                    })
+                );
+
+        } else {
+
+            // 아기 및 어린이: 미완료 일정만 표시
+            activeContent = remainingGoals.map(goal =>
                 h(GoalItem, {
-
-                    key: `${goal.planId}-${goal.goalIndex}`,
-
+                    key: goalKey(goal),
                     goal: goal
-
                 })
+            );
+        }
 
+        // 완료한 학습 목록
+        const completedContent = completedGoals.length > 0
+
+            ? h("details", {
+                className: "completed-quest-list",
+                key: window.FocusGrow.getStudyDateKey()
+            },
+
+                h("summary", null,
+                    `완료한 학습 ${completedGoals.length}개`
+                ),
+
+                h("div", {
+                    className: "completed-quest-items"
+                },
+
+                    ...completedGoals.map(goal =>
+                        h("div", {
+                            key: goalKey(goal)
+                        },
+
+                            isAdult
+                                ? h("small", {
+                                    className: "completed-category-label"
+                                }, goal.category || "기타")
+                                : null,
+
+                            h(GoalItem, {
+                                goal: goal
+                            })
+                        )
+                    )
+                )
             )
 
+            : null;
+
+        // 과거 미달성 일정 안내
+        const missedContent = missedGoals.length > 0
+
+            ? h("div", {
+                className: "missed-quest-notice"
+            },
+
+                h("strong", {
+                    className: "missed-quest-title"
+                }, `미달성 학습 일정 ${missedGoals.length}건`),
+
+                h("p", null,
+                    "완료하지 못한 학습 일정이 있어요. " +
+                    "남은 학습 계획을 다시 확인해 보세요."
+                ),
+
+                h("button", {
+                    type: "button",
+                    className: "missed-quest-btn",
+
+                    onClick: () => {
+                        window.FocusGrow.showPage("goal");
+                    }
+
+                }, "미달성 학습 계획 확인하기 →")
+            )
+
+            : null;
+
+        // 최종 화면 출력
+        return h(
+            React.Fragment,
+            null,
+
+            activeContent,
+            completedContent,
+            missedContent
         );
 
     }

@@ -725,3 +725,144 @@
     text-align: center;
     word-break: keep-all;
 }
+
+/* ========================================
+   완료 학습 목록 및 미달성 일정 안내
+======================================== */
+
+/* 완료한 학습 접기 / 펼치기 */
+
+.completed-quest-list {
+    margin-top: 14px;
+    border: 1px solid #B391BD;
+    background-color: #F4E6FC;
+}
+
+.completed-quest-list summary {
+    padding: 12px;
+    color: #795C79;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.completed-quest-list summary:hover {
+    background-color: #E9DCF6;
+}
+
+.completed-quest-items {
+    padding: 0 12px 10px;
+}
+
+.completed-quest-items .task {
+    opacity: 0.8;
+}
+
+.completed-category-label {
+    display: block;
+    margin-top: 10px;
+    color: #795C79;
+    font-size: 11px;
+}
+
+/* 오늘의 학습 전체 완료 */
+
+.quest-clear {
+    margin: 10px 0;
+    padding: 22px 12px;
+
+    border: 2px solid #B391BD;
+    background-color: #F4E6FC;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #D9B5D4;
+
+    text-align: center;
+    color: #795C79;
+}
+
+.quest-clear-title {
+    display: block;
+    margin-bottom: 12px;
+
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+
+    color: #76518C;
+}
+
+.quest-clear p {
+    margin: 8px 0;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.quest-clear small {
+    font-size: 12px;
+}
+
+/* 과거 미달성 일정 안내 */
+
+.missed-quest-notice {
+    margin-top: 16px;
+    padding: 14px;
+
+    border: 2px solid #B391BD;
+    background-color: #FFF0E8;
+
+    box-shadow: 2px 2px 0 #D9B5D4;
+}
+
+.missed-quest-title {
+    display: block;
+    margin-bottom: 8px;
+
+    font-size: 13px;
+    color: #865D50;
+}
+
+.missed-quest-notice p {
+    margin: 0 0 12px;
+
+    font-size: 12px;
+    line-height: 1.7;
+    color: #865D50;
+
+    word-break: keep-all;
+}
+
+.missed-quest-btn {
+    width: 100%;
+    padding: 10px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #E9D5ED;
+    color: #493449;
+
+    box-shadow: 2px 2px 0 #493449;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.missed-quest-btn:hover {
+    background-color: #F4E6FC;
+}
+
+.missed-quest-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+.missed-quest-btn:focus-visible,
+.completed-quest-list summary:focus-visible {
+    outline: 2px solid #76518C;
+    outline-offset: 2px;
+}
