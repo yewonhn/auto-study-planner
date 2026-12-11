@@ -37,15 +37,40 @@
 
     // 목표 저장 화면에서 부른다: 고른 자료를 그 목표의 학습 자료로 올린다.
     async function uploadMaterial(file, goalId) {
-        if (file.size > MAX_BYTES) throw new Error("파일은 10MB까지 올릴 수 있어요.");
-        const form = new FormData();
-        form.append("file", file);
-        form.append("kind", "MATERIAL");
-        if (goalId != null) form.append("goalId", String(goalId));
-        const result = await (await request("", { method: "POST", body: form })).json();
-        FG.showToast?.("학습 자료를 올렸어요! 공부를 시작하면 옆 화면에서 볼 수 있어요.", "success");
-        return result;
+
+    if (!file) {
+        throw new Error("학습 자료를 선택해 주세요.");
     }
 
-    window.FocusGrowFiles = { uploadMaterial, listFiles, request };
+    if (file.size > MAX_BYTES) {
+        throw new Error("파일은 10MB까지 올릴 수 있어요.");
+    }
+
+    // 학습 목표 ID 검증
+    if (goalId == null || String(goalId).trim() === "") {
+        throw new Error("학습 목표와 자료를 연결하지 못했어요.");
+    }
+
+    const form = new FormData();
+
+    form.append("file", file);
+    form.append("kind", "MATERIAL");
+    form.append("goalId", String(goalId));
+
+    const result = await (
+        await request("", {
+            method: "POST",
+            body: form
+        })
+    ).json();
+
+    FG.showToast?.(
+        "학습 자료를 올렸어요! 공부를 시작하면 옆 화면에서 볼 수 있어요.",
+        "success"
+    );
+
+    return result;
+}
+
+window.FocusGrowFiles = { uploadMaterial, listFiles, request };
 })();

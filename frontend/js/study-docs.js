@@ -75,18 +75,51 @@
 
     // ---------- 자료 목록 ----------
     async function loadMaterials(goalId) {
-        const [items, today] = await Promise.all([
-            files().listFiles("MATERIAL"),
-            FG.goalApi?.getToday?.().catch(() => []) ?? []
-        ]);
-        const todayGoals = new Set((Array.isArray(today) ? today : today?.schedules || []).map(s => s.goalId).filter(g => g != null));
-        if (goalId != null) todayGoals.add(goalId);
-        const matched = new Set(items.filter(f => f.goalId != null && todayGoals.has(f.goalId)).map(f => f.fileId));
-        // 공부하는 목표의 자료 → 오늘 목표의 자료 → 나머지 순서
-        const rank = f => (goalId != null && f.goalId === goalId ? 0 : matched.has(f.fileId) ? 1 : 2);
-        items.sort((a, b) => rank(a) - rank(b));
-        return { items, matched };
+
+    const [items, today] = await Promise.all([
+        files().listFiles("MATERIAL"),
+        FG.goalApi?.getToday?.().catch(() => []) ?? []
+    ]);
+
+    const schedules = Array.isArray(today)
+        ? today
+        : today?.schedules || [];
+
+    const todayGoals = new Set(
+        schedules
+            .map(s => s.goalId)
+            .filter(id => id != null)
+            .map(String)
+    );
+
+    if (goalId != null) {
+        todayGoals.add(String(goalId));
     }
+
+    const matched = new Set(
+        items
+            .filter(f =>
+                f.goalId != null &&
+                todayGoals.has(String(f.goalId))
+            )
+            .map(f => f.fileId)
+    );
+
+    // 현재 공부하는 목표의 교재를 우선 표시
+    const rank = f => (
+        goalId != null &&
+        f.goalId != null &&
+        String(f.goalId) === String(goalId)
+            ? 0
+            : matched.has(f.fileId)
+                ? 1
+                : 2
+    );
+
+    items.sort((a, b) => rank(a) - rank(b));
+
+    return { items, matched };
+}
 
     async function fetchBytes(file) {
         const response = await files().request(`/${file.fileId}/content`);
@@ -548,16 +581,28 @@
         if (S.open || !files()) return;
         let materials;
         try {
-            materials = await loadMaterials(goalId);
+    materials = await loadMaterials(goalId);
         } catch (error) {
-            return; // 자료를 못 불러와도 공부는 계속된다
+
+            console.error(
+                "[FocusGrow] 학습 교재 조회 실패:",
+                error
+            );
+
+            return;
         }
         // 오늘 공부하는 목표에 올려 둔 자료가 있을 때만 연다.
-        if (!materials.items.length || !materials.matched.size) return;
-        S.files = materials.items;
-        S.matched = materials.matched;
-        if (!isDesktop()) {
-            showMobileBar();
+        if (!materials.items.length || !materials.matched.size) {
+
+            console.warn(
+                "[FocusGrow] 연결된 학습 교재가 없습니다.",
+                {
+                    goalId: goalId,
+                    totalMaterials: materials.items.length,
+                    matchedMaterials: materials.matched.size
+                }
+            );
+
             return;
         }
         S.open = true;

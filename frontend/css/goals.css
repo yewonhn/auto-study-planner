@@ -1788,3 +1788,12 @@
 .plan-replan-btn:focus-visible { outline: 2px dashed var(--color-primary); outline-offset: 3px; }
 .plan-replan-btn:disabled, .saved-plan-actions button:disabled { opacity: .6; cursor: wait; }
 .ai-goal-assistant .ai-goal-status[data-type="warning"] { color: var(--color-reward); }
+
+/* 계급별 학습 일정 정책 안내 */
+.goal-policy-notice {
+    margin: 8px 0;
+    font-size: 12px;
+    line-height: 1.6;
+    word-break: keep-all;
+    opacity: 0.9;
+}

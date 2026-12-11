@@ -139,7 +139,14 @@
                 if (!Array.isArray(days)) throw new Error("일정 응답 형식 오류");
                 const parts = String(g.title || row.title || "").split(" · ");
                 const subject = grade === "ADULT" ? "" : parts.length > 1 ? parts.shift() : labels[g.subjectId] || "학습";
-                return {id:g.goalId ?? row.goalId, grade, category:g.description || row.description || "학습", categoryId:g.categoryId || row.categoryId, startDate:g.startDate, endDate:g.endDate, excludedDates:g.excludedDates || [], goals:[{serverId:g.goalId ?? row.goalId,status:g.status || row.status,subject,name:parts.join(" · "),amount:g.totalAmount,unit:g.unit,dailyPlans:days.map(d=>({date:d.date,amount:d.amount,completed:Boolean(d.completed),scheduleId:d.scheduleId}))}]};
+                return {id:g.goalId ?? row.goalId, grade, category:g.description || row.description || "학습", categoryId:g.categoryId || row.categoryId, startDate:g.startDate, endDate:g.endDate, excludedDates:g.excludedDates || [], goals:[{serverId:g.goalId ?? row.goalId,status:g.status || row.status,subject,name:parts.join(" · "),amount:g.totalAmount,unit:g.unit,
+                    dailyPlans: days.map(d => ({date: d.date,
+                                                amount: d.amount,
+                                                completed: Boolean(d.completed),
+                                                scheduleId: d.scheduleId,
+                                                completedAmount: d.completedAmount
+                                                    ?? (d.completed ? d.amount : 0)
+                                            }))}]};
             }));
             if (run !== generation || token !== account()) return;
             // Group adult goals with matching category and period for display.
@@ -158,8 +165,13 @@
         if (plan.grade === "ADULT" && !plan.category) throw new Error("카테고리를 입력해 주세요.");
         if (original?.serverIds.length > 1) {
             const { startDate, endDate, excludedDates } = plan;
-            await FG().goalApi.updateCategoryPeriod(original.id, { startDate, endDate, excludedDates });
-            return original.serverIds[0] ?? null;
+
+            await FG().goalApi.updateCategoryPeriod(
+                original.id,
+                { startDate, endDate, excludedDates }
+            );
+
+            return original.goals.map(goal => goal.serverId ?? null);
         }
         if (original && plan.goals.length !== 1) throw new Error("기존 목표의 개수는 수정할 수 없습니다.");
         const bodies = await Promise.all(plan.goals.map(async g => {
@@ -168,11 +180,42 @@
             if(plan.grade === "ADULT") Object.assign(body,{categoryId:await hash(plan.category),description:plan.category});
             return body;
         }));
-        // 학습 자료를 붙일 목표 번호를 돌려준다(여러 개를 한 번에 만들면 첫 번째 목표에 붙인다).
-        if (original) { await FG().goalApi.update(original.id,bodies[0]); return original.id; }
-        if(plan.grade === "ADULT") { const created = await FG().goalApi.createCategoryPlans(bodies); return created?.[0]?.goalId ?? null; }
-        const created = await FG().goalApi.create(bodies[0]);
-        return created?.goalId ?? null;
+
+
+        // 각 학습 목표의 서버 ID를 배열로 반환
+if (original) {
+    await FG().goalApi.update(original.id, bodies[0]);
+    return [original.id];
+}
+
+if (plan.grade === "ADULT") {
+
+    const created = await FG().goalApi.createCategoryPlans(bodies);
+
+    if (!Array.isArray(created) || created.length !== bodies.length) {
+        console.error("[FocusGrow] 목표 ID 응답 불일치", created);
+        return bodies.map(() => null);
+    }
+
+    // 응답 순서와 목표 정보가 일치하는지 확인
+    return bodies.map((body, index) => {
+        const goal = created[index];
+
+        if (
+            goal?.title !== body.title ||
+            Number(goal?.totalAmount) !== body.totalAmount ||
+            goal?.unit !== body.unit
+        ) {
+            return null;
+        }
+
+        return goal.goalId ?? null;
+    });
+}
+
+const created = await FG().goalApi.create(bodies[0]);
+
+return [created?.goalId ?? null];
     }
 
     function validDate(value) {
@@ -308,77 +351,61 @@
 
     function validatePlan(newPlan, savedPlans) {
 
-        const normalize = value =>
-            value.trim().normalize("NFKC").toLowerCase();
+    const normalize = value =>
+        String(value ?? "").trim().normalize("NFKC").toLowerCase();
 
-        for (const newGoal of newPlan.goals) {
+    // 성인은 일정 개수 제한 없음
+    if (newPlan.grade === "ADULT") {
+        return null;
+    }
 
-            for (const newDay of newGoal.dailyPlans) {
+    for (const newGoal of newPlan.goals) {
 
-                for (const savedPlan of savedPlans) {
+        for (const newDay of newGoal.dailyPlans) {
 
-                    // 같은 계급의 계획만 검사
-                    if (savedPlan.grade !== newPlan.grade) {
+            // 동일 날짜에 등록된 기존 학습 일정
+            const existingGoals = savedPlans
+                .filter(plan => plan.grade === newPlan.grade)
+                .flatMap(plan => plan.goals)
+                .filter(goal =>
+                    goal.dailyPlans.some(day =>
+                        day.date === newDay.date &&
+                        day.amount > 0
+                    )
+                );
 
-                        continue;
+            // 아기: 하루 최대 1개
+            if (newPlan.grade === "BABY") {
 
-                    }
-
-                    for (const savedGoal of savedPlan.goals) {
-
-                        const sameDate =
-                            savedGoal.dailyPlans.some(day =>
-
-                                day.date === newDay.date &&
-                                day.amount > 0
-
-                            );
-
-                        if (!sameDate) {
-
-                            continue;
-
-                        }
-
-
-                        // 아기: 하루 하나의 목표
-                        if (newPlan.grade === "BABY") {
-
-                            return (
-                                newDay.date +
-                                "에는 이미 학습 목표가 있어요."
-                            );
-
-                        }
-
-
-                        // 어린이: 과목당 하루 하나의 목표
-                        if (
-                            newPlan.grade === "CHILD" &&
-                            normalize(savedGoal.subject) ===
-                            normalize(newGoal.subject)
-                        ) {
-
-                            return (
-                                newDay.date + "에는 " +
-                                newGoal.subject +
-                                " 과목의 목표가 이미 있어요."
-                            );
-
-                        }
-
-                    }
-
+                if (existingGoals.length >= 1) {
+                    return newDay.date +
+                        "에는 이미 학습 목표가 있어요.";
                 }
-
             }
 
+            // 어린이: 하루 최대 3개
+            if (newPlan.grade === "CHILD") {
+
+                if (existingGoals.length >= 3) {
+                    return newDay.date +
+                        "에는 이미 학습 목표 3개가 있어요.";
+                }
+
+                // 동일 과목은 하루 최대 1개
+                if (existingGoals.some(goal =>
+                    normalize(goal.subject) ===
+                    normalize(newGoal.subject)
+                )) {
+                    return newDay.date + "에는 " +
+                        newGoal.subject +
+                        " 과목의 목표가 이미 있어요.";
+                }
+            }
         }
-
-        // 성인은 같은 과목의 복수 목표 허용
-        return null;
-
     }
+
+    return null;
+}
 
 
     // ========================================
@@ -779,7 +806,7 @@
                         pageVisible: !form.closest(".goal-page")?.hidden,
                         currentValid: current()
                     });
-                    
+
                     if (!current()) return;
                     const result = readAiResult(response, grade);
                     const items = result.goals.length ? result.goals : [{ subject: "", name: "", amount: null, unit: "" }];
@@ -1135,18 +1162,79 @@
                     }
 
 
-                    const materialInput = form.querySelector(".plan-material-input");
-                    const materialFile = materialInput?.files?.[0] || null;
-                    const goalIdForMaterial = await persistPlan(newPlan, original);
+                    // 계급별 학습 자료 가져오기
+                    const materialFiles = grade === "ADULT"
+
+                        ? Array.from(
+                            form.querySelectorAll(".adult-goal-item")
+                        ).map(item =>
+                            item.querySelector(".plan-material-input")
+                                ?.files?.[0] ?? null
+                        )
+
+                        : [
+                            form.querySelector(".plan-material-input")
+                                ?.files?.[0] ?? null
+                        ];
+
+                    const token = account();
+
+                    // 학습 목표 저장 후 개별 목표 ID 가져오기
+                    const goalIds = await persistPlan(newPlan, original);
+
                     persisted = true;
-                    // 학습 자료(선택): 목표가 저장된 뒤에 올린다. 자료 올리기가 실패해도 목표는 저장된 상태다.
-                    if (materialFile && goalIdForMaterial != null) {
+
+                    // 각 학습 목표에 해당하는 교재 업로드
+                    for (let i = 0; i < materialFiles.length; i++) {
+
+                        if (account() !== token) return;
+
+                        const materialFile = materialFiles[i];
+
+                        if (!materialFile) continue;
+
+                        const goalId = goalIds?.[i];
+
                         try {
-                            await window.FocusGrowFiles.uploadMaterial(materialFile, goalIdForMaterial);
+
+                            if (
+                                goalId == null ||
+                                String(goalId).trim() === ""
+                            ) {
+                                throw new Error(
+                                    "학습 목표 ID를 확인할 수 없어요."
+                                );
+                            }
+
+                            if (!window.FocusGrowFiles?.uploadMaterial) {
+                                throw new Error(
+                                    "교재 업로드 기능을 불러오지 못했어요."
+                                );
+                            }
+
+                            await window.FocusGrowFiles.uploadMaterial(
+                                materialFile,
+                                goalId
+                            );
+
                         } catch (uploadError) {
-                            showToast("목표는 저장됐지만 자료를 올리지 못했어요: " + (uploadError?.message || "") + " (자료함에서 다시 올릴 수 있어요)", "error");
+
+                            console.error(
+                                "[FocusGrow] 교재 업로드 실패:",
+                                uploadError
+                            );
+
+                            showToast(
+                                (inputGoals[i]?.name || "학습 목표") +
+                                ": 목표는 저장됐지만 교재를 올리지 못했어요. " +
+                                (uploadError?.message || ""),
+                                "error"
+                            );
                         }
                     }
+
+                    if (account() !== token) return;
+
                     resetForm(); changeTab(true);
                     await refreshServer();
                     // 신규 목표는 계급별 QUEST 알림, 수정은 저장 완료 알림
@@ -1194,8 +1282,19 @@
         function setCategoryPeriodOnly(periodOnly) {
             find("Category").disabled = periodOnly;
             find("AddGoalBtn").disabled = periodOnly;
-            form.querySelectorAll(".adult-goal-item input, .adult-goal-item select, .adult-remove-goal-btn")
-                .forEach(field => { field.disabled = periodOnly; });
+
+            form.querySelectorAll(
+                ".adult-goal-item input, .adult-goal-item select, .adult-remove-goal-btn"
+            ).forEach(field => {
+
+                // 교재 첨부는 기존 목표에서도 허용
+                if (field.classList.contains("plan-material-input")) {
+                    field.disabled = false;
+                } else {
+                    field.disabled = periodOnly;
+                }
+
+            });
         }
 
         function editPlan(plan) {
@@ -1269,33 +1368,130 @@
         }
 
 
+
         async function replanGoal(goal, plan) {
+            // 중복 실행 및 로그인 확인
             if (replanPending || !account()) return;
+
+            // 공부 중에는 재분배 불가능
             if (FG().isTimerActive?.()) {
-                showToast("공부를 종료한 뒤 일정을 재산정해 주세요.", "error");
+                showToast(
+                    "공부를 종료한 뒤 일정을 재산정해 주세요.",
+                    "error"
+                );
                 return;
             }
-            const token = account(), date = FG().getStudyDateKey();
-            if (goal.serverId == null || !missedDays(goal, date).length || plan.endDate < date) return;
-            if (!window.confirm("완료 기록은 유지하고, 미완료 분량을 오늘부터 마감일까지 다시 배정할까요?")) return;
+
+            const token = account();
+            const date = FG().getStudyDateKey();
+            const missed = missedDays(goal, date);
+
+            // 재분배 가능 여부 확인
+            if (
+                goal.serverId == null ||
+                !missed.length ||
+                plan.endDate < date
+            ) return;
+
+            const completedAmounts = [];
+
+            // 미완료 날짜별 실제 수행량 입력
+            for (const day of missed) {
+
+                if (day.scheduleId == null) {
+                    showToast("일정 정보를 확인할 수 없어요.", "error");
+                    return;
+                }
+
+                const input = window.prompt(
+                    `${day.date} 미완료 일정\n` +
+                    `기존 배정량: ${day.amount}${goal.unit}\n` +
+                    `실제로 공부한 분량을 입력해 주세요.`,
+                    String(day.completedAmount ?? 0)
+                );
+
+                // 입력 취소
+                if (input === null) return;
+
+                const completedAmount = Number(input);
+
+                // 입력값 검증
+                if (
+                    !/^\d+$/.test(input.trim()) ||
+                    !Number.isSafeInteger(completedAmount) ||
+                    completedAmount < 0 ||
+                    completedAmount > day.amount
+                ) {
+                    showToast(
+                        `0부터 ${day.amount}까지의 정수를 입력해 주세요.`,
+                        "error"
+                    );
+                    return;
+                }
+
+                completedAmounts.push({
+                    scheduleId: day.scheduleId,
+                    completedAmount: completedAmount
+                });
+            }
+
+            // 최종 확인
+            if (!window.confirm(
+                "입력한 실제 수행량을 반영하여 재분배할까요?"
+            )) return;
+
+            if (
+                account() !== token ||
+                FG().state.currentGrade !== grade ||
+                FG().getStudyDateKey() !== date ||
+                replanPending ||
+                FG().isTimerActive?.()
+            ) return;
+
             replanPending = true;
             setReplanning(true);
+
             let saved = false;
+
             try {
-                await FG().goalApi.replan(goal.serverId);
+                // 실제 수행량과 함께 재분배 요청
+                await FG().goalApi.replan(
+                    goal.serverId,
+                    completedAmounts
+                );
+
                 saved = true;
+
                 if (account() !== token) return;
+
                 const refreshed = await refreshServer();
+
                 if (account() !== token) return;
-                if (refreshed) showToast("미완료 일정이 재산정되었어요.");
-                else showToast("재산정은 완료됐지만 화면 갱신에 실패했어요. 목표 화면을 다시 열어 주세요.", "error");
+
+                if (refreshed) {
+                    showToast("미완료 일정이 재산정되었어요.");
+                } else {
+                    showToast(
+                        "재산정은 완료됐지만 화면 갱신에 실패했어요.",
+                        "error"
+                    );
+                }
+
             } catch (error) {
-                if (account() === token) showToast((saved ? "화면 갱신 실패: " : "재산정 실패: ") + (error?.message || "다시 시도해 주세요."), "error");
+                if (account() === token) {
+                    showToast(
+                        (saved ? "화면 갱신 실패: " : "재산정 실패: ") +
+                        (error?.message || "다시 시도해 주세요."),
+                        "error"
+                    );
+                }
+
             } finally {
                 replanPending = false;
                 setReplanning(false);
             }
         }
+
 
         // 학습 계획 삭제
         async function deletePlan(id) {
@@ -1508,7 +1704,13 @@
 
             // For mixed units in adult categories, average each goal's completion ratio.
             const progress = plan.goals.length ? Math.round(plan.goals.reduce((sum, goal) => {
-                const done = goal.dailyPlans.filter(day => day.completed).reduce((n, day) => n + day.amount, 0);
+                const done = goal.dailyPlans.reduce(
+                    (n, day) => n + (
+                        day.completedAmount ??
+                        (day.completed ? day.amount : 0)
+                    ),
+                    0
+                );
                 return sum + Math.max(0, Math.min(1, done / (goal.amount || 1)));
             }, 0) / plan.goals.length * 100) : 0;
 

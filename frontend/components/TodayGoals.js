@@ -363,17 +363,47 @@ async function toggleGoal(goal, checked) {
             );
 
             let rolloverTimer;
+            let disposed = false;
+
             function scheduleRollover() {
+
+                if (disposed) return;
+
                 const date = window.FocusGrow.getStudyDateKey();
                 const nextReset = Date.parse(date + "T19:00:00Z");
-                rolloverTimer = setTimeout(() => {
-                    refresh();
-                    scheduleRollover();
-                }, Math.max(1, nextReset - Date.now()));
+
+                rolloverTimer = setTimeout(async () => {
+
+                    try {
+
+                        if (window.FocusGrow?.state?.isLoggedIn) {
+                            await manager.refreshServer();
+                        }
+
+                    } catch (error) {
+
+                        console.error(
+                            "[FocusGrow] 학습일 갱신 실패:",
+                            error
+                        );
+
+                    } finally {
+
+                        if (!disposed) {
+                            refresh();
+                            scheduleRollover();
+                        }
+
+                    }
+
+                }, Math.max(1000, nextReset - Date.now()));
+
             }
+
             scheduleRollover();
 
             return () => {
+                disposed = true;
                 clearTimeout(rolloverTimer);
 
                 window.removeEventListener(

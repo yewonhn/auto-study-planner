@@ -31,6 +31,16 @@
             카테고리별 학습 관리
         </strong>
 
+        <p class="goal-policy-notice">
+            학습 목표 개수 제한 없이 카테고리별로
+            자유롭게 학습 계획을 세울 수 있어요.
+        </p>
+
+        <p class="goal-policy-notice">
+            매일 오전 4시에 오늘의 학습 일정이 갱신돼요.
+            기존 목표와 학습 기록은 유지됩니다.
+        </p>
+
 
         <div class="goal-limit">
 
@@ -297,37 +307,107 @@
         </div>
 
 
-        <!-- 날짜별 학습 계획 -->
-        <div class="plan-preview baby-retro-window baby-retro-pink"
-             data-window-title="SCHEDULE.EXE">
 
-            <h3>날짜별 학습 계획</h3>
+        <!-- 카테고리 내 학습 목표 -->
+        <div class="adult-goal-section baby-retro-window"
+            data-window-title="STUDY QUEST.EXE">
 
-            <div id="adultDailyPlanList">
+            <p>
+                카테고리에 포함할 학습 목표를 추가해 주세요.
+            </p>
 
-                <!-- JavaScript에서 목표별 학습량 생성 -->
+            <div id="adultGoalItems">
+
+                <!-- 첫 번째 학습 목표 -->
+                <div class="adult-goal-item">
+
+                    <!-- 학습 목표 입력 -->
+                    <div class="form-group">
+
+                        <label>학습 목표</label>
+
+                        <input type="text"
+                            class="adult-goal-name"
+                            placeholder="예: 인강 듣기"
+                            required>
+
+                    </div>
+
+                    <!-- 전체 학습량 및 단위 -->
+                    <div class="plan-input-row">
+
+                        <div class="form-group">
+
+                            <label>전체 학습량</label>
+
+                            <input type="number"
+                                class="adult-goal-amount"
+                                min="1"
+                                step="1"
+                                placeholder="20"
+                                required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>단위</label>
+
+                            <select class="adult-goal-unit">
+
+                                <option value="강">강</option>
+                                <option value="페이지">페이지</option>
+                                <option value="문제">문제</option>
+                                <option value="단어">단어</option>
+                                <option value="개">개</option>
+                                <option value="시간">시간</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- 목표별 학습 자료 -->
+                    <div class="form-group plan-material-group">
+
+                        <label>이 목표의 학습 자료 (선택)</label>
+
+                        <input type="file"
+                            class="plan-material-input"
+                            accept="application/pdf,image/jpeg,image/png,image/gif,image/webp">
+
+                        <small class="plan-material-hint">
+                            공부 시작 시 첨부한 자료를 볼 수 있어요.
+                            PDF는 필기 및 저장도 가능해요. (10MB까지)
+                        </small>
+
+                    </div>
+
+                    <!-- 하위 목표 삭제 -->
+                    <button type="button"
+                            class="adult-remove-goal-btn"
+                            hidden>
+
+                        목표 삭제
+
+                    </button>
+
+                </div>
 
             </div>
 
-        </div>
+            <!-- 학습 목표 추가 -->
+            <button type="button"
+                    id="adultAddGoalBtn"
+                    class="adult-add-goal-btn">
 
+                + 학습 목표 추가
 
-        <!-- 학습 자료 (선택): 공부할 때 옆 화면에서 볼 수 있다 -->
-        <div class="form-group plan-material-group">
-
-            <label>
-                학습 자료 (선택)
-            </label>
-
-            <input type="file"
-                   class="plan-material-input"
-                   accept="application/pdf,image/jpeg,image/png,image/gif,image/webp">
-
-            <small class="plan-material-hint">
-                PDF나 이미지를 올리면 공부 시작 때 옆 화면에서 볼 수 있어요. PDF는 필기도 할 수 있어요. (10MB까지)
-            </small>
+            </button>
 
         </div>
+
 
 
         <!-- 학습 계획 저장 -->

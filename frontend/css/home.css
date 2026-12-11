@@ -712,3 +712,16 @@
 #taskList::-webkit-scrollbar-thumb:hover {
     background: #E995B9;
 }
+
+/* 오전 4시 학습 일정 갱신 안내 */
+.study-day-notice {
+    margin: 12px 0;
+    padding: 10px 12px;
+    background: #F4E6FC;
+    border: 1px dashed #B391BD;
+    color: #795C70;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    word-break: keep-all;
+}

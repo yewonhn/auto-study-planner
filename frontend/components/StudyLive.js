@@ -530,9 +530,16 @@
                     setFriendStatus("ready");
                 } catch (err) {
                     if (disposed || err.name === "AbortError") return;
+
+                    console.error(
+                        "[FocusGrow] 실시간 친구 공부 현황 조회 실패:",
+                        err
+                    );
+
                     setFriendUsers([]);
                     setFriendStatus("error");
-                } finally {
+                }
+                finally {
                     friendsRefreshing = false;
                     if (friendsPending && !disposed) {
                         friendsPending = false;

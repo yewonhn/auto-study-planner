@@ -85,10 +85,13 @@
         },
 
         // 일정 재분배
-        replan(goalId) {
+        replan(goalId, completedAmounts) {
             return FG.apiRequest(
                 `/schedules/replan/${goalId}`,
-                { method: "POST" }
+                {
+                    method: "POST",
+                    body: { completedAmounts }
+                }
             );
         }
 

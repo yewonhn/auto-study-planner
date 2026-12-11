@@ -827,7 +827,12 @@
                     return false;
                 }
 
-                const selected = tasks[0];
+                const selected = tasks.length > 1
+                    ? await FG.chooseStudySchedule(tasks)
+                    : tasks[0];
+
+                if (!selected) return false;
+
                 startedGoalId = selected?.goalId ?? null;
 
                 if (!selected || !FG.state.isLoggedIn || ownerToken !== FG.getAccessToken?.()) return false;
