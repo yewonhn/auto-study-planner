@@ -11,8 +11,16 @@ export const options = {
   vus: Number(__ENV.VUS || 50),
   duration: __ENV.DURATION || '5m',
   thresholds: {
-    http_req_duration: ['p(95)<500'],
-    http_req_failed: ['rate<0.001'],
+    http_req_duration: [
+      'p(95)<500',
+      // 안전장치: 서버가 많이 느려지면(p95 3초 초과) 시험을 스스로 멈춘다.
+      { threshold: 'p(95)<3000', abortOnFail: true, delayAbortEval: '15s' },
+    ],
+    http_req_failed: [
+      'rate<0.001',
+      // 안전장치: 오류가 5%를 넘으면 멈춘다.
+      { threshold: 'rate<0.05', abortOnFail: true, delayAbortEval: '15s' },
+    ],
     // API별로 따로 보려는 항목(통과/실패 판정에는 쓰지 않고 결과 표에 나오게 한다)
     'http_req_duration{name:today}': ['max>=0'],
     'http_req_duration{name:goals}': ['max>=0'],
