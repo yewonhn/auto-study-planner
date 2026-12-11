@@ -1797,3 +1797,233 @@
     word-break: keep-all;
     opacity: 0.9;
 }
+
+/* ========================================
+   학습 계획 목록 정리 및 상태 표시
+======================================== */
+
+.plan-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.plan-card-name {
+    min-width: 0;
+    font-size: 16px;
+    font-weight: bold;
+    color: #493449;
+    overflow-wrap: anywhere;
+}
+
+
+/* 학습 계획 상태 */
+
+.plan-status {
+    flex-shrink: 0;
+    padding: 4px 6px;
+    border: 1px solid #B391BD;
+    background-color: #F4E6FC;
+    color: #795C79;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.plan-status-missed,
+.plan-status-expired {
+    background-color: #FFF0E8;
+    border-color: #D8B9AA;
+    color: #865D50;
+}
+
+.plan-status-upcoming {
+    background-color: #E9F0FE;
+    color: #596D91;
+}
+
+.plan-status-completed {
+    background-color: #E5F0E8;
+    color: #52775F;
+}
+
+
+/* 학습 계획 요약 */
+
+.saved-plan-card .plan-card-period {
+    margin: 8px 0;
+    font-size: 12px;
+    color: #795C79;
+}
+
+.saved-plan-card .plan-goal-count {
+    margin: 6px 0;
+    font-size: 12px;
+    color: #795C79;
+}
+
+.saved-plan-card .plan-progress-text {
+    margin: 6px 0;
+    font-size: 12px;
+    color: #795C79;
+}
+
+.saved-plan-card progress {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    height: 9px;
+
+    border: 1px solid #795C79;
+    border-radius: 0;
+    background-color: #E5D6F0;
+}
+
+.saved-plan-card progress::-webkit-progress-bar {
+    background-color: #E5D6F0;
+}
+
+.saved-plan-card progress::-webkit-progress-value {
+    background-color: #A084C4;
+}
+
+.saved-plan-card progress::-moz-progress-bar {
+    background-color: #A084C4;
+}
+
+
+/* 성인 카테고리 접기 / 펼치기 */
+
+.collapsible-plan-card {
+    padding: 14px;
+}
+
+.plan-card-toggle {
+    position: relative;
+    display: block;
+    padding-right: 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.plan-card-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.plan-card-toggle::after {
+    content: "▼";
+    position: absolute;
+    top: 2px;
+    right: 0;
+
+    font-size: 11px;
+    color: #795C79;
+}
+
+.collapsible-plan-card[open] > .plan-card-toggle::after {
+    content: "▲";
+}
+
+.plan-card-details {
+    margin-top: 12px;
+}
+
+.collapsible-plan-card .plan-card-details {
+    padding-top: 12px;
+    border-top: 1px dashed #B391BD;
+}
+
+
+/* 미달성 학습 계획 강조 */
+
+.has-missed-plan {
+    border: 2px solid #C69B92;
+}
+
+.saved-plan-card .plan-missed-count {
+    font-size: 12px;
+    font-weight: bold;
+    color: #865D50;
+}
+
+
+/* 완료한 학습 계획 접기 / 펼치기 */
+
+.completed-plan-list {
+    margin-top: 14px;
+    border: 1px solid #B391BD;
+    background-color: #F4E6FC;
+}
+
+.completed-plan-list > summary {
+    padding: 14px 12px;
+    color: #795C79;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.completed-plan-list > summary:hover {
+    background-color: #E9DCF6;
+}
+
+.completed-plan-items {
+    padding: 0 10px 10px;
+}
+
+.completed-plan-items .saved-plan-card {
+    margin-bottom: 10px;
+}
+
+.completed-plan-items .saved-plan-card:last-child {
+    margin-bottom: 0;
+}
+
+
+/* 모든 학습 계획 달성 */
+
+.all-plans-completed {
+    padding: 20px 12px;
+    margin-bottom: 14px;
+
+    border: 2px solid #B391BD;
+    background-color: #F4E6FC;
+
+    text-align: center;
+    color: #795C79;
+}
+
+.all-plans-completed strong {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.all-plans-completed p {
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+
+/* 키보드 접근성 */
+
+.plan-card-toggle:focus-visible,
+.completed-plan-list > summary:focus-visible {
+    outline: 2px solid #76518C;
+    outline-offset: 3px;
+}
+
+
+/* 작은 화면 대응 */
+
+@media (max-width: 360px) {
+
+    .plan-card-heading {
+        flex-wrap: wrap;
+    }
+
+    .plan-card-name {
+        font-size: 14px;
+    }
+}

@@ -1594,48 +1594,114 @@ return [created?.goalId ?? null];
         // 계급별 등록 목표 개수
         // ========================================
 
-        const gradePlans = savedPlans
-            .filter(plan => plan.grade === grade)
-            .sort((a, b) => Number(a.id) - Number(b.id));
+        // 학습 계획 상태 분류
+        function getPlanState(plan) {
 
+            const completed =
+                plan.goals.length > 0 &&
+                plan.goals.every(
+                    goal => goal.status === "COMPLETED"
+                );
 
-        useEffect(() => {
-
-            find("SavedPlanCount").textContent =
-                `총 ${gradePlans.length}개`;
-
-            const todayGoals = gradePlans.flatMap(
-                plan => plan.goals
-            ).filter(goal =>
-
-                goal.dailyPlans.some(day =>
-                    day.date === today
-                )
-
-            );
-
-            if (grade === "BABY") {
-
-                find("GoalCount").textContent =
-                    todayGoals.length;
-
-            } else if (grade === "CHILD") {
-
-                find("SubjectCount").textContent =
-                    new Set(
-                        todayGoals.map(goal => goal.subject)
-                    ).size;
-
-            } else {
-
-                find("CategoryCount").textContent =
-                    new Set(
-                        gradePlans.map(plan => plan.category)
-                    ).size;
-
+            if (completed) {
+                return "COMPLETED";
             }
 
-        }, [savedPlans]);
+            const hasMissed = plan.goals.some(
+                goal => missedDays(goal, today).length > 0
+            );
+
+            if (hasMissed) {
+                return "MISSED";
+            }
+
+            if (plan.endDate < today) {
+                return "EXPIRED";
+            }
+
+            if (plan.startDate > today) {
+                return "UPCOMING";
+            }
+
+            return "IN_PROGRESS";
+        }
+
+
+        // 학습 계획 표시 우선순위
+        const planPriority = {
+            MISSED: 0,
+            EXPIRED: 1,
+            IN_PROGRESS: 2,
+            UPCOMING: 3,
+            COMPLETED: 4
+        };
+
+
+        // 계급별 학습 계획 정렬
+        const gradePlans = savedPlans
+            .filter(plan => plan.grade === grade)
+            .sort((a, b) => {
+
+                const priority =
+                    planPriority[getPlanState(a)] -
+                    planPriority[getPlanState(b)];
+
+                if (priority !== 0) {
+                    return priority;
+                }
+
+                return a.endDate.localeCompare(b.endDate)
+                    || Number(a.id) - Number(b.id);
+            });
+
+
+        // 완료 및 미완료 학습 계획 분리
+        const activePlans = gradePlans.filter(
+            plan => getPlanState(plan) !== "COMPLETED"
+        );
+
+        const completedPlans = gradePlans.filter(
+            plan => getPlanState(plan) === "COMPLETED"
+        );
+
+
+                useEffect(() => {
+
+                    find("SavedPlanCount").textContent =
+                        `총 ${gradePlans.length}개`;
+
+                    const todayGoals = gradePlans.flatMap(
+                        plan => plan.goals
+                    ).filter(goal =>
+
+                        goal.dailyPlans.some(day =>
+                            day.date === today
+                        )
+
+                    );
+
+                    if (grade === "BABY") {
+
+                        find("GoalCount").textContent =
+                            todayGoals.length;
+
+                    } else if (grade === "CHILD") {
+
+                        find("SubjectCount").textContent =
+                            new Set(
+                                todayGoals.map(goal => goal.subject)
+                            ).size;
+
+                    } else {
+
+                        find("CategoryCount").textContent =
+                            new Set(
+                                gradePlans.map(plan => plan.category)
+                            ).size;
+
+                    }
+
+                }, [savedPlans]);
 
 
         // ========================================
@@ -1700,113 +1766,302 @@ return [created?.goalId ?? null];
         // React 저장된 계획 목록
         // ========================================
 
-        const planCards = gradePlans.map(plan => {
+        function renderPlanCard(plan, insideCompleted = false) {
 
-            // For mixed units in adult categories, average each goal's completion ratio.
-            const progress = plan.goals.length ? Math.round(plan.goals.reduce((sum, goal) => {
-                const done = goal.dailyPlans.reduce(
-                    (n, day) => n + (
-                        day.completedAmount ??
-                        (day.completed ? day.amount : 0)
-                    ),
-                    0
-                );
-                return sum + Math.max(0, Math.min(1, done / (goal.amount || 1)));
-            }, 0) / plan.goals.length * 100) : 0;
+            const state = getPlanState(plan);
+
+            const hasMissed = state === "MISSED";
+
+            const isCompleted = state === "COMPLETED";
+
+            const isAdult = grade === "ADULT";
+
+            const missedCount = plan.goals.reduce(
+                (sum, goal) =>
+                    sum + missedDays(goal, today).length,
+                0
+            );
+
+            const statusLabels = {
+                MISSED: "미달성 · 재산정 필요",
+                EXPIRED: "기간 종료",
+                IN_PROGRESS: "진행 중",
+                UPCOMING: "시작 예정",
+                COMPLETED: "달성 완료"
+            };
 
 
-            return h("div", {
+            // 기존 학습 진행률 계산 유지
+            const progress = plan.goals.length
+                ? Math.round(
+                    plan.goals.reduce((sum, goal) => {
 
-                key: plan.id,
+                        const done = goal.dailyPlans.reduce(
+                            (n, day) => n + (
+                                day.completedAmount ??
+                                (day.completed ? day.amount : 0)
+                            ),
+                            0
+                        );
 
-                className: "saved-plan-card"
+                        return sum + Math.max(
+                            0,
+                            Math.min(1, done / (goal.amount || 1))
+                        );
 
-            },
+                    }, 0) / plan.goals.length * 100
+                )
+                : 0;
 
-                h("h3", null,
 
-                    grade === "ADULT"
+            // 카드 제목
+            const title = isAdult
+                ? "📂 " + plan.category
+                : "📚 " + (plan.goals[0]?.subject || "학습");
 
-                        ? "📂 " + plan.category
 
-                        : "📚 " + plan.goals[0].subject
+            // 카드 요약 정보
+            const summaryContent = h(
+                "div",
+                { className: "plan-card-summary" },
 
+                h("div", {
+                    className: "plan-card-heading"
+                },
+
+                    h("strong", {
+                        className: "plan-card-name"
+                    }, title),
+
+                    h("span", {
+                        className:
+                            "plan-status plan-status-" +
+                            state.toLowerCase()
+                    }, statusLabels[state])
                 ),
 
-                h("p", null,
+                h("p", {
+                    className: "plan-card-period"
+                }, `${plan.startDate} ~ ${plan.endDate}`),
 
-                    `${plan.startDate} ~ ${plan.endDate}`
+                isAdult
+                    ? h("p", {
+                        className: "plan-goal-count"
+                    }, `학습 목표 ${plan.goals.length}개`)
+                    : null,
 
-                ),
+                h("progress", {
+                    max: 100,
+                    value: progress,
+                    "aria-label": "학습 진행률"
+                }),
+
+                h("p", {
+                    className: "plan-progress-text"
+                }, `진행률 ${progress}%`),
+
+                hasMissed
+                    ? h("p", {
+                        className: "plan-missed-count"
+                    }, `미달성 학습 일정 ${missedCount}건`)
+                    : null
+            );
+
+
+            // 개별 목표 및 관리 기능
+            const detailContent = h(
+                "div",
+                { className: "plan-card-details" },
 
                 ...plan.goals.map((goal, index) =>
 
                     h("p", { key: index },
 
-                        (goal.subject ? `${goal.subject} · ${goal.name}` : goal.name) +
+                        (
+                            goal.subject
+                                ? `${goal.subject} · ${goal.name}`
+                                : goal.name
+                        ) +
 
                         ` — ${goal.amount}${goal.unit}`
 
                     )
-
                 ),
 
-                h("progress", {
 
-                    max: 100,
-
-                    value: progress
-
-                }),
-
-                h("p", null, `진행률 ${progress}%`),
-
+                // 기존 미달성 일정 재산정 기능 유지
                 ...plan.goals.map((goal, index) => {
+
                     const missed = missedDays(goal, today);
+
                     if (!missed.length) return null;
+
                     const expired = plan.endDate < today;
-                    const amount = missed.reduce((sum, day) => sum + day.amount, 0);
-                    return h("div", { key: `missed-${goal.serverId ?? index}`, className: "plan-recovery" },
-                        h("strong", null, "미달성 일정 · " + goal.name),
-                        h("p", null, `${missed.length}일 · ${amount}${goal.unit} 미완료`),
-                        h("p", null, expired ? "마감일이 지났어요. 수정에서 종료일을 연장해 주세요." : "완료 기록은 보존하고 남은 분량을 다시 배정해요."),
-                        expired ? null : h("button", {
-                            type: "button", className: "plan-replan-btn", disabled: replanning || goal.serverId == null,
-                            onClick: () => replanGoal(goal, plan)
-                        }, replanning ? "재산정 중…" : "남은 일정 재산정")
+
+                    const amount = missed.reduce(
+                        (sum, day) => sum + day.amount,
+                        0
+                    );
+
+                    return h("div", {
+                        key: `missed-${goal.serverId ?? index}`,
+                        className: "plan-recovery"
+                    },
+
+                        h("strong", null,
+                            "미달성 일정 · " + goal.name
+                        ),
+
+                        h("p", null,
+                            `${missed.length}일 · ${amount}${goal.unit} 미완료`
+                        ),
+
+                        h("p", null,
+
+                            expired
+                                ? "마감일이 지났어요. 수정에서 종료일을 연장해 주세요."
+                                : "완료 기록은 보존하고 남은 분량을 다시 배정해요."
+                        ),
+
+                        expired
+                            ? null
+                            : h("button", {
+                                type: "button",
+                                className: "plan-replan-btn",
+                                disabled:
+                                    replanning ||
+                                    goal.serverId == null,
+
+                                onClick: () => replanGoal(goal, plan)
+
+                            }, replanning
+                                ? "재산정 중…"
+                                : "남은 일정 재산정"
+                            )
                     );
                 }),
 
+
+                // 기존 수정 및 삭제 기능 유지
                 h("div", {
-
                     className: "saved-plan-actions"
-
                 },
 
                     h("button", {
-
                         type: "button",
-
                         disabled: replanning,
                         onClick: () => editPlan(plan)
-
                     }, "수정"),
 
                     h("button", {
-
                         type: "button",
-
                         disabled: replanning,
                         onClick: () => deletePlan(plan.id)
-
                     }, "삭제")
-
                 )
-
             );
 
-        });
 
+            const cardClass =
+                "saved-plan-card" +
+                (hasMissed ? " has-missed-plan" : "") +
+                (isCompleted ? " is-completed-plan" : "");
+
+
+            // 성인: 카테고리 접기 및 펼치기
+            if (isAdult && !insideCompleted) {
+
+                return h("details", {
+
+                    key: `${plan.id}-${state}`,
+
+                    className:
+                        cardClass + " collapsible-plan-card",
+
+                    open: hasMissed || state === "EXPIRED"
+                        ? true
+                        : undefined
+
+                },
+
+                    h("summary", {
+                        className: "plan-card-toggle"
+                    }, summaryContent),
+
+                    detailContent
+                );
+            }
+
+
+            // 아기·어린이 및 완료 목록:
+            // 별도의 클릭 없이 상세 정보 표시
+            return h("div", {
+                key: plan.id,
+                className: cardClass
+            },
+
+                summaryContent,
+
+                detailContent
+            );
+        }
+
+
+        // 진행 중인 학습 계획
+        const planCards = activePlans.map(
+            plan => renderPlanCard(plan)
+        );
+
+
+        // 전체 학습 계획이 완료된 경우
+        if (
+            activePlans.length === 0 &&
+            completedPlans.length > 0
+        ) {
+
+            planCards.push(
+                h("div", {
+                    key: "all-plans-completed",
+                    className: "all-plans-completed"
+                },
+
+                    h("strong", null, "ALL QUESTS CLEAR!"),
+
+                    h("p", null,
+                        "등록된 학습 계획을 모두 완료했어요."
+                    )
+                )
+            );
+        }
+
+
+        // 완료한 학습 계획은 별도 접힌 목록으로 표시
+        if (completedPlans.length > 0) {
+
+            planCards.push(
+
+                h("details", {
+
+                    key: "completed-plans",
+                    className: "completed-plan-list"
+
+                },
+
+                    h("summary", null,
+                        `완료한 학습 계획 ${completedPlans.length}개`
+                    ),
+
+                    h("div", {
+                        className: "completed-plan-items"
+                    },
+
+                        ...completedPlans.map(
+                            plan => renderPlanCard(plan, true)
+                        )
+                    )
+                )
+            );
+        }
 
         // ========================================
         // 기존 HTML에 React 컴포넌트 삽입
