@@ -866,3 +866,217 @@
     outline: 2px solid #76518C;
     outline-offset: 2px;
 }
+
+/* ========================================
+   아기 계급 전용 작은 퀘스트
+======================================== */
+
+.baby-focus-quest {
+    padding: 15px;
+    margin-bottom: 12px;
+
+    border: 2px solid #795C79;
+    background-color: #E9DCF6;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+}
+
+.baby-focus-quest-title {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #76518C;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.baby-focus-quest .task {
+    padding: 12px 8px;
+    background-color: #FFFAFD;
+    border: 1px solid #B391BD;
+}
+
+.baby-focus-quest .task-name {
+    color: #493449;
+    font-size: 15px;
+}
+
+.baby-focus-message {
+    margin-top: 12px;
+
+    font-size: 12px;
+    line-height: 1.7;
+    color: #795C79;
+
+    word-break: keep-all;
+}
+
+
+/* ========================================
+   아기 계급 간편 공부 시작
+======================================== */
+
+.baby-quick-focus {
+    margin: 18px 0;
+    padding: 14px 10px;
+
+    border: 1px solid #B391BD;
+    background-color: #FFF4FA;
+
+    text-align: center;
+}
+
+.baby-quick-focus[hidden] {
+    display: none !important;
+}
+
+.baby-quick-focus-title {
+    display: block;
+
+    color: #493449;
+    font-size: 14px;
+}
+
+.baby-quick-focus-description {
+    margin: 10px 0 16px;
+
+    color: #795C79;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.baby-quick-focus-buttons {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.baby-quick-focus-buttons button {
+    min-width: 0;
+
+    padding: 14px 5px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #E9DCF6;
+    color: #493449;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        2px 2px 0 #B391BD;
+
+    cursor: pointer;
+}
+
+.baby-quick-focus-buttons button strong {
+    display: block;
+    margin-bottom: 8px;
+
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.baby-quick-focus-buttons button small {
+    display: block;
+
+    font-size: 11px;
+    color: #795C79;
+    word-break: keep-all;
+}
+
+.baby-quick-focus-buttons button:hover:not(:disabled) {
+    background-color: #D8C5F0;
+}
+
+.baby-quick-focus-buttons button:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: inset 2px 2px 0 #B391BD;
+}
+
+
+/* ========================================
+   간편 집중 타이머 완료 안내
+======================================== */
+
+.quick-focus-notice {
+    margin: 16px 0;
+    padding: 14px;
+
+    border: 2px solid #B391BD;
+    background-color: #F4E6FC;
+
+    color: #795C79;
+    text-align: center;
+}
+
+.quick-focus-notice[hidden],
+.quick-focus-actions[hidden] {
+    display: none !important;
+}
+
+.quick-focus-notice p {
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.8;
+}
+
+.quick-focus-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.quick-focus-actions button {
+    padding: 12px 6px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #E9DCF6;
+    color: #493449;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#quickFocusEndBtn {
+    background-color: #F6B4D1;
+}
+
+.baby-quick-focus-buttons button:disabled,
+.quick-focus-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.baby-quick-focus-buttons button:focus-visible,
+.quick-focus-actions button:focus-visible {
+    outline: 2px solid #76518C;
+    outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+
+    .baby-quick-focus-buttons {
+        gap: 5px;
+    }
+
+    .baby-quick-focus-buttons button strong {
+        font-size: 18px;
+    }
+
+    .baby-quick-focus-buttons button small {
+        font-size: 10px;
+    }
+}

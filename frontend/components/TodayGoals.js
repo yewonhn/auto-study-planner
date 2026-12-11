@@ -91,7 +91,7 @@
             );
     }
 
-    
+
 // 중복 완료 요청 방지
 const pendingGoals = new Set();
 
@@ -133,7 +133,7 @@ async function toggleGoal(goal, checked) {
         if (token !== FG.getAccessToken()) return;
 
         // 서버에서 최신 학습 계획 불러오기
-        
+
         await manager.refreshServer();
 
         if (token !== FG.getAccessToken()) return;
@@ -443,6 +443,7 @@ async function toggleGoal(goal, checked) {
         const missedGoals = getMissedGoals(plans);
 
         const isAdult = getGrade() === "ADULT";
+        const isBaby = getGrade() === "BABY";
 
         // 학습 일정 고유 키
         function goalKey(goal) {
@@ -513,16 +514,47 @@ async function toggleGoal(goal, checked) {
                     })
                 );
 
-        } else {
+        } else if (isBaby) {
 
-            // 아기 및 어린이: 미완료 일정만 표시
-            activeContent = remainingGoals.map(goal =>
-                h(GoalItem, {
-                    key: goalKey(goal),
-                    goal: goal
-                })
-            );
-        }
+    // 아기 계급 전용 작은 퀘스트
+    activeContent = h("div", {
+
+        className: "baby-focus-quest"
+
+    },
+
+        h("strong", {
+
+            className: "baby-focus-quest-title"
+
+        }, "오늘의 작은 퀘스트"),
+
+        ...remainingGoals.map(goal =>
+            h(GoalItem, {
+                key: goalKey(goal),
+                goal: goal
+            })
+        ),
+
+        h("p", {
+
+            className: "baby-focus-message"
+
+        }, "한 번에 전부 끝내지 않아도 괜찮아요. " +
+           "조금씩 시작해 보세요!")
+
+    );
+
+} else {
+
+    // 어린이: 기존 미완료 일정 표시
+    activeContent = remainingGoals.map(goal =>
+        h(GoalItem, {
+            key: goalKey(goal),
+            goal: goal
+        })
+    );
+}
 
         // 완료한 학습 목록
         const completedContent = completedGoals.length > 0
@@ -561,7 +593,8 @@ async function toggleGoal(goal, checked) {
 
             : null;
 
-        // 과거 미달성 일정 안내
+
+        // 다시 도전할 학습 일정 안내
         const missedContent = missedGoals.length > 0
 
             ? h("div", {
@@ -570,11 +603,11 @@ async function toggleGoal(goal, checked) {
 
                 h("strong", {
                     className: "missed-quest-title"
-                }, `미달성 학습 일정 ${missedGoals.length}건`),
+                }, `다시 도전할 학습 ${missedGoals.length}건`),
 
                 h("p", null,
-                    "완료하지 못한 학습 일정이 있어요. " +
-                    "남은 학습 계획을 다시 확인해 보세요."
+                    "아직 남아 있는 학습 일정이 있어요. " +
+                    "남은 계획을 다시 나눠 보세요."
                 ),
 
                 h("button", {
@@ -585,7 +618,7 @@ async function toggleGoal(goal, checked) {
                         window.FocusGrow.showPage("goal");
                     }
 
-                }, "미달성 학습 계획 확인하기 →")
+                }, "다시 도전할 계획 확인하기 →")
             )
 
             : null;

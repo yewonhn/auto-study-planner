@@ -1469,7 +1469,7 @@ return [created?.goalId ?? null];
                 if (account() !== token) return;
 
                 if (refreshed) {
-                    showToast("미완료 일정이 재산정되었어요.");
+                    showToast("남은 일정이 재산정 되었어요.");
                 } else {
                     showToast(
                         "재산정은 완료됐지만 화면 갱신에 실패했어요.",
@@ -1783,7 +1783,7 @@ return [created?.goalId ?? null];
             );
 
             const statusLabels = {
-                MISSED: "미달성 · 재산정 필요",
+                MISSED: "계획 조정 필요",
                 EXPIRED: "기간 종료",
                 IN_PROGRESS: "진행 중",
                 UPCOMING: "시작 예정",
@@ -1863,7 +1863,7 @@ return [created?.goalId ?? null];
                 hasMissed
                     ? h("p", {
                         className: "plan-missed-count"
-                    }, `미달성 학습 일정 ${missedCount}건`)
+                    }, `다시 도전할 학습 ${missedCount}건`)
                     : null
             );
 
@@ -1919,7 +1919,7 @@ return [created?.goalId ?? null];
                         h("p", null,
 
                             expired
-                                ? "마감일이 지났어요. 수정에서 종료일을 연장해 주세요."
+                                ? "학습 기간이 끝났어요. 수정에서 종료일을 연장해 주세요."
                                 : "완료 기록은 보존하고 남은 분량을 다시 배정해요."
                         ),
 

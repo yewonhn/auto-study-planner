@@ -72,7 +72,12 @@
 
         serverOffset: 0,
 
-        serverConnected: false
+        serverConnected: false,
+
+        // 간편 집중 모드
+        focusTargetSeconds: 0,
+
+        focusTargetReached: false,
 
     };
 
@@ -494,63 +499,142 @@
     // 13. 스톱워치 화면 갱신
     // ========================================
 
-    FG.renderTimer = function () {
+    // 간편 집중 모드 안내 갱신
+    function updateQuickFocusNotice(seconds) {
 
-        const seconds = FG.getElapsedSeconds();
+    const state = FG.timerState;
+    const notice = $("quickFocusNotice");
+    const message = $("quickFocusMessage");
+    const actions = $("quickFocusActions");
 
+    if (!notice || !message || !actions) return;
 
-        // 공부 경과 시간
+    const target = state.focusTargetSeconds;
 
-        const timerDisplay = $("timerDisplay");
+    notice.hidden = !state.active || target <= 0;
 
-        if (timerDisplay) {
+    if (notice.hidden) return;
 
-            timerDisplay.textContent =
+    const reached = seconds >= target;
+    const minutes = target / 60;
 
-                FG.formatTimer(seconds);
+    const nextMessage = reached
 
-        }
+        ? `${minutes}분 집중에 성공했어요! ` +
+          "조금 쉬어도 좋고, 계속 공부해도 좋아요."
 
+        : `${minutes}분 집중 퀘스트 진행 중`;
 
-        // 추천 공부 시간 진행률
+    // 안내 문구가 달라졌을 때만 화면 갱신
+    if (message.textContent !== nextMessage) {
+        message.textContent = nextMessage;
+    }
 
-        const focusMinutes =
+    actions.hidden = !reached;
 
-            FG.getRecommendedFocusMinutes();
+    // 집중 시간 달성 알림은 한 번만 표시
+    if (reached && !state.focusTargetReached) {
 
-        const progress = Math.min(
+        state.focusTargetReached = true;
 
-            100,
-
-            seconds / (focusMinutes * 60) * 100
-
+        FG.showToast(
+            `${minutes}분 집중에 성공했어요!`
         );
 
+    }
+}
 
-        const progressBar = $("timerProgressBar");
+    // 시간 제한 없이 계속 공부하기
+    function continueQuickFocus() {
 
-        if (progressBar) {
+        if (
+            !FG.isTimerActive() ||
+            requestInProgress ||
+            !FG.timerState.focusTargetReached
+        ) return;
 
-            progressBar.style.width =
+        // 실제 서버 세션과 경과 시간은 유지
+        FG.timerState.focusTargetSeconds = 0;
 
-                `${progress}%`;
+        FG.timerState.focusTargetReached = false;
 
-        }
+        FG.renderTimer();
+
+        FG.updateTimerStatus();
+
+    }
+
+    FG.renderTimer = function () {
+
+    // 실제 공부한 시간
+    const seconds = FG.getElapsedSeconds();
+
+    const state = FG.timerState;
+
+    const target = state.focusTargetSeconds;
+
+    const isQuickFocus =
+        state.active && target > 0;
 
 
-        // 경험치 표시
+    // 타이머 표시 시간
+    const timerDisplay = $("timerDisplay");
 
-        const earnedExp = $("timerEarnedExp");
+    if (timerDisplay) {
 
-        if (earnedExp) {
+        const displaySeconds = isQuickFocus
 
-            earnedExp.textContent =
+            ? Math.max(0, target - seconds)
 
-                `+${FG.timerState.earnedExp} EXP`;
+            : seconds;
 
-        }
+        timerDisplay.textContent =
+            FG.formatTimer(displaySeconds);
 
-    };
+    }
+
+
+    // 집중 시간 진행률
+    const focusSeconds = isQuickFocus
+
+        ? target
+
+        : FG.getRecommendedFocusMinutes() * 60;
+
+    const progress = Math.min(
+
+        100,
+
+        seconds / focusSeconds * 100
+
+    );
+
+    const progressBar = $("timerProgressBar");
+
+    if (progressBar) {
+
+        progressBar.style.width =
+            `${progress}%`;
+
+    }
+
+
+    // 기존 경험치 표시 유지
+    const earnedExp = $("timerEarnedExp");
+
+    if (earnedExp) {
+
+        earnedExp.textContent =
+            `+${state.earnedExp} EXP`;
+
+    }
+
+
+    // 간편 집중 모드 안내
+    updateQuickFocusNotice(seconds);
+
+};
+
 
 
     // ========================================
@@ -562,6 +646,41 @@
         const status = $("timerStatus");
         const startBtn = $("startStudyBtn");
         const endBtn = $("endTimerBtn");
+
+        // 아기 계급 간편 공부 버튼 관리
+        const quickFocus = $("babyQuickFocus");
+
+        if (quickFocus) {
+
+            quickFocus.hidden =
+
+                !FG.state.isLoggedIn ||
+
+                FG.state.currentGrade !== "BABY" ||
+
+                state.active;
+
+            quickFocus.querySelectorAll(
+                "button[data-focus-minutes]"
+            ).forEach(button => {
+
+                button.disabled = requestInProgress;
+
+            });
+
+        }
+
+        // 집중 종료 선택 버튼 상태 관리
+        const quickActions = $("quickFocusActions");
+
+        if (quickActions) {
+
+            quickActions.querySelectorAll("button")
+                .forEach(button => {
+                    button.disabled = requestInProgress;
+                });
+
+        }
         if (!status || !startBtn || !endBtn) return;
 
         if (requestInProgress) {
@@ -573,7 +692,12 @@
         startBtn.disabled = false;
         if (!state.active) {
             status.textContent = "공부를 시작해 보세요!";
-            startBtn.textContent = "▶ 공부 시작하기";
+            startBtn.textContent =
+            FG.state.currentGrade === "BABY"
+
+                ? "▶ 시간 제한 없이 공부하기"
+
+                : "▶ 공부 시작하기";
             endBtn.disabled = true;
             return;
         }
@@ -652,7 +776,11 @@
 
                 serverOffset: 0,
 
-                serverConnected: false
+                serverConnected: false,
+
+                focusTargetSeconds: 0,
+
+                focusTargetReached: false
             }
 
         );
@@ -775,7 +903,7 @@
     // 17. 공부 시작
     // ========================================
 
-    FG.startTimer = async function () {
+    FG.startTimer = async function (focusMinutes = 0) {
 
         if (
             !FG.state.isLoggedIn ||
@@ -799,6 +927,17 @@
             return true;
 
         }
+
+        // 아기 계급에서만 간편 집중 시간 허용
+        const quickMinutes =
+
+            FG.state.currentGrade === "BABY" &&
+
+            [5, 10, 15].includes(focusMinutes)
+
+                ? focusMinutes
+
+                : 0;
 
 
         requestInProgress = true;
@@ -856,6 +995,12 @@
             state.elapsedTime = 0;
 
             state.earnedExp = 0;
+
+            // 서버 공부 시작 성공 이후에만
+            // 간편 집중 모드 적용
+            state.focusTargetSeconds = quickMinutes * 60;
+
+            state.focusTargetReached = false;
 
 
             FG.changeCharacter("study");
@@ -1210,11 +1355,113 @@
 
         // 공부 시작 버튼
 
+        // 기존 시간 제한 없는 공부 시작
         $("startStudyBtn").addEventListener(
 
             "click",
 
-            FG.startTimer
+            () => FG.startTimer()
+
+        );
+
+
+        // 아기 계급 간편 공부 시작
+        const quickFocus = $("babyQuickFocus");
+
+        quickFocus?.querySelectorAll(
+            "button[data-focus-minutes]"
+        ).forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                if (
+                    FG.state.currentGrade !== "BABY" ||
+                    FG.isTimerActive() ||
+                    requestInProgress
+                ) return;
+
+                const minutes = Number(
+                    button.dataset.focusMinutes
+                );
+
+                if (![5, 10, 15].includes(minutes)) {
+                    return;
+                }
+
+                FG.startTimer(minutes);
+
+            });
+
+        });
+
+
+        // 집중 시간 완료 안내 영역
+        const timerDisplay = $("timerDisplay");
+
+        if (timerDisplay && !$("quickFocusNotice")) {
+
+            const notice = document.createElement("div");
+
+            notice.id = "quickFocusNotice";
+
+            notice.className = "quick-focus-notice";
+
+            notice.hidden = true;
+
+            notice.innerHTML = `
+                <p id="quickFocusMessage"
+                aria-live="polite"></p>
+
+                <div id="quickFocusActions"
+                    class="quick-focus-actions"
+                    hidden>
+
+                    <button type="button"
+                            id="quickFocusContinueBtn">
+                        계속 공부하기
+                    </button>
+
+                    <button type="button"
+                            id="quickFocusEndBtn">
+                        공부 종료
+                    </button>
+
+                </div>
+            `;
+
+            const clockWindow = timerDisplay.closest(
+                ".timer-clock-window"
+            ) || timerDisplay;
+
+            clockWindow.after(notice);
+
+
+            $("quickFocusContinueBtn").addEventListener(
+
+                "click",
+
+                continueQuickFocus
+
+            );
+
+
+            $("quickFocusEndBtn").addEventListener(
+
+                "click",
+
+                () => $("endTimerBtn").click()
+
+            );
+
+        }
+
+
+        // 로그인 및 계급 변경 시 버튼 표시 갱신
+        window.addEventListener(
+
+            "focusgrow:rank-changed",
+
+            () => FG.updateTimerStatus()
 
         );
 
