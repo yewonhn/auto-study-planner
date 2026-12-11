@@ -10,13 +10,20 @@ const tokens = new SharedArray('tokens', () => JSON.parse(open('./tokens.json'))
 export const options = {
   vus: Number(__ENV.VUS || 50),
   duration: __ENV.DURATION || '5m',
-  thresholds: { http_req_duration: ['p(95)<500'], http_req_failed: ['rate<0.001'] },
+  thresholds: {
+    http_req_duration: ['p(95)<500'],
+    http_req_failed: ['rate<0.001'],
+    // API별로 따로 보려는 항목(통과/실패 판정에는 쓰지 않고 결과 표에 나오게 한다)
+    'http_req_duration{name:today}': ['max>=0'],
+    'http_req_duration{name:goals}': ['max>=0'],
+    'http_req_duration{name:ranking}': ['max>=0'],
+  },
 };
 
 export default function () {
   const p = auth(tokens[(__VU - 1) % tokens.length]);
-  check(http.get(`${BASE}/api/schedules/today`, p), { 'today 200': (r) => r.status === 200 });
-  check(http.get(`${BASE}/api/goals`, p), { 'goals 200': (r) => r.status === 200 });
-  check(http.get(`${BASE}/api/rankings/league?limit=10`, p), { 'ranking 200': (r) => r.status === 200 });
+  check(http.get(`${BASE}/api/schedules/today`, { ...p, tags: { name: 'today' } }), { 'today 200': (r) => r.status === 200 });
+  check(http.get(`${BASE}/api/goals`, { ...p, tags: { name: 'goals' } }), { 'goals 200': (r) => r.status === 200 });
+  check(http.get(`${BASE}/api/rankings/league?limit=10`, { ...p, tags: { name: 'ranking' } }), { 'ranking 200': (r) => r.status === 200 });
   sleep(1);
 }
