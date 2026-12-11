@@ -2131,3 +2131,111 @@
 #boardPage .board-report-cancel {
     opacity: 0.7;
 }
+
+/* ========================================
+   게시판 메뉴 간격 및 페이지네이션
+======================================== */
+
+/* 게시판 선택 버튼과 POST LIST.EXE 사이 여백 */
+
+#boardPage #boardContent > .board-category {
+    margin-bottom: 20px;
+}
+
+
+/* 게시글 목록 페이지 이동 영역 */
+
+#boardPage .board-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-top: 22px;
+    padding-top: 16px;
+
+    border-top: 1px solid #B391BD;
+}
+
+
+/* 이전 / 다음 페이지 버튼 */
+
+#boardPage .board-page-btn {
+    flex: 1;
+    max-width: 100px;
+
+    padding: 11px 8px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    background-color: #E9DCF6;
+    color: #493449;
+
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF4FA,
+        2px 2px 0 #B391BD;
+
+    cursor: pointer;
+}
+
+
+/* 현재 페이지 표시 */
+
+#boardPage .board-current-page {
+    flex-shrink: 0;
+
+    padding: 10px 8px;
+
+    color: #795C79;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* 버튼 상태 */
+
+#boardPage .board-page-btn:hover:not(:disabled) {
+    background-color: #D8C5F0;
+}
+
+#boardPage .board-page-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: inset 2px 2px 0 #B391BD;
+}
+
+#boardPage .board-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#boardPage .board-page-btn:focus-visible {
+    outline: 2px solid #76518C;
+    outline-offset: 3px;
+}
+
+
+/* 작은 화면 대응 */
+
+@media (max-width: 360px) {
+
+    #boardPage .board-pagination {
+        gap: 6px;
+    }
+
+    #boardPage .board-page-btn {
+        padding: 10px 5px;
+        font-size: 11px;
+    }
+
+    #boardPage .board-current-page {
+        padding: 8px 4px;
+        font-size: 11px;
+    }
+}

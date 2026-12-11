@@ -25,6 +25,8 @@
     const MAX_CONTENT_LENGTH = 1000;
 
     const MAX_COMMENT_LENGTH = 300;
+    // 한 페이지에 표시할 게시글 개수
+    const POSTS_PER_PAGE = 5;
 
 
     const gradeNames = {
@@ -1220,6 +1222,10 @@
         const [editingPost, setEditingPost] = useState(null);
         const [hasMore, setHasMore] = useState(false);
         const [nextBeforeId, setNextBeforeId] = useState(null);
+        // 게시판 페이지 관리
+        const [currentPage, setCurrentPage] = useState(1);
+
+        const [pageCursors, setPageCursors] = useState([null]);
         const [busy, setBusy] = useState(false);
         const [errorMessage, setErrorMessage] = useState("");
         const running = useRef(false);
@@ -1258,17 +1264,117 @@
             }
         }
 
-        async function loadList(append = false) {
-            const query = new URLSearchParams({ category, limit: "20" });
-            if (append && nextBeforeId != null) query.set("beforeId", String(nextBeforeId));
-            const result = await request("/posts?" + query.toString());
+        // 게시글 페이지별 조회
+        async function loadList(
+            targetPage = 1,
+            beforeId = null,
+            resetHistory = true
+        ) {
+
+            const query = new URLSearchParams({
+                category,
+                limit: String(POSTS_PER_PAGE)
+            });
+
+            // 다음 페이지 조회 기준
+            if (beforeId != null) {
+                query.set("beforeId", String(beforeId));
+            }
+
+            const result = await request(
+                "/posts?" + query.toString()
+            );
+
             if (!isCurrent()) return;
-            if (!Array.isArray(result?.posts)) throw new Error("게시글 목록 응답이 올바르지 않아요.");
-            setPosts(old => append
-                ? [...old, ...result.posts.filter(p => !old.some(o => o.postId === p.postId))]
-                : result.posts);
-            setHasMore(result.hasMore === true && result.nextBeforeId != null);
-            setNextBeforeId(result.nextBeforeId ?? null);
+
+            if (!Array.isArray(result?.posts)) {
+                throw new Error(
+                    "게시글 목록 응답이 올바르지 않아요."
+                );
+            }
+
+            // 게시글 삭제 등으로 현재 페이지가 비었다면
+            // 이전 페이지를 다시 조회
+            if (result.posts.length === 0 && targetPage > 1) {
+
+                const previousPage = targetPage - 1;
+
+                return loadList(
+                    previousPage,
+                    pageCursors[previousPage - 1] ?? null,
+                    false
+                );
+            }
+
+            // 기존 목록에 추가하지 않고 새로운 페이지로 교체
+            setPosts(result.posts);
+
+            setHasMore(
+                result.hasMore === true &&
+                result.nextBeforeId != null
+            );
+
+            setNextBeforeId(
+                result.nextBeforeId ?? null
+            );
+
+            setCurrentPage(targetPage);
+
+            setPageCursors(previous => {
+
+                if (resetHistory) {
+                    return [null];
+                }
+
+                const updated = previous.slice(0, targetPage);
+
+                updated[targetPage - 1] = beforeId;
+
+                return updated;
+            });
+        }
+
+
+        // 이전 페이지 이동
+        function goPreviousPage() {
+
+            if (busy || currentPage <= 1) return;
+
+            const targetPage = currentPage - 1;
+
+            run(() => loadList(
+                targetPage,
+                pageCursors[targetPage - 1] ?? null,
+                false
+            ));
+        }
+
+
+        // 다음 페이지 이동
+        function goNextPage() {
+
+            if (
+                busy ||
+                !hasMore ||
+                nextBeforeId == null
+            ) return;
+
+            run(() => loadList(
+                currentPage + 1,
+                nextBeforeId,
+                false
+            ));
+        }
+
+
+        // 현재 페이지 새로고침
+        function reloadCurrentPage() {
+
+            return loadList(
+                currentPage,
+                pageCursors[currentPage - 1] ?? null,
+                false
+            );
         }
 
         async function loadDetail(postId) {
@@ -1295,7 +1401,7 @@
             setMode("list");
             setSelectedPost(null);
             setEditingPost(null);
-            run(() => loadList());
+            run(() => reloadCurrentPage());
         }
 
         function validText(value, max) {
@@ -1345,7 +1451,7 @@
                 setPosts(old => old.filter(p => p.postId !== postId));
                 setHasMore(false);
                 window.FocusGrow.showToast?.("게시글을 삭제했어요.");
-                await loadList();
+                await reloadCurrentPage();
             });
         }
 
@@ -1358,7 +1464,7 @@
                 if (!isCurrent()) return;
                 window.FocusGrow.showToast?.("댓글을 등록했어요.");
                 await loadDetail(postId);
-                await loadList();
+                await reloadCurrentPage();
             });
             // 등록 자체가 성공하면 재조회 오류가 나더라도 중복 등록을 막기 위해 입력을 비운다.
             return saved;
@@ -1373,7 +1479,7 @@
                 if (!isCurrent()) return;
                 window.FocusGrow.showToast?.("댓글을 삭제했어요.");
                 await loadDetail(postId);
-                await loadList();
+                await reloadCurrentPage();
             });
         }
 
@@ -1389,7 +1495,7 @@
                     setMode("list");
                     setSelectedPost(null);
                     setPosts(old => old.filter(p => p.postId !== postId));
-                    await loadList();
+                    await reloadCurrentPage();
                 }
             });
         }
@@ -1406,7 +1512,7 @@
                     result?.hidden ? "신고가 접수되어 댓글이 숨겨졌어요." : "신고했어요. 검토 후 조치할게요.");
                 if (result?.hidden) {
                     await loadDetail(postId);
-                    await loadList();
+                    await reloadCurrentPage();
                 }
             });
         }
@@ -1525,7 +1631,7 @@
 
                         null,
 
-                        `불러온 게시글 ${filteredPosts.length}개`
+                        `${currentPage}페이지 · 게시글 ${filteredPosts.length}개`
 
                     )
 
@@ -1637,8 +1743,52 @@
                 h("p", null, errorMessage),
                 h("button", { type: "button", className: "board-list-btn", disabled: busy,
                     onClick: () => run(() => loadList()) }, "다시 불러오기")) : null,
-            hasMore ? h("button", { type: "button", className: "board-list-btn", disabled: busy,
-                onClick: () => run(() => loadList(true)) }, "더 보기") : null
+            // 게시판 페이지 이동
+            (currentPage > 1 || hasMore)
+                ? h("nav", {
+
+                    className: "board-pagination",
+
+                    "aria-label": "게시글 페이지 이동"
+
+                },
+
+                    h("button", {
+
+                        type: "button",
+
+                        className: "board-page-btn",
+
+                        disabled: busy || currentPage <= 1,
+
+                        onClick: goPreviousPage
+
+                    }, "◀ 이전"),
+
+
+                    h("span", {
+
+                        className: "board-current-page",
+
+                        "aria-current": "page"
+
+                    }, `${currentPage} 페이지`),
+
+
+                    h("button", {
+
+                        type: "button",
+
+                        className: "board-page-btn",
+
+                        disabled: busy || !hasMore,
+
+                        onClick: goNextPage
+
+                    }, "다음 ▶")
+
+                )
+                : null
 
         );
 
