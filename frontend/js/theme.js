@@ -1,23 +1,40 @@
 // ========================================
-// FocusGrow 테마 (Pink / White / Green)
-// MY > "테마 변경"에서 고른다. 고른 테마는 이 기기(브라우저)에 저장된다.
-//  - Pink : 기본 디자인(CSS 그대로)
-//  - White: 따뜻한 종이와 연필
-//  - Green: 초록 칠판
-// White/Green은 CSS 파일을 따로 만들지 않고, 불러온 CSS의 색을 테마 규칙으로 바꿔서 적용한다.
-// 그래서 새로 만드는 CSS의 색도 자동으로 테마를 따라간다(JS로 직접 칠하는 색은 제외).
-// 이 파일은 깜빡임을 막으려고 <head>에서 가장 먼저 불러온다.
+// FocusGrow 테마 (Pink / White / Retro Blue)
+// MY > "테마 변경"에서 선택한다.
+// 선택한 테마는 브라우저에 저장된다.
+//
+// - Pink: 기본 파스텔 레트로
+// - White: 따뜻한 종이와 연필
+// - Retro Blue: 클래식 윈도우 스타일
+//
+// 기존 저장값과의 호환을 위해
+// Retro Blue의 내부 ID는 green으로 유지한다.
 // ========================================
+
 (function () {
     "use strict";
 
     const KEY = "focusGrowTheme";
     const THEMES = [
         { id: "pink", name: "Pink", desc: "딸기 우유 · 파스텔 레트로", preview: ["#FFF4FA", "#F6C8D9", "#493449"] },
-        { id: "white", name: "White", desc: "종이 노트 · 차분한 크림 화이트", preview: ["#FFFEFB", "#E1DDD8", "#3C393E"] },
-        { id: "green", name: "Green", desc: "초록 칠판 · 은은한 분필색", preview: ["#28483E", "#B7D5B3", "#E9D69A"] }
+        {
+            id: "white",
+            name: "Golden Hour",
+            desc: "황금빛 노을 · 따뜻한 오후",
+            preview: ["#F8E7D8", "#E89A63", "#D9785A"]
+        },
+        {
+            id: "green",
+            name: "Retro Blue",
+            desc: "푸른 하늘 · 클래식 데스크톱",
+            preview: ["#E4E8F9", "#3434C8", "#303478"]
+        }
     ];
-    const THEME_COLORS = { pink: "#C4A7E0", white: "#F2EFE9", green: "#203B32" };
+    const THEME_COLORS = {
+                            pink: "#C4A7E0",
+                            white: "#E8AD50",
+                            green: "#3434C8"
+                        };
     const root = document.documentElement;
 
     function stored() {
@@ -93,25 +110,195 @@
     }
 
     // 밝기 변환표 [원래 밝기, 바뀐 밝기]
-    const WHITE_L = [[0, 0.03], [0.25, 0.12], [0.45, 0.28], [0.6, 0.5], [0.75, 0.8], [0.9, 0.95], [1, 1]];
-    const GREEN_L = [[0, 0.96], [0.15, 0.94], [0.25, 0.9], [0.43, 0.68], [0.57, 0.52], [0.72, 0.4],
-        [0.87, 0.28], [0.93, 0.22], [0.98, 0.17], [1, 0.14]];
+    // Vintage Brown 밝기 변환표
+    const BROWN_L = [
+        [0, 0.04],
+        [0.15, 0.12],
+        [0.25, 0.22],
+        [0.43, 0.40],
+        [0.57, 0.56],
+        [0.72, 0.74],
+        [0.87, 0.88],
+        [0.93, 0.94],
+        [0.98, 0.98],
+        [1, 1]
+    ];
+
+    // Retro Blue 밝기 변환표
+    const BLUE_L = [
+        [0, 0.04],
+        [0.15, 0.12],
+        [0.25, 0.23],
+        [0.43, 0.40],
+        [0.57, 0.53],
+        [0.72, 0.72],
+        [0.87, 0.87],
+        [0.93, 0.94],
+        [0.98, 0.98],
+        [1, 1]
+    ];
 
     function transformColor(theme, color, ctx) {
-        const { h, s, l } = toHsl(color);
-        if (theme === "white") {
-            // 빨간 계열 진한 색(삭제/경고)은 약하게 남겨 구분이 되게 한다. 나머지는 무채색.
-            const danger = (h >= 330 || h <= 15) && s >= 0.3 && l >= 0.25 && l <= 0.6;
-            return danger ? fromHsl(356, 0.5, 0.4, color.a) : fromHsl(42, l > 0.65 ? 0.10 : 0.035, curve(WHITE_L, l), color.a);
+
+    const { h, s, l } = toHsl(color);
+
+    // Golden Hour 테마
+    if (theme === "white") {
+
+        if (
+            color.a < 1 &&
+            l < 0.35 &&
+            (ctx.shadow || ctx.background)
+        ) {
+            return color;
         }
-        // green: 밝기를 뒤집어 어두운 칠판 + 분필색으로 만든다. 반투명한 어두운 색(그림자/어두운 막)은 그대로 둔다.
-        if (color.a < 1 && l < 0.35 && (ctx.shadow || ctx.background)) return color;
-        const nl = curve(GREEN_L, l);
-        const pinkish = h >= 240 || h <= 25; // 핑크/보라 계열은 칠판 초록으로 옮긴다
-        if (s < 0.08) return fromHsl(140, 0.1, nl, color.a);
-        if (pinkish) return fromHsl(142, Math.min(0.32, s * 0.45), nl, color.a);
-        return fromHsl(h, Math.min(0.55, s * 0.7), nl, color.a);
+
+        const nl = curve(BROWN_L, l);
+
+        // 오류 및 삭제
+        const danger =
+            (h >= 345 || h <= 15) &&
+            s >= 0.45 &&
+            l >= 0.25 &&
+            l <= 0.6;
+
+        if (danger) {
+            return fromHsl(8, 0.55, nl, color.a);
+        }
+
+        // 성공 및 완료 상태
+        if (h >= 75 && h <= 165 && s >= 0.15) {
+            return fromHsl(85, 0.35, nl, color.a);
+        }
+
+        if (l >= 0.98 || l <= 0.04) {
+            return color;
+        }
+
+        // 밝은 크림색 배경
+        if (l >= 0.90) {
+            return fromHsl(40, 0.55, nl, color.a);
+        }
+
+        // 어두운 원목색 글자 및 테두리
+        if (l <= 0.38) {
+            return fromHsl(28, 0.38, nl, color.a);
+        }
+
+        // 무채색 보정
+        if (s < 0.08) {
+            return fromHsl(38, 0.20, nl, color.a);
+        }
+
+        // 핑크 및 보라 → 황금빛 오렌지
+        if (h >= 240 || h <= 25) {
+            return fromHsl(
+                36,
+                Math.min(0.75, s * 1.25),
+                nl,
+                color.a
+            );
+        }
+
+ return fromHsl(
+    h,
+     Math.min(0.60, s),
+     nl,
+    color.a
+);}
+
+
+
+    // Retro Blue 테마
+    
+    // 기존 반투명 그림자 유지
+    if (
+        color.a < 1 &&
+        l < 0.35 &&
+        (ctx.shadow || ctx.background)
+    ) {
+        return color;
     }
+
+    const nl = curve(BLUE_L, l);
+
+    // 삭제 및 오류 관련 빨간색 유지
+    const danger =
+        (h >= 345 || h <= 15) &&
+        s >= 0.45 &&
+        l >= 0.25 &&
+        l <= 0.6;
+
+    if (danger) {
+        return fromHsl(
+            355, 0.65, nl, color.a
+        );
+    }
+
+    // 성공 및 성장 관련 초록색 유지
+    if (
+        h >= 75 &&
+        h <= 165 &&
+        s >= 0.15
+    ) {
+        return fromHsl(
+            105,
+            Math.min(0.60, s),
+            nl,
+            color.a
+        );
+    }
+
+    // 흰색과 검은색 유지
+    if (l >= 0.98 || l <= 0.04) {
+        return color;
+    }
+
+    // 무채색 → 클래식 윈도우 은회색
+    if (s < 0.08) {
+        return fromHsl(
+            225, 0.06, nl, color.a
+        );
+    }
+
+    // 기존 핑크·보라 계열
+    const pinkish =
+        h >= 240 || h <= 25;
+
+    if (pinkish) {
+
+        // 밝은 카드 배경
+        if (l >= 0.90) {
+            return fromHsl(
+                225, 0.28, nl, color.a
+            );
+        }
+
+        // 진한 글자 및 테두리
+        if (l <= 0.38) {
+            return fromHsl(
+                235, 0.38, nl, color.a
+            );
+        }
+
+        // 파란색 강조 요소
+        return fromHsl(
+            235,
+            Math.min(0.72, s * 1.15),
+            nl,
+            color.a
+        );
+    }
+
+    // 나머지 색상은 채도를 조절하여 유지
+    return fromHsl(
+        h,
+        Math.min(0.65, s),
+        nl,
+        color.a
+    );
+
+}
 
     const COLOR_TOKEN = /url\([^)]*\)|#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
     const HAS_COLOR = /#[0-9a-f]{3,8}\b|rgba?\(|\b(?:white|black)\b/i;

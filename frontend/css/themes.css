@@ -1,32 +1,90 @@
 /* FocusGrow — existing three themes, refined palettes and retro picker.
    Only theme colors / picker styling; main layout and image sources are unchanged. */
+/* ========================================
+   Golden Hour - 파스텔 노을 색상 변수
+======================================== */
+
+/* Golden Hour - 파스텔 노을 */
 html[data-theme="white"] {
-    --bg-body: #E8E5E0; --bg-app: #F7F5F1; --bg-card: #FFFEFB;
-    --bg-input: #FFFFFF; --bg-soft: #EEECE7;
-    --color-primary: #615B65; --color-primary-dark: #3C393E;
-    --color-primary-hover: #49444D; --color-primary-light: #E6E2E0;
-    --color-accent: #817788; --text-main: #3C393E; --text-secondary: #535058;
-    --text-muted: #68636B; --text-label: #3C393E; --text-light: #68636B;
-    --text-white: #FFFFFF; --border-color: #C9C4BF; --border-input: #817B82;
-    --border-dark: #3C393E; --color-beige: #E9DFD3; --color-neutral: #EAE7E4;
-    --color-danger: #9A3D4D; --color-danger-light: #F8E1E4; --color-reward: #78552A;
-    --rank-baby-bg: #F0E6DD; --rank-baby-text: #684C43;
-    --rank-child-bg: #DEE5ED; --rank-child-text: #3F5267;
-    --rank-adult-bg: #E5E0EC; --rank-adult-text: #534560;
+    --bg-body: #F6E7E3;
+    --bg-app: #FBEFEC;
+    --bg-card: #FFF7F3;
+    --bg-input: #FFFDFB;
+    --bg-soft: #F8DED7;
+    --color-primary: #B55D76;
+    --color-primary-dark: #81465F;
+    --color-primary-hover: #A64E69;
+    --color-primary-light: #F9D2C2;
+    --color-accent: #9FD2D0;
+    --text-main: #62445B;
+    --text-secondary: #785568;
+    --text-muted: #806475;
+    --text-label: #62445B;
+    --text-light: #806475;
+    --text-white: #FFFDFB;
+    --border-color: #D9A3A8;
+    --border-input: #C98994;
+    --border-dark: #7A5A73;
+    --color-beige: #F6D1C3;
+    --color-neutral: #F7E6E1;
+    --color-danger: #A94361;
+    --color-danger-light: #F9D7DD;
+    --color-reward: #9A5C26;
+    --rank-baby-bg: #F7D5DC;
+    --rank-baby-text: #8A4F67;
+    --rank-child-bg: #D8ECEB;
+    --rank-child-text: #456A70;
+    --rank-adult-bg: #E7D8F0;
+    --rank-adult-text: #6B5C8A;
 }
+
+
 html[data-theme="green"] {
-    --bg-body: #182F29; --bg-app: #203B32; --bg-card: #28483E;
-    --bg-input: #19372F; --bg-soft: #365649;
-    --color-primary: #B7D5B3; --color-primary-dark: #E8F2DF;
-    --color-primary-hover: #D0E3C7; --color-primary-light: #365549;
-    --color-accent: #E9D69A; --text-main: #EDF3E4; --text-secondary: #D6E4D4;
-    --text-muted: #BFD1BE; --text-label: #EDF3E4; --text-light: #BFD1BE;
-    --text-white: #142B24; --border-color: #71917C; --border-input: #A0B8A0;
-    --border-dark: #BDD2B9; --color-beige: #485747; --color-neutral: #364E43;
-    --color-danger: #FFC5C5; --color-danger-light: #63434A; --color-reward: #E9D69A;
-    --rank-baby-bg: #584749; --rank-baby-text: #FFD6DB;
-    --rank-child-bg: #354F60; --rank-child-text: #D9E9FB;
-    --rank-adult-bg: #4C4B64; --rank-adult-text: #EAE0FA;
+    --bg-body: #92B9EF;
+    --bg-app: #DCE5F5;
+    --bg-card: #F5F5ED;
+    --bg-input: #FFFFFF;
+    --bg-soft: #E4E8F9;
+
+    --color-primary: #3434C8;
+    --color-primary-dark: #24248F;
+    --color-primary-hover: #4D52DF;
+    --color-primary-light: #DCE2FF;
+    --color-accent: #83B842;
+
+    --text-main: #20244D;
+    --text-secondary: #454B70;
+    --text-muted: #626984;
+    --text-label: #303478;
+    --text-light: #626984;
+    --text-white: #FFFFFF;
+
+    --border-color: #A6ADC6;
+    --border-input: #858AB0;
+    --border-dark: #303478;
+
+    --color-beige: #EEE9DB;
+    --color-neutral: #D4D0C8;
+
+    --color-danger: #A52F43;
+    --color-danger-light: #FCE1E5;
+    --color-reward: #8A691E;
+
+    --rank-baby-bg: #F4E1E8;
+    --rank-baby-text: #85495D;
+
+    --rank-child-bg: #DCEBD0;
+    --rank-child-text: #365C2B;
+
+    --rank-adult-bg: #DCE2FF;
+    --rank-adult-text: #3434A8;
+
+    --retro-title: #3434C8;
+    --retro-title-light: #7488EC;
+    --retro-button: #D4D0C8;
+    --retro-highlight: #FFFFFF;
+    --retro-shadow: #85899F;
+    --retro-frame: #303478;
 }
 .theme-picker {
     position: fixed; inset: 0; z-index: 500;
@@ -81,17 +139,52 @@ html[data-theme="green"] {
 .is-selected .theme-mark { border-color: var(--border-dark); color: var(--text-main); background: var(--color-primary-light); }
 .theme-note { margin: 0; padding: 0 15px 16px; }
 @media (prefers-reduced-motion: reduce) { .theme-option { transition: none; } }
+/* Vintage Brown - 따뜻한 종이 질감 */
+
+/* ========================================
+   Vintage Brown - 픽셀 노을 배경
+======================================== */
+
+/* Golden Hour - 황금빛 노을 풍경 */
+
 html[data-theme="white"] body {
-    background-image: linear-gradient(90deg, rgba(90, 83, 79, .045) 1px, transparent 1px), linear-gradient(rgba(90, 83, 79, .045) 1px, transparent 1px);
-    background-size: 24px 24px;
-}
-/* Green: 칠판 느낌의 질감 (색은 theme.js가 초록/분필색으로 바꾼다) */
-html[data-theme="green"] body {
+
+    background-color: #E5BC83;
+
     background-image:
-        radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.06), transparent 55%),
-        radial-gradient(ellipse at 80% 90%, rgba(255, 255, 255, 0.04), transparent 50%);
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400' shape-rendering='crispEdges'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%237A818F'/%3E%3Cstop offset='35%25' stop-color='%23A89B83'/%3E%3Cstop offset='70%25' stop-color='%23E2A547'/%3E%3Cstop offset='100%25' stop-color='%23F4C267'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23sky)'/%3E%3Ccircle cx='470' cy='230' r='43' fill='%23FFE5A0'/%3E%3Cpath fill='%23D6AA72' d='M20 65H60V55H105V45H150V60H185V80H20ZM350 100H390V90H440V80H480V95H520V115H350Z'/%3E%3Cpath fill='%23937447' d='M0 295H50V275H100V255H160V245H200V265H250V285H300V275H350V250H400V230H450V250H500V270H560V290H640V400H0Z'/%3E%3Cpath fill='%236C5A35' d='M0 330H50V310H120V290H180V310H250V330H330V310H400V295H470V310H540V325H640V400H0Z'/%3E%3Cpath fill='%2351472D' d='M0 365H80V350H170V340H250V360H340V350H430V335H520V350H600V365H640V400H0Z'/%3E%3C/svg%3E");
+
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
     background-attachment: fixed;
 }
+
+/* ========================================
+   Retro Blue - 픽셀 데스크톱 배경
+======================================== */
+
+html[data-theme="green"] body {
+    background-color: #92B9EF;
+
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400' shape-rendering='crispEdges'%3E%3Crect width='640' height='400' fill='%2392B9EF'/%3E%3Cpath fill='%23FFFFFF' d='M30 90H50V70H80V50H130V70H160V90H180V110H30ZM380 65H400V45H430V25H480V45H510V65H530V85H380ZM230 170H250V150H280V130H320V150H350V170H370V190H230Z'/%3E%3Cpath fill='%23CDE4FF' d='M30 100H180V110H30ZM380 75H530V85H380ZM230 180H370V190H230Z'/%3E%3Cpath fill='%238FCB58' d='M0 340H40V320H90V300H140V280H200V300H250V320H300V340H350V310H400V290H450V270H510V290H560V310H610V330H640V400H0Z'/%3E%3Cpath fill='%2367A840' d='M0 370H80V350H170V340H250V360H340V350H430V330H520V350H600V370H640V400H0Z'/%3E%3C/svg%3E");
+
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+html[data-theme="green"] .app {
+    background-color: rgba(220, 229, 245, 0.68);
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #85899F,
+        0 0 0 2px #303478;
+}
+
 
 html[data-theme="green"] .app {
     box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.06), inset 0 0 60px rgba(0, 0, 0, 0.25);
@@ -103,11 +196,18 @@ html[data-theme="green"] .app {
 }
 
 html[data-theme="white"] #roomBackground {
-    filter: grayscale(.80) sepia(.10) contrast(1.02) brightness(1.06);
+    filter:
+        sepia(.30)
+        saturate(.80)
+        brightness(1.04)
+        contrast(.96);
 }
 
 html[data-theme="green"] #roomBackground {
-    filter: sepia(.75) hue-rotate(60deg) saturate(.72) brightness(.88) contrast(1.02);
+    filter:
+        saturate(.90)
+        brightness(1.05)
+        contrast(1.02);
 }
 
 /* 환영 화면 배경 그림: 창(로그인 버튼)은 그대로 두고 그림만 바꾸려고 가상 요소로 한 번 더 깐다 */
@@ -125,10 +225,911 @@ html[data-theme="green"] .welcome-page::before {
     background: url("../assets/pixel/welcome-background.png") center / cover no-repeat;
 }
 
+/* Vintage Brown 전용 웰컴 배경 */
+
 html[data-theme="white"] .welcome-page::before {
-    filter: grayscale(.80) sepia(.10) contrast(1.02) brightness(1.06);
+
+    background-image:
+        url("../assets/pixel/welcome-background-brown.png");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    filter:
+        saturate(.85)
+        contrast(.94)
+        brightness(1.03);
 }
 
+/* Retro Blue 전용 웰컴 배경 */
 html[data-theme="green"] .welcome-page::before {
-    filter: sepia(.75) hue-rotate(60deg) saturate(.72) brightness(.88) contrast(1.02);
+    background-image: url("../assets/pixel/welcome-background-blue.png");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    filter:
+        saturate(0.85)
+        contrast(0.95)
+        brightness(1.25);
+}
+
+/* ========================================
+   FocusGrow - Retro Blue Windows Style
+   Pink / White 테마에는 적용하지 않음
+======================================== */
+
+
+/* 1. 프로그램 창 프레임 */
+
+html[data-theme="green"] :is(
+    .room-section,
+    .card:has(.growth-title),
+    .card:has(.goals-title),
+    .my-plans-window,
+    .timer-clock-window,
+    .theme-card,
+    #boardPage,
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+) {
+    background-color: var(--bg-card);
+
+    border-color: var(--retro-frame);
+
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #A5A9C4,
+        3px 3px 0 #303478,
+        5px 5px 0 #777BAA;
+}
+
+
+/* 2. 파란색 프로그램 제목창 */
+
+html[data-theme="green"] .room-header,
+
+html[data-theme="green"] .theme-head,
+
+html[data-theme="green"] .card:has(.growth-title)::before,
+
+html[data-theme="green"] .card:has(.goals-title)::before,
+
+html[data-theme="green"] #boardPage::before,
+
+html[data-theme="green"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+)::before,
+
+html[data-theme="green"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+) .baby-retro-window::before {
+
+    background: linear-gradient(
+        90deg,
+        #2929A8 0%,
+        #3434C8 55%,
+        #7488EC 100%
+    );
+
+    color: #FFFFFF;
+
+    border-color: #303478;
+
+    box-shadow:
+        inset 1px 1px 0 #ADB7FF,
+        inset -1px -1px 0 #262676;
+}
+
+
+/* 3. 공부방 상단 글자 */
+
+html[data-theme="green"] .home-nickname,
+
+html[data-theme="green"] .room-level {
+    color: #FFFFFF;
+}
+
+
+/* 4. 목표 내부 프로그램 창 */
+
+html[data-theme="green"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+) .baby-retro-window {
+
+    background-color: #F5F5ED;
+
+    border-color: #303478;
+
+    box-shadow:
+        3px 3px 0 #303478,
+        5px 5px 0 #85899F;
+}
+
+
+/* 5. 클래식 윈도우 입체 버튼 */
+
+html[data-theme="green"] :is(
+    .card:has(.goals-title) .start-btn,
+    .board-category-btn,
+    .board-grade-tab,
+    .board-write-btn,
+    .plan-tab,
+    .theme-close,
+    #babyGoalSaveBtn,
+    #childGoalSaveBtn,
+    #adultGoalSaveBtn,
+    #endTimerBtn
+) {
+
+    background-color: #D4D0C8;
+
+    color: #20244D;
+
+    border: 2px solid #303478;
+
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #85899F,
+        2px 2px 0 #303478;
+}
+
+
+/* 버튼 마우스 올렸을 때 */
+
+html[data-theme="green"] :is(
+    .card:has(.goals-title) .start-btn,
+    .board-category-btn,
+    .board-grade-tab,
+    .board-write-btn,
+    .plan-tab,
+    .theme-close,
+    #babyGoalSaveBtn,
+    #childGoalSaveBtn,
+    #adultGoalSaveBtn,
+    #endTimerBtn
+):hover:not(:disabled) {
+
+    background-color: #E4E8F9;
+}
+
+
+/* 버튼 누르는 효과 */
+
+html[data-theme="green"] :is(
+    .card:has(.goals-title) .start-btn,
+    .board-category-btn,
+    .board-grade-tab,
+    .board-write-btn,
+    .plan-tab,
+    .theme-close,
+    #babyGoalSaveBtn,
+    #childGoalSaveBtn,
+    #adultGoalSaveBtn,
+    #endTimerBtn
+):active:not(:disabled) {
+
+    box-shadow:
+        inset 2px 2px 0 #85899F,
+        inset -1px -1px 0 #FFFFFF;
+}
+
+
+/* 6. 선택된 탭 */
+
+html[data-theme="green"] :is(
+    .plan-tab,
+    .board-grade-tab
+).active {
+
+    background-color: #DCE2FF;
+
+    color: #24248F;
+
+    box-shadow:
+        inset 2px 2px 0 #85899F;
+}
+
+
+/* 7. 경험치 게이지 */
+
+html[data-theme="green"] .exp-bar {
+
+    background-color: #D4D0C8;
+
+    border-color: #303478;
+
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #85899F;
+}
+
+html[data-theme="green"] .exp-progress {
+
+    background: repeating-linear-gradient(
+        90deg,
+        #83B842 0px,
+        #83B842 9px,
+        #C6E69C 9px,
+        #C6E69C 11px
+    );
+}
+
+
+/* 8. 성인 카테고리 */
+
+html[data-theme="green"] .adult-category-card {
+
+    background-color: #E4E8F9;
+
+    border-color: #858AB0;
+}
+
+
+/* 9. 목표 수량 및 시간 태그 */
+
+html[data-theme="green"] .tag {
+
+    background-color: #DCE2FF;
+
+    color: #303478;
+
+    border: 1px solid #858AB0;
+
+    border-radius: 0;
+}
+
+
+/* 10. 내 학습 계획 카드 */
+
+html[data-theme="green"] .saved-plan-card {
+
+    background-color: #F5F5ED;
+
+    border-color: #858AB0;
+
+    box-shadow:
+        inset 1px 1px 0 #FFFFFF,
+        2px 2px 0 #85899F;
+}
+
+
+/* 11. 체크박스 */
+
+html[data-theme="green"] input[type="checkbox"],
+
+html[data-theme="green"] input[type="radio"] {
+
+    accent-color: #3434C8;
+}
+
+
+/* 12. 학습 진행도 */
+
+html[data-theme="green"] progress {
+    accent-color: #83B842;
+}
+
+
+/* 13. 테마 선택창 */
+
+html[data-theme="green"] .theme-option {
+
+    background-color: #F5F5ED;
+
+    border-color: #858AB0;
+
+    box-shadow:
+        inset 1px 1px 0 #FFFFFF;
+}
+
+html[data-theme="green"] .theme-option:hover {
+
+    background-color: #E4E8F9;
+}
+
+html[data-theme="green"] .theme-option.is-selected {
+
+    background-color: #DCE2FF;
+
+    border-color: #3434C8;
+
+    box-shadow:
+        3px 3px 0 #303478;
+}
+
+
+/* 14. 키보드 접근성 */
+
+html[data-theme="green"] button:focus-visible {
+
+    outline: 2px dashed #3434C8;
+
+    outline-offset: 3px;
+}
+
+/* ========================================
+   15. Retro Blue - 하단 네비게이션
+======================================== */
+
+html[data-theme="green"] .top-menu {
+
+    background: #D4D0C8;
+
+    border-color: #303478;
+    border-top: 3px solid #303478;
+
+    box-shadow:
+        inset 0 2px 0 #FFFFFF,
+        0 -2px 0 #85899F;
+}
+
+
+/* 하단 메뉴 기본 상태 */
+
+html[data-theme="green"] .top-menu .menu-item {
+
+    background: #D4D0C8;
+
+    color: #303478;
+
+    border: 1px solid #85899F;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #85899F;
+
+    text-decoration: none;
+}
+
+
+/* 메뉴 내부 글자 */
+
+html[data-theme="green"] .top-menu .menu-item span {
+
+    color: inherit;
+}
+
+
+/* 메뉴 아이콘 */
+
+html[data-theme="green"] .top-menu .menu-icon {
+
+    background-color: transparent;
+
+    border-color: #303478;
+
+    box-shadow: none;
+}
+
+
+/* 마우스를 올렸을 때 */
+
+html[data-theme="green"] .top-menu
+.menu-item:not(.is-locked):hover {
+
+    background: #DCE2FF;
+
+    color: #24248F;
+}
+
+
+/* 현재 선택된 메뉴 */
+
+html[data-theme="green"] .top-menu .menu-item.active {
+
+    background: linear-gradient(
+        180deg,
+        #494DD5,
+        #2929A8
+    );
+
+    color: #FFFFFF;
+
+    border-color: #24248F;
+
+    box-shadow:
+        inset 2px 2px 0 #24248F,
+        inset -1px -1px 0 #8495F5;
+}
+
+
+/* 버튼을 누르는 효과 */
+
+html[data-theme="green"] .top-menu
+.menu-item:not(.is-locked):active {
+
+    box-shadow:
+        inset 2px 2px 0 #85899F;
+}
+
+
+/* 기존 게시판 잠금 상태 유지 */
+
+html[data-theme="green"] .top-menu .menu-item.is-locked {
+
+    background: #C5C6CD;
+
+    color: #777985;
+}
+
+
+/* 로그인 전 메뉴 숨김 유지 */
+
+html[data-theme="green"] .top-menu[hidden] {
+
+    display: none !important;
+}
+
+/* ========================================
+   16. Retro Blue - 기존 Green 배경 보정
+======================================== */
+
+/* 목표 설정 / 타이머 / 게시판 */
+html[data-theme="green"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage,
+    #timerPage,
+    #boardPage
+) {
+    background-color: #F5F5ED !important;
+    color: #20244D !important;
+}
+
+
+/* 내부 프로그램 창 */
+html[data-theme="green"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage,
+    #timerPage,
+    #boardPage
+) :is(
+    .my-plans-window,
+    .baby-retro-window,
+    .timer-clock-window,
+    .card,
+    .board-category,
+    .saved-plan-card,
+    .plan-summary,
+    .plan-preview,
+    .plan-date-box,
+    .plan-calendar-box,
+    .grade-goal-notice,
+    .adult-goal-item,
+    .daily-plan-item
+) {
+    background-color: #F5F5ED !important;
+    color: #20244D !important;
+    border-color: #303478;
+}
+
+/* ========================================
+   Retro Blue - 웰컴 화면 버튼
+======================================== */
+
+/* Login - 차분한 블루 */
+html[data-theme="green"] #welcomeLoginBtn {
+    background: #A9BDEB;
+    color: #303478;
+    border-color: #303478;
+
+    box-shadow:
+        inset 2px 2px 0 #DFE9FF,
+        inset -2px -2px 0 #798EC5,
+        3px 3px 0 #303478;
+}
+
+/* Sign Up - 은은한 실버 크림 */
+html[data-theme="green"] #welcomeSignupBtn {
+    background: #E4E2D9;
+    color: #303478;
+    border-color: #303478;
+
+    box-shadow:
+        inset 2px 2px 0 #FFFFFF,
+        inset -2px -2px 0 #ABA9A4,
+        3px 3px 0 #303478;
+}
+
+/* 마우스 호버 */
+html[data-theme="green"] #welcomeLoginBtn:hover {
+    background: #C2D1F4;
+}
+
+html[data-theme="green"] #welcomeSignupBtn:hover {
+    background: #F5F5ED;
+}
+
+/* 버튼을 눌렀을 때 */
+html[data-theme="green"] #welcomeLoginBtn:active,
+html[data-theme="green"] #welcomeSignupBtn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 2px 2px 0 #85899F;
+}
+
+/* ========================================
+   Golden Hour - Retro Window UI
+======================================== */
+
+html[data-theme="white"] :is(
+    .room-section,
+    .card:has(.growth-title),
+    .card:has(.goals-title),
+    .my-plans-window,
+    .timer-clock-window,
+    .baby-retro-window,
+    .theme-card,
+    .welcome-back-window,
+    .welcome-bottom,
+    #boardPage,
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+) {
+
+    background-color: #FFF7F3;
+    border-color: #7A5A73;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF9F4,
+        inset -2px -2px 0 #F4C9C3,
+        3px 3px 0 #7A5A73,
+        5px 5px 0 #C98994;
+}
+
+
+/* 프로그램 제목창 */
+
+html[data-theme="white"] .room-header,
+
+html[data-theme="white"] .theme-head,
+
+html[data-theme="white"] .retro-titlebar,
+
+html[data-theme="white"] .card:has(.growth-title)::before,
+
+html[data-theme="white"] .card:has(.goals-title)::before,
+
+html[data-theme="white"] #boardPage::before,
+
+html[data-theme="white"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+)::before,
+
+html[data-theme="white"] :is(
+    #babyGoalPage,
+    #childGoalPage,
+    #adultGoalPage
+) .baby-retro-window::before {
+
+    background: linear-gradient(
+        90deg,
+        #E88E7B,
+        #F3A37F,
+        #F7C7B5
+    );
+
+    color: #62445B;
+    border-color: #7A5A73;
+
+    box-shadow:
+        inset 2px 2px 0 #FFE2CC,
+        inset -1px -1px 0 #C98994;
+}
+
+/* Golden Hour - 공통 입체 버튼 */
+
+html[data-theme="white"] :is(
+    .card:has(.goals-title) .start-btn,
+    .board-category-btn,
+    .board-grade-tab,
+    .board-write-btn,
+    .plan-tab,
+    .theme-close,
+    #babyGoalSaveBtn,
+    #childGoalSaveBtn,
+    #adultGoalSaveBtn,
+    #endTimerBtn,
+    [id$="NewPlanTab"]
+) {
+
+    background-color: #F4B08A;
+    color: #62445B;
+    border-color: #7A5A73;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF0E5,
+        inset -2px -2px 0 #C98994,
+        3px 3px 0 #7A5A73;
+}
+
+
+html[data-theme="white"] :is(
+    .card:has(.goals-title) .start-btn,
+    .board-category-btn,
+    .board-grade-tab,
+    .board-write-btn,
+    .plan-tab,
+    .theme-close,
+    #babyGoalSaveBtn,
+    #childGoalSaveBtn,
+    #adultGoalSaveBtn,
+    #endTimerBtn,
+    [id$="NewPlanTab"]
+):hover:not(:disabled) {
+
+    background-color: #F9DCD2;
+}
+
+
+html[data-theme="white"] :is(
+    .plan-tab,
+    .board-grade-tab
+).active {
+
+    background-color: #F9D2C2;
+    color: #62445B;
+
+    box-shadow:
+        inset 2px 2px 0 #C98994;
+}
+
+/* Golden Hour - 하단 네비게이션 */
+
+html[data-theme="white"] .top-menu {
+
+    background: #F3A37F;
+    border-top: 3px solid #7A5A73;
+
+    box-shadow:
+        inset 0 2px 0 #FFF0E5,
+        0 -2px 0 #C98994;
+}
+
+
+html[data-theme="white"] .top-menu .menu-item {
+
+    background: #F7E6E1;
+    color: #7A5A73;
+
+    border: 1px solid #C98994;
+    border-radius: 0;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF9F4,
+        inset -2px -2px 0 #D9A3A8;
+}
+
+
+html[data-theme="white"] .top-menu .menu-item span {
+    color: inherit;
+}
+
+
+html[data-theme="white"] .top-menu .menu-icon {
+
+    background-color: transparent;
+    border-color: #7A5A73;
+    box-shadow: none;
+}
+
+
+html[data-theme="white"] .top-menu
+.menu-item:not(.is-locked):hover {
+
+    background: #F9D2C2;
+}
+
+
+html[data-theme="white"] .top-menu .menu-item.active {
+
+    background: #A65372;
+    color: #FFFFFF;
+
+    border-color: #7A5A73;
+
+    box-shadow:
+        inset 2px 2px 0 #7A5A73,
+        inset -1px -1px 0 #F3A37F;
+}
+
+
+html[data-theme="white"] .top-menu .menu-item.is-locked {
+
+    background: #E5DCE1;
+    color: #806475;
+}
+
+
+html[data-theme="white"] .top-menu[hidden] {
+
+    display: none !important;
+}
+
+html[data-theme="white"] #welcomeLoginBtn {
+    background: linear-gradient(
+        180deg,
+        #F4B08A 0%,
+        #E88E7B 100%
+    );
+
+    color: #62445B;
+    border-color: #7A5A73;
+
+    box-shadow:
+        inset 2px 2px 0 #FFE4CE,
+        inset -2px -2px 0 #C98994,
+        3px 3px 0 #7A5A73;
+}
+
+html[data-theme="white"] #welcomeSignupBtn {
+    background: #FCEEE8;
+    color: #7A5A73;
+    border: 2px solid #C98994;
+
+    box-shadow:
+        inset 2px 2px 0 #FFF9F4,
+        inset -2px -2px 0 #D9A3A8,
+        3px 3px 0 #7A5A73;
+}
+
+html[data-theme="white"] #welcomeLoginBtn:active,
+html[data-theme="white"] #welcomeSignupBtn:active {
+
+    transform: translate(2px, 2px);
+    box-shadow: inset 2px 2px 0 #C98994;
+}
+
+/* Golden Hour - 학습 진행 상태 */
+
+html[data-theme="white"] .exp-bar {
+
+    background-color: #F7E6E1;
+    border-color: #7A5A73;
+
+    box-shadow:
+        inset 2px 2px 0 #D9A3A8;
+}
+
+
+html[data-theme="white"] .exp-progress {
+
+    background: repeating-linear-gradient(
+        90deg,
+        #80B7B4 0px,
+        #80B7B4 9px,
+        #C5E4DD 9px,
+        #C5E4DD 11px
+    );
+}
+
+
+html[data-theme="white"] .saved-plan-progress-fill {
+
+    background-color: #80B7B4;
+}
+
+
+html[data-theme="white"] progress {
+
+    accent-color: #80B7B4;
+}
+
+
+html[data-theme="white"] :is(
+    .adult-category-card,
+    .saved-plan-card
+) {
+
+    background-color: #F8DED7;
+    border-color: #C98994;
+}
+
+
+html[data-theme="white"] .tag {
+
+    background-color: #D8ECEB;
+    color: #456A70;
+
+    border: 1px solid #8FB9B7;
+}
+
+
+html[data-theme="white"] input[type="checkbox"],
+html[data-theme="white"] input[type="radio"] {
+
+    accent-color: #A65372;
+}
+
+/* Golden Hour - 스크롤바 */
+
+html[data-theme="white"] {
+
+    scrollbar-color: #C98994 #F8DED7;
+}
+
+html[data-theme="white"] ::-webkit-scrollbar-track {
+
+    background: #F8DED7;
+}
+
+html[data-theme="white"] ::-webkit-scrollbar-thumb {
+
+    background: #C98994;
+    border: 1px solid #7A5A73;
+    border-radius: 0;
+}
+
+
+/* 테마 선택창 */
+
+html[data-theme="white"] .theme-option {
+
+    background-color: #FFF7F3;
+    border-color: #D9A3A8;
+}
+
+html[data-theme="white"] .theme-option:hover {
+
+    background-color: #F9DCD2;
+}
+
+html[data-theme="white"] .theme-option.is-selected {
+
+    background-color: #F9D2C2;
+    border-color: #7A5A73;
+
+    box-shadow: 3px 3px 0 #7A5A73;
+}
+
+
+html[data-theme="white"] button:focus-visible {
+
+    outline: 2px dashed #A65372;
+    outline-offset: 3px;
+}
+
+html[data-theme="white"] .card:has(.goals-title) .start-btn {
+    background: linear-gradient(
+        180deg,
+        #F4B08A 0%,
+        #E88E7B 100%
+    );
+
+    color: #62445B;
+    border-color: #7A5A73;
+
+    box-shadow:
+        inset 2px 2px 0 #FFE4CE,
+        inset -2px -2px 0 #C98994,
+        3px 3px 0 #7A5A73;
+}
+
+/* Golden Hour - hover 색상 */
+html[data-theme="white"] #welcomeLoginBtn:hover,
+html[data-theme="white"] .card:has(.goals-title) .start-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #F6BA97, #ED9A87);
+}
+html[data-theme="white"] #welcomeSignupBtn:hover {
+    background: #FFF0E5;
 }
