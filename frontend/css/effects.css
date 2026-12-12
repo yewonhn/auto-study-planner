@@ -95,3 +95,205 @@
 #fgConfirmDialog button:hover, #fgSchedulePicker button:not(:disabled):hover { background-color: rgba(202,177,230,.65); }
 #fgSchedulePicker button:disabled { opacity: .5; cursor: not-allowed; }
 #fgConfirmDialog :focus-visible, #fgSchedulePicker :focus-visible { outline: 2px solid #76518C; outline-offset: 2px; }
+
+
+/* ========================================
+   미완료 일정 재산정 팝업
+======================================== */
+
+.replan-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(360px, calc(100vw - 36px));
+    max-height: calc(100dvh - 36px);
+    padding: 0;
+
+    box-sizing: border-box;
+    overflow: auto;
+
+    background: var(--bg-card);
+    color: var(--text-main);
+
+    border: 3px solid var(--border-dark);
+    border-radius: 0;
+
+    box-shadow:
+        4px 4px 0 var(--border-dark);
+}
+
+.replan-dialog::backdrop {
+    background: rgba(0, 0, 0, .35);
+}
+
+.replan-dialog [hidden] {
+    display: none !important;
+}
+
+
+/* 프로그램 제목창 */
+
+.replan-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 8px 12px;
+
+    background: var(--color-primary-light);
+    color: var(--text-main);
+
+    border-bottom: 2px solid var(--border-dark);
+
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.replan-dialog-close {
+    width: 25px;
+    height: 25px;
+    padding: 0;
+
+    background: var(--bg-card);
+    color: var(--text-main);
+
+    border: 2px solid var(--border-dark);
+    border-radius: 0;
+
+    font-size: 17px;
+    cursor: pointer;
+}
+
+
+/* 팝업 내부 */
+
+.replan-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 18px;
+}
+
+.replan-dialog-content h3 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--text-main);
+}
+
+.replan-dialog-message {
+    margin: 0;
+    padding: 12px;
+
+    background: var(--bg-soft);
+
+    border: 1px solid var(--border-color);
+
+    color: var(--text-main);
+
+    white-space: pre-line;
+    word-break: keep-all;
+
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* 실제 학습 분량 입력 */
+
+.replan-input-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.replan-amount-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+
+    padding: 10px 12px;
+
+    background: var(--bg-input);
+    color: var(--text-main);
+
+    border: 2px solid var(--border-input);
+    border-radius: 0;
+
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 16px;
+}
+
+.replan-amount-input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.replan-amount-unit {
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+
+/* 잘못된 입력 안내 */
+
+.replan-dialog-error {
+    margin: 0;
+
+    color: var(--color-danger);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* 확인 및 취소 버튼 */
+
+.replan-dialog-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.replan-dialog-actions button {
+    flex: 1;
+    min-height: 40px;
+
+    padding: 10px;
+
+    border: 2px solid var(--border-dark);
+    border-radius: 0;
+
+    color: var(--text-main);
+    font: inherit;
+    font-weight: 700;
+
+    box-shadow: 2px 2px 0 var(--border-dark);
+    cursor: pointer;
+}
+
+.replan-cancel-btn {
+    background: var(--bg-card);
+}
+
+.replan-confirm-btn {
+    background: var(--color-primary-light);
+}
+
+.replan-dialog-actions button:hover {
+    background: var(--bg-soft);
+}
+
+.replan-dialog-actions button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+.replan-dialog button:focus-visible {
+    outline: 2px dashed var(--color-primary);
+    outline-offset: 3px;
+}
