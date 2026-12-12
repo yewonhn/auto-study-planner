@@ -613,9 +613,47 @@ return [created?.goalId ?? null];
         }
 
 
+        // 어른 목표 카드마다 학습 자료 첨부 칸이 반드시 있도록 보장한다.
+        // (카드가 어떤 경로로 만들어지든 칸이 빠지지 않게 하는 안전장치)
+        function ensureMaterialInputs() {
+
+            if (grade !== "ADULT") return;
+
+            form.querySelectorAll(".adult-goal-item").forEach(item => {
+
+                if (item.querySelector(".plan-material-input")) return;
+
+                const group = document.createElement("div");
+                group.className = "form-group plan-material-group";
+
+                const label = document.createElement("label");
+                label.textContent = "이 목표의 학습 자료 (선택)";
+
+                const input = document.createElement("input");
+                input.type = "file";
+                input.className = "plan-material-input";
+                input.accept = "application/pdf,image/jpeg,image/png,image/gif,image/webp";
+
+                const hint = document.createElement("small");
+                hint.className = "plan-material-hint";
+                hint.textContent = "공부 시작 시 첨부한 자료를 볼 수 있어요. PDF는 필기 및 저장도 가능해요. (10MB까지)";
+
+                group.append(label, input, hint);
+
+                const removeButton = item.querySelector(".adult-remove-goal-btn");
+                if (removeButton) item.insertBefore(group, removeButton);
+                else item.appendChild(group);
+
+            });
+
+        }
+
+
         function updateRemoveButtons() {
 
             if (grade !== "ADULT") return;
+
+            ensureMaterialInputs();
 
             const items = form.querySelectorAll(
                 ".adult-goal-item"
@@ -643,6 +681,7 @@ return [created?.goalId ?? null];
             );
             find("StartDate").value = "";
             find("EndDate").value = "";
+            ensureMaterialInputs();
 
 
             function handleInput(event) {
