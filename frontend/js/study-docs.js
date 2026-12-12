@@ -643,5 +643,9 @@
         if (S.dirty) { event.preventDefault(); event.returnValue = ""; }
     });
 
-    window.FocusGrowStudyDocs = { open, close: () => close(true) };
+    window.FocusGrowStudyDocs = {
+    open,
+    close: () => close(true),
+    openMaterial: openInNewWindow
+};
 })();

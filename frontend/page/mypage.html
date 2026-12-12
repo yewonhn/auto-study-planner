@@ -203,6 +203,14 @@
         </button>
 
         <button type="button"
+                id="manageMaterialsBtn"
+                class="mypage-edit-btn">
+
+            교재 관리
+
+        </button>
+
+        <button type="button"
                 id="logoutBtn"
                 class="mypage-logout-btn">
 
@@ -211,5 +219,54 @@
         </button>
 
     </div>
+    <!-- ========================================
+         교재 관리 화면
+    ======================================== -->
 
+    <div id="materialManagementPanel"
+         class="mypage-retro-window"
+         data-window-title="MY MATERIALS.EXE"
+         hidden>
+
+        <h3>📚 나의 교재 관리</h3>
+
+        <p>공부할 때 사용하는 PDF와 이미지를 관리하세요.</p>
+
+        <!-- 파일 업로드 -->
+
+        <div class="material-upload-area">
+
+            <input type="file"
+                   id="materialUploadInput"
+                   accept=".pdf,.jpg,.jpeg,.png,.gif,.webp">
+
+            <button type="button"
+                    id="materialUploadBtn"
+                    class="mypage-edit-btn">
+
+                교재 업로드
+
+            </button>
+
+        </div>
+
+        <!-- 교재 목록 -->
+
+        <div id="materialManagementList">
+
+            <!-- JavaScript에서 교재 목록 생성 -->
+
+        </div>
+
+        <!-- 마이페이지로 돌아가기 -->
+
+        <button type="button"
+                id="materialManagementBackBtn"
+                class="mypage-edit-btn">
+
+            ← 마이페이지로 돌아가기
+
+        </button>
+
+    </div>
 </section>

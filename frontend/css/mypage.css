@@ -942,3 +942,164 @@
     transform: translate(2px, 2px);
     box-shadow: none;
 }
+
+
+/* ========================================
+   14. 교재 관리 화면
+======================================== */
+
+/* 업로드 영역 */
+#myPage .material-upload-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 14px;
+
+    background: #FCEAF4;
+    border: 2px dashed #B391BD;
+}
+
+#myPage #materialUploadInput {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    padding: 10px;
+
+    background: #FFFFFF;
+    color: #493449;
+
+    border: 1px solid #493449;
+    font-size: 12px;
+}
+
+#myPage #materialUploadBtn,
+#myPage #materialManagementBackBtn {
+    width: 100%;
+    padding: 12px;
+
+    background: #F6B4D1;
+    color: #493449;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    font-weight: bold;
+    cursor: pointer;
+
+    box-shadow:
+        inset 2px 2px 0 #FFEAF4,
+        inset -2px -2px 0 #D785B0,
+        3px 3px 0 #493449;
+}
+
+#myPage #materialUploadBtn:hover:not(:disabled),
+#myPage #materialManagementBackBtn:hover:not(:disabled) {
+    background: #FFD2E7;
+}
+
+/* 교재 목록 */
+#myPage #materialManagementList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+/* 개별 교재 항목 */
+#myPage .material-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+    padding: 14px;
+
+    background: #FFFFFF;
+    border: 2px solid #493449;
+
+    box-shadow: 3px 3px 0 #B391BD;
+}
+
+#myPage .material-item-info {
+    min-width: 0;
+}
+
+#myPage .material-item-name {
+    margin: 0 0 7px;
+
+    color: #493449;
+    font-size: 14px;
+    font-weight: bold;
+
+    overflow-wrap: anywhere;
+}
+
+#myPage .material-item-meta {
+    margin: 0;
+
+    color: #795C79;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* 열기 및 삭제 버튼 */
+#myPage .material-item-actions {
+    display: flex;
+    gap: 8px;
+}
+
+#myPage .material-item-actions button {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 6px;
+
+    border: 2px solid #493449;
+    border-radius: 0;
+
+    color: #493449;
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #493449;
+}
+
+#myPage .material-open-btn {
+    background: #D8C5F0;
+}
+
+#myPage .material-delete-btn {
+    background: #F6B4D1;
+}
+
+#myPage .material-item-actions button:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+/* 목록 안내 문구 */
+#myPage .material-list-message {
+    padding: 22px 12px;
+
+    background: #FCEAF4;
+    border: 1px solid #B391BD;
+
+    color: #795C79;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* 작은 화면 */
+@media (max-width: 360px) {
+    #myPage .material-item {
+        padding: 11px;
+    }
+
+    #myPage .material-item-actions button {
+        font-size: 11px;
+    }
+}

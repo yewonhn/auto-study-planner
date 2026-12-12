@@ -371,38 +371,281 @@
     // 8. 마이페이지 초기화
     // ========================================
 
+
+    // ========================================
+    // 8. 마이페이지 초기화
+    // ========================================
+
     FG.initMyPage = function () {
+
+        console.log("[마이페이지 초기화 확인]", {
+            initialized: initialized,
+            button: !!$("manageMaterialsBtn"),
+            panel: !!$("materialManagementPanel")
+    });
 
         // 중복 이벤트 등록 방지
         if (initialized) return;
 
+        const editProfileBtn = $("editProfileBtn");
+        const manageMaterialsBtn = $("manageMaterialsBtn");
+        const materialManagementPanel = $("materialManagementPanel");
+        const materialManagementBackBtn = $("materialManagementBackBtn");
 
-        const editProfileBtn =
-            $("editProfileBtn");
+        const materialUploadInput = $("materialUploadInput");
+        const materialUploadBtn = $("materialUploadBtn");
+        const materialManagementList = $("materialManagementList");
 
+        const mypageAddressbar =
+            document.querySelector(".mypage-addressbar");
+
+        // 프로필 화면에서 표시할 영역
+        const profileSections = [
+            document.querySelector(".mypage-header"),
+            document.querySelector(".mypage-profile"),
+            document.querySelector('[data-window-title="STUDY STATUS.EXE"]'),
+            document.querySelector(".record-section"),
+            document.querySelector(".mypage-actions")
+        ];
+
+        // 파일 용량 표시
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) {
+                return (bytes / 1024).toFixed(1) + " KB";
+            }
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        // 목록 안내 문구
+        function showMaterialMessage(message) {
+            if (!materialManagementList) return;
+
+            const p = document.createElement("p");
+            p.className = "material-list-message";
+            p.textContent = message;
+
+            materialManagementList.replaceChildren(p);
+        }
+
+        // 교재 목록 표시
+        function renderMaterialList(items) {
+            if (!materialManagementList) return;
+
+            materialManagementList.replaceChildren();
+
+            if (!items.length) {
+                showMaterialMessage(
+                    "아직 등록된 교재가 없어요. 파일을 업로드해 보세요! 📚"
+                );
+                return;
+            }
+
+            items.forEach(file => {
+                const item = document.createElement("div");
+                item.className = "material-item";
+
+                const info = document.createElement("div");
+                info.className = "material-item-info";
+
+                const name = document.createElement("p");
+                name.className = "material-item-name";
+                name.textContent = "📄 " + file.originalName;
+
+                const meta = document.createElement("p");
+                meta.className = "material-item-meta";
+                meta.textContent =
+                    formatFileSize(file.sizeBytes);
+
+                info.append(name, meta);
+
+                const actions = document.createElement("div");
+                actions.className = "material-item-actions";
+
+                // 파일 열기
+                const openBtn = document.createElement("button");
+                openBtn.type = "button";
+                openBtn.className = "material-open-btn";
+                openBtn.textContent = "열기";
+
+                openBtn.addEventListener("click", () => {
+                    const studyDocs = window.FocusGrowStudyDocs;
+
+                    if (!studyDocs?.openMaterial) {
+                        FG.showToast(
+                            "자료 열기 기능을 불러오지 못했어요.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    studyDocs.openMaterial(file);
+                });
+
+                // 파일 삭제
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.className = "material-delete-btn";
+                deleteBtn.textContent = "삭제";
+
+                deleteBtn.addEventListener("click", async () => {
+                    const confirmed = FG.confirmAction
+                        ? await FG.confirmAction({
+                            message: `"${file.originalName}" 교재를 삭제할까요?`,
+                            confirmText: "삭제",
+                            cancelText: "취소"
+                        })
+                        : window.confirm(
+                            `"${file.originalName}" 교재를 삭제할까요?`
+                        );
+
+                    if (!confirmed) return;
+
+                    deleteBtn.disabled = true;
+
+                    try {
+                        await window.FocusGrowFiles.deleteFile(file.fileId);
+
+                        FG.showToast("교재를 삭제했어요.", "success");
+
+                        await loadMaterialList();
+                    } catch (error) {
+                        FG.showToast(
+                            error.message || "교재를 삭제하지 못했어요.",
+                            "error"
+                        );
+                        deleteBtn.disabled = false;
+                    }
+                });
+
+                actions.append(openBtn, deleteBtn);
+                item.append(info, actions);
+
+                materialManagementList.append(item);
+            });
+        }
+
+        // 서버에서 교재 목록 불러오기
+        async function loadMaterialList() {
+            if (!materialManagementList) return;
+
+            showMaterialMessage("교재 목록을 불러오는 중이에요...");
+
+            try {
+                const items = await window.FocusGrowFiles.listFiles("MATERIAL");
+                renderMaterialList(items);
+            } catch (error) {
+                showMaterialMessage(
+                    error.message || "교재 목록을 불러오지 못했어요."
+                );
+            }
+        }
+
+        // 교재 관리 화면 열기
+        function openMaterialManagement() {
+            profileSections.forEach(section => {
+                if (section) section.hidden = true;
+            });
+
+            if (materialManagementPanel) {
+                materialManagementPanel.hidden = false;
+            }
+
+            if (mypageAddressbar) {
+                mypageAddressbar.textContent =
+                    "▣ focusgrow / my-profile / materials";
+            }
+
+            loadMaterialList();
+        }
+
+        // 교재 관리 화면에서 마이페이지로 돌아가기
+        function closeMaterialManagement() {
+            if (materialManagementPanel) {
+                materialManagementPanel.hidden = true;
+            }
+
+            profileSections.forEach(section => {
+                if (section) section.hidden = false;
+            });
+
+            if (mypageAddressbar) {
+                mypageAddressbar.textContent =
+                    "▣ focusgrow / my-profile";
+            }
+        }
+
+        // 업로드 버튼 연결
+        if (materialUploadBtn && materialUploadInput) {
+            materialUploadBtn.addEventListener("click", () => {
+                materialUploadInput.click();
+            });
+
+            materialUploadInput.addEventListener("change", async () => {
+                const file = materialUploadInput.files?.[0];
+
+                if (!file) return;
+
+                if (file.size > 10 * 1024 * 1024) {
+                    FG.showToast(
+                        "파일은 10MB까지 올릴 수 있어요.",
+                        "error"
+                    );
+                    materialUploadInput.value = "";
+                    return;
+                }
+
+                materialUploadBtn.disabled = true;
+                materialUploadBtn.textContent = "업로드 중...";
+
+                try {
+                    await window.FocusGrowFiles.uploadMaterial(file, null);
+
+                    materialUploadInput.value = "";
+
+                    await loadMaterialList();
+                } catch (error) {
+                    FG.showToast(
+                        error.message || "교재 업로드에 실패했어요.",
+                        "error"
+                    );
+                } finally {
+                    materialUploadBtn.disabled = false;
+                    materialUploadBtn.textContent = "교재 업로드";
+                }
+            });
+        }
 
         // 프로필 수정 버튼 연결
         if (editProfileBtn) {
-
             editProfileBtn.addEventListener(
-
                 "click",
-
                 FG.editProfile
-
             );
-
         }
 
+        // 교재 관리 버튼 연결
+        if (manageMaterialsBtn) {
+            manageMaterialsBtn.addEventListener(
+                "click",
+                openMaterialManagement
+            );
+        }
+
+        // 마이페이지로 돌아가기 버튼 연결
+        if (materialManagementBackBtn) {
+            materialManagementBackBtn.addEventListener(
+                "click",
+                closeMaterialManagement
+            );
+        }
 
         initialized = true;
 
-
         console.log(
-
             "[FocusGrow] mypage.js 초기화 완료"
-
         );
     };
+
 
 })();
