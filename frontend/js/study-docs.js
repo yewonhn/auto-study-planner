@@ -605,6 +605,8 @@
 
             return;
         }
+        S.files = materials.items;
+        S.matched = materials.matched;
         S.open = true;
         S.tool = "pen";
         buildPane();
