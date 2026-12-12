@@ -1368,10 +1368,179 @@ return [created?.goalId ?? null];
         }
 
 
+        // 미완료 일정 재산정 전용 팝업
+        function openReplanDialog(message, options = {}) {
+            return new Promise((resolve) => {
+                const isInput = options.max !== undefined;
+                const previousFocus = document.activeElement;
+
+                const dialog = document.createElement("dialog");
+                dialog.className = "replan-dialog";
+                dialog.setAttribute("aria-label", "미완료 일정 재산정");
+
+                dialog.innerHTML = `
+                    <div class="replan-dialog-header">
+                        <span>REPLAN.EXE</span>
+                        <button type="button"
+                            class="replan-dialog-close"
+                            aria-label="닫기">×</button>
+                    </div>
+
+                    <form class="replan-dialog-content">
+                        <h3 class="replan-dialog-title"></h3>
+
+                        <p class="replan-dialog-message"></p>
+
+                        <div class="replan-input-area">
+                            <input
+                                class="replan-amount-input"
+                                type="text"
+                                inputmode="numeric"
+                                aria-label="실제 학습 분량"
+                                autocomplete="off"
+                            >
+                            <span class="replan-amount-unit"></span>
+                        </div>
+
+                        <p class="replan-dialog-error"
+                        role="alert" hidden></p>
+
+                        <div class="replan-dialog-actions">
+                            <button type="button"
+                                class="replan-cancel-btn">
+                                취소
+                            </button>
+
+                            <button type="submit"
+                                class="replan-confirm-btn">
+                                확인
+                            </button>
+                        </div>
+                    </form>
+                `;
+
+                const form = dialog.querySelector("form");
+                const input = dialog.querySelector(".replan-amount-input");
+                const error = dialog.querySelector(".replan-dialog-error");
+                const confirmBtn = dialog.querySelector(".replan-confirm-btn");
+                const cancelBtn = dialog.querySelector(".replan-cancel-btn");
+                dialog.querySelector(".replan-dialog-title").textContent =
+                    options.title ?? "미완료 일정 재산정";
+
+                dialog.querySelector(".replan-dialog-header span").textContent =
+                    options.windowTitle ?? "REPLAN.EXE";
+
+                dialog.setAttribute(
+                    "aria-label",
+                    options.title ?? "미완료 일정 재산정"
+                );
+
+                dialog.querySelector(
+                    ".replan-dialog-message"
+                ).textContent = message;
+
+                dialog.querySelector(
+                    ".replan-input-area"
+                ).hidden = !isInput;
+
+                if (isInput) {
+                    input.value = String(options.value ?? 0);
+
+                    dialog.querySelector(
+                        ".replan-amount-unit"
+                    ).textContent = `/ ${options.max}${options.unit ?? ""}`;
+                } else {
+                            confirmBtn.textContent = options.confirmText ?? "재산정";
+                        }
+
+                let result = null;
+
+                function finish(value) {
+                    result = value;
+                    dialog.close();
+                }
+
+                cancelBtn.addEventListener("click", () => finish(null));
+
+                dialog.querySelector(
+                    ".replan-dialog-close"
+                ).addEventListener("click", () => finish(null));
+
+                dialog.addEventListener("cancel", (event) => {
+                    event.preventDefault();
+                    finish(null);
+                });
+
+                dialog.addEventListener("close", () => {
+                    dialog.remove();
+
+                    if (previousFocus?.isConnected) {
+                        previousFocus.focus();
+                    }
+
+                    resolve(result);
+                }, { once: true });
+
+                input.addEventListener("input", () => {
+                    error.hidden = true;
+                });
+
+                form.addEventListener("submit", (event) => {
+                    event.preventDefault();
+
+                    if (!isInput) {
+                        finish(true);
+                        return;
+                    }
+
+                    const value = input.value.trim();
+                    const amount = Number(value);
+
+                    if (
+                        !/^\d+$/.test(value) ||
+                        !Number.isSafeInteger(amount) ||
+                        amount < 0 ||
+                        amount > options.max
+                    ) {
+                        error.textContent =
+                            `0부터 ${options.max}까지의 정수를 입력해 주세요.`;
+
+                        error.hidden = false;
+                        input.focus();
+                        return;
+                    }
+
+                    finish(value);
+                });
+
+                document.body.appendChild(dialog);
+
+                try {
+                    dialog.showModal();
+                } catch (error) {
+                    dialog.remove();
+                    resolve(null);
+                    return;
+                }
+
+                if (isInput) {
+                    input.focus();
+                    input.select();
+                } else {
+                    cancelBtn.focus();
+                }
+            });
+        }
+
+
 
         async function replanGoal(goal, plan) {
             // 중복 실행 및 로그인 확인
-            if (replanPending || !account()) return;
+            if (
+                replanPending ||
+                document.querySelector(".replan-dialog") ||
+                !account()
+            ) return;
 
             // 공부 중에는 재분배 불가능
             if (FG().isTimerActive?.()) {
@@ -1403,11 +1572,15 @@ return [created?.goalId ?? null];
                     return;
                 }
 
-                const input = window.prompt(
+                const input = await openReplanDialog(
                     `${day.date} 미완료 일정\n` +
                     `기존 배정량: ${day.amount}${goal.unit}\n` +
                     `실제로 공부한 분량을 입력해 주세요.`,
-                    String(day.completedAmount ?? 0)
+                    {
+                        value: day.completedAmount ?? 0,
+                        max: day.amount,
+                        unit: goal.unit
+                    }
                 );
 
                 // 입력 취소
@@ -1436,7 +1609,7 @@ return [created?.goalId ?? null];
             }
 
             // 최종 확인
-            if (!window.confirm(
+            if (!await openReplanDialog(
                 "입력한 실제 수행량을 반영하여 재분배할까요?"
             )) return;
 
@@ -1496,13 +1669,34 @@ return [created?.goalId ?? null];
         // 학습 계획 삭제
         async function deletePlan(id) {
 
+            if (
+                document.querySelector(".replan-dialog") ||
+                replanPending ||
+                !account()
+            ) return;
+
+            const token = account();
+
             const plan = getPlans().find(p => p.id === id);
             if (!plan) return;
             const grouped = plan.serverIds.length > 1;
-            if (!confirm(
-                grouped ? "묶인 목표 전체와 연결된 일정·완료 기록을 삭제하시겠습니까?"
-                    : "이 학습 계획을 삭제하시겠습니까?"
+            if (!await openReplanDialog(
+                grouped
+                    ? "묶인 목표 전체와 연결된 일정·완료 기록을 삭제하시겠습니까?"
+                    : "이 학습 계획을 삭제하시겠습니까?",
+                {
+                    title: "학습 계획 삭제",
+                    windowTitle: "DELETE.EXE",
+                    confirmText: "삭제"
+                }
             )) return;
+
+            if (
+                account() !== token ||
+                FG().state.currentGrade !== grade ||
+                replanPending ||
+                !getPlans().some(p => p.id === id)
+            ) return;
 
             try {
                 if (grouped) {
