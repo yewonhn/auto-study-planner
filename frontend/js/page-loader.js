@@ -24,7 +24,7 @@
 
             "goals/baby.html?v=2",
             "goals/child.html?v=2",
-            "goals/adult.html?v=2",
+            "goals/adult.html?v=3",
 
             "page/timer.html?v=2",
             "page/mypage.html",
