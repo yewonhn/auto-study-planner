@@ -2067,13 +2067,16 @@ return [created?.goalId ?? null];
         // 기존 HTML에 React 컴포넌트 삽입
         // ========================================
 
+        // 화면에 없는 자리(예: 어른 화면의 날짜별 미리보기)는 건너뛴다. 없는 곳에 그리면 컴포넌트 전체가 멈춘다.
+        const portal = (content, target) => target ? ReactDOM.createPortal(content, target) : null;
+
         return h(
 
             React.Fragment,
 
             null,
 
-            ReactDOM.createPortal(
+            portal(
 
                 h(window.FocusGrowCalendar, {
 
@@ -2099,7 +2102,7 @@ return [created?.goalId ?? null];
 
             ),
 
-            ReactDOM.createPortal(
+            portal(
 
                 preview.length
 
@@ -2115,7 +2118,7 @@ return [created?.goalId ?? null];
 
             ),
 
-            ReactDOM.createPortal(
+            portal(
 
                 planCards.length
 
