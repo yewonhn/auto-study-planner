@@ -40,7 +40,7 @@
     "js/board.js",
     "js/friends.js",
     "js/files.js",
-    "js/study-docs.js",
+    "js/study-docs.js?v=3",
     "js/ranking.js",
     "js/server-stats.js?v=3"
 
