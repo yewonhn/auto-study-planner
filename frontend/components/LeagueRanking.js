@@ -406,11 +406,28 @@
                 ),
 
 
-                h(GradeLabel, {
+                h(
+                    "div",
+                    {
+                        className: "ranking-user-badges"
+                    },
 
-                    grade: item.grade
+                    h(GradeLabel, {
+                        grade: item.grade
+                    }),
 
-                })
+                    Number.isInteger(item.level) && item.level >= 1
+                        ? h(
+                            "span",
+                            {
+                                className: "ranking-level"
+                            },
+                            `Lv.${item.level} · ${
+                                window.FocusGrow.getLevelName?.(item.level) || ""
+                            }`
+                        )
+                        : null
+                )
 
             ),
 

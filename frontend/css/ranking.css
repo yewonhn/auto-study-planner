@@ -1494,3 +1494,41 @@
 #rankingPage .ranking-retro-window:has(.ranking-my-league) {
     display: none !important;
 }
+
+
+/* ========================================
+   랭킹 레벨 및 칭호 표시
+======================================== */
+
+.ranking-user-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+}
+
+.ranking-level {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border: 1px solid #c9b5e8;
+    border-radius: 6px;
+    background: #f0e6fa;
+    color: #7954a1;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .ranking-user-badges {
+        gap: 4px;
+    }
+
+    .ranking-level {
+        font-size: 10px;
+        padding: 2px 5px;
+    }
+}
