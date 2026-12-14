@@ -271,7 +271,7 @@
     // 8. 계급 표시
     // ========================================
 
-    function GradeLabel({ grade }) {
+    function GradeLabel({ grade, level }) {
 
         const info = grades[grade];
 
@@ -288,7 +288,7 @@
 
             },
 
-            info?.name || "미분류"
+            level ? `${info?.name || "미분류"} · Lv.${level}` : (info?.name || "미분류")
 
         );
 
@@ -408,7 +408,9 @@
 
                 h(GradeLabel, {
 
-                    grade: item.grade
+                    grade: item.grade,
+
+                    level: item.level
 
                 })
 
